@@ -25,13 +25,13 @@ async def run():
     print()
 
     bot = Bot()
-    tunnel = None
 
     try:
         # Start the tunnel before the bot so the inline bot's initial /start
         # reply already contains the public HTTPS URL.
         if config.web_enabled and config.tunnel_enabled:
             tunnel = TunnelService()
+            bot.tunnel_service = tunnel
             await tunnel.start()
 
         await bot.start()
@@ -54,8 +54,10 @@ async def run():
             log.info("No interactive console attached; running in background")
             await asyncio.Event().wait()
     finally:
+        # The tunnel may have been started or stopped from the web UI.
+        tunnel = getattr(bot, "tunnel_service", None)
         if tunnel:
-            await tunnel.stop()
+            await tunnel.stop(keep_alive=True if config.tunnel_enabled else False)
         await bot.web_server.stop()
 
 

@@ -89,6 +89,11 @@ def _is_trusted_proxy(ip: str) -> bool:
         addr = ipaddress.ip_address(ip)
     except ValueError:
         return False
+    # Loopback is a local reverse proxy (cloudflared/nginx on localhost).
+    # Trusting loopback for forwarded headers is safe: local processes already
+    # have full control of the machine.
+    if addr.is_loopback:
+        return True
     return any(addr in net for net in _trusted_proxy_networks())
 
 

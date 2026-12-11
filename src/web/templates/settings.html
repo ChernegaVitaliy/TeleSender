@@ -55,6 +55,26 @@
     </div>
 </div>
 
+<h2 class="section-title">{{ t('web.settings.tunnel_section') }}</h2>
+
+<div class="card">
+    <div class="settings-action">
+        <div class="settings-action-info">
+            <div class="settings-action-title">{{ t('web.settings.tunnel_title') }}</div>
+            <div class="settings-action-desc">{{ t('web.settings.tunnel_desc') }}</div>
+        </div>
+        <div class="settings-action-control">
+            <button id="btn-toggle-tunnel" type="button" class="btn btn-sm {% if config.tunnel_enabled %}btn-primary{% else %}btn-secondary{% endif %}" data-enabled="{{ 'true' if config.tunnel_enabled else 'false' }}" onclick="toggleTunnel()">
+                {% if config.tunnel_enabled %}
+                {{ t('web.settings.tunnel_enabled') }}
+                {% else %}
+                {{ t('web.settings.tunnel_disabled') }}
+                {% endif %}
+            </button>
+        </div>
+    </div>
+</div>
+
 <h2 class="section-title">{{ t('web.settings.telegram') }}</h2>
 
 <div class="card">

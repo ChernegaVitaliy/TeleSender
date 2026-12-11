@@ -5,6 +5,7 @@
 import asyncio
 import json
 import os
+import shutil
 import time
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from src.config.config import config
 from src.services.export_import_service import ExportImportService
 from src.services.logger import log
 from src.services.translator import SUPPORTED_LANGUAGES, lang
+from src.services.tunnel_service import TunnelService
 from src.web import auth as web_auth
 from src.web.routes.auth import get_client_hints
 from src.web.two_factor import two_factor_manager, save_2fa_setting
@@ -27,6 +29,8 @@ class SettingsApiRoutes:
     def __init__(self, bot, start_time: float):
         self.bot = bot
         self.start_time = start_time
+        self._tunnel_lock = asyncio.Lock()
+        self._tunnel_stop_task = None
 
     async def get_stats(self, request):
         if not self.bot:
@@ -81,25 +85,37 @@ class SettingsApiRoutes:
         return scheduler.format_seconds(uptime_seconds) if scheduler else f"{uptime_seconds}s"
 
     @staticmethod
-    def _save_language(lang_code: str):
+    def _save_env_setting(key: str, value: str):
+        """Updates one KEY=value line in .env without touching other settings."""
+        key = str(key).strip()
+        value = str(value).replace("\n", "").replace("\r", "")
+        if not key.isidentifier():
+            raise ValueError("Invalid env key")
+
         env_path = Path(".env")
         lines = []
         if env_path.exists():
             lines = env_path.read_text(encoding="utf-8").splitlines()
 
+        prefix = f"{key}="
         replaced = False
         for index, line in enumerate(lines):
-            if line.strip().startswith("LANGUAGE="):
-                lines[index] = f"LANGUAGE={lang_code}"
+            if line.strip().startswith(prefix):
+                lines[index] = f"{key}={value}"
                 replaced = True
                 break
 
         if not replaced:
-            lines.append(f"LANGUAGE={lang_code}")
+            lines.append(f"{key}={value}")
 
         env_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+    @staticmethod
+    def _save_language(lang_code: str):
+        SettingsApiRoutes._save_env_setting("LANGUAGE", lang_code)
+
     async def get_settings(self, request):
+        tunnel = getattr(self.bot, "tunnel_service", None) if self.bot else None
         return web.json_response({
             "language": lang.get_lang(),
             "languages": list(SUPPORTED_LANGUAGES),
@@ -108,7 +124,117 @@ class SettingsApiRoutes:
             "web_port": config.web_port,
             "uptime": self._uptime() if self.bot else "—",
             "web_auth_2fa": getattr(config, "web_auth_2fa", False),
+            "tunnel_enabled": bool(getattr(config, "tunnel_enabled", False)),
+            "tunnel_running": bool(tunnel and getattr(tunnel, "running", False)),
+            "tunnel_url": (getattr(tunnel, "url", "") if tunnel else "") or "",
+            "tunnel_available": shutil.which("cloudflared") is not None,
         })
+
+    async def _stop_tunnel_later(self, tunnel):
+        """Stops the tunnel after the HTTP response has had time to leave.
+
+        Disabling from the public tunnel URL would otherwise kill cloudflared
+        before the JSON response reaches the browser.
+        """
+        await asyncio.sleep(1.0)
+        async with self._tunnel_lock:
+            if getattr(config, "tunnel_enabled", False):
+                return
+            if self.bot and getattr(self.bot, "tunnel_service", None) is not tunnel:
+                return
+            try:
+                await tunnel.stop(keep_alive=False)
+            except Exception as e:
+                log.exception(f"Failed to stop tunnel: {e}")
+            config.web_public_url = (os.getenv("WEB_PUBLIC_URL", "") or "").strip()
+
+    async def set_tunnel(self, request):
+        """Enables or disables the automatic Cloudflare tunnel at runtime."""
+        try:
+            data = await request.json()
+        except Exception:
+            return web.json_response({"error": lang.get("web.errors.invalid_json", "Invalid JSON")}, status=400)
+        if not isinstance(data, dict):
+            return web.json_response({"error": lang.get("web.errors.invalid_json", "Invalid JSON")}, status=400)
+
+        enabled = bool(data.get("enabled", False))
+
+        async with self._tunnel_lock:
+            tunnel = getattr(self.bot, "tunnel_service", None) if self.bot else None
+
+            if enabled:
+                if not shutil.which("cloudflared"):
+                    return web.json_response(
+                        {"error": lang.get("web.settings.tunnel_unavailable", "cloudflared is not installed")},
+                        status=503,
+                    )
+
+                if tunnel is None:
+                    tunnel = TunnelService()
+                    if self.bot:
+                        self.bot.tunnel_service = tunnel
+
+                started = False
+                try:
+                    started = await tunnel.start()
+                except Exception as e:
+                    log.exception(f"Failed to start tunnel: {e}")
+
+                if not started:
+                    return web.json_response(
+                        {"error": lang.get("web.settings.tunnel_start_failed", "Failed to start the tunnel")},
+                        status=503,
+                    )
+
+                config.tunnel_enabled = True
+                os.environ["TUNNEL_ENABLED"] = "true"
+                invalidate_web_caches(self.bot)
+
+                try:
+                    self._save_env_setting("TUNNEL_ENABLED", "true")
+                except Exception as e:
+                    return web.json_response({
+                        "success": True,
+                        "enabled": True,
+                        "running": bool(tunnel.running),
+                        "url": tunnel.url or "",
+                        "warning": lang.get("web.settings.tunnel_env_warning", "Tunnel setting changed, but .env was not saved: {error}").format(error=e),
+                    })
+
+                log.info("Cloudflare tunnel enabled via web")
+                return web.json_response({
+                    "success": True,
+                    "enabled": True,
+                    "running": bool(tunnel.running),
+                    "url": tunnel.url or "",
+                })
+
+            # Disable: stop the process completely instead of leaving it alive.
+            config.tunnel_enabled = False
+            os.environ["TUNNEL_ENABLED"] = "false"
+            if tunnel is not None:
+                self._tunnel_stop_task = asyncio.create_task(self._stop_tunnel_later(tunnel))
+            config.web_public_url = (os.getenv("WEB_PUBLIC_URL", "") or "").strip()
+            invalidate_web_caches(self.bot)
+
+            try:
+                self._save_env_setting("TUNNEL_ENABLED", "false")
+            except Exception as e:
+                return web.json_response({
+                    "success": True,
+                    "enabled": False,
+                    "running": False,
+                    "url": "",
+                    "warning": lang.get("web.settings.tunnel_env_warning", "Tunnel setting changed, but .env was not saved: {error}").format(error=e),
+                })
+
+            log.info("Cloudflare tunnel disabled via web")
+            return web.json_response({
+                "success": True,
+                "enabled": False,
+                "running": False,
+                "url": "",
+            })
 
     async def set_2fa(self, request):
         try:
@@ -319,6 +445,7 @@ class SettingsApiRoutes:
         app.router.add_get("/api/bot", self.get_bot)
         app.router.add_get("/api/logs", self.get_logs)
         app.router.add_get("/api/settings", self.get_settings)
+        app.router.add_post("/api/settings/tunnel", self.set_tunnel)
         app.router.add_post("/api/settings/2fa", self.set_2fa)
         app.router.add_get("/api/settings/2fa/status", self.get_2fa_status)
         app.router.add_post("/api/settings/language", self.set_language)

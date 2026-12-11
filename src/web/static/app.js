@@ -2001,6 +2001,52 @@ function applySettingsInfo(settings) {
     if (typeof settings.web_auth_2fa !== 'undefined') {
         update2FAUI(settings.web_auth_2fa);
     }
+    if (typeof settings.tunnel_enabled !== 'undefined') {
+        updateTunnelUI(settings.tunnel_enabled);
+    }
+}
+
+let tunnelBusy = false;
+
+function updateTunnelUI(enabled) {
+    if (tunnelBusy) return;
+    const btn = document.getElementById('btn-toggle-tunnel');
+    if (!btn) return;
+    btn.setAttribute('data-enabled', enabled ? 'true' : 'false');
+    btn.className = 'btn btn-sm ' + (enabled ? 'btn-primary' : 'btn-secondary');
+    btn.textContent = tr(enabled ? 'web.settings.tunnel_enabled' : 'web.settings.tunnel_disabled', null, true);
+}
+
+async function toggleTunnel() {
+    const btn = document.getElementById('btn-toggle-tunnel');
+    if (!btn || tunnelBusy) return;
+    const isCurrentlyEnabled = btn.getAttribute('data-enabled') === 'true';
+    const newState = !isCurrentlyEnabled;
+
+    function applyState(enabled) {
+        btn.setAttribute('data-enabled', enabled ? 'true' : 'false');
+        btn.className = 'btn btn-sm ' + (enabled ? 'btn-primary' : 'btn-secondary');
+        btn.textContent = tr(enabled ? 'web.settings.tunnel_enabled' : 'web.settings.tunnel_disabled', null, true);
+    }
+
+    tunnelBusy = true;
+    btn.disabled = true;
+    try {
+        const res = await apiPost('/api/settings/tunnel', {enabled: newState});
+        clearApiCache('/api/settings');
+        applyState(!!res.enabled);
+        if (res.warning) {
+            await showAlert(res.warning);
+        } else {
+            await showAlert(tr(res.enabled ? 'web.settings.tunnel_alert_enabled' : 'web.settings.tunnel_alert_disabled', null, true));
+        }
+    } catch (e) {
+        applyState(isCurrentlyEnabled);
+        await showAlert(tr('web.common.error', {error: e.message}, true));
+    } finally {
+        btn.disabled = false;
+        tunnelBusy = false;
+    }
 }
 
 let twoFactorBusy = false;
