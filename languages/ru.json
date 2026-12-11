@@ -31,6 +31,7 @@
     "start_task": "▶ Задание #{tid} запущено",
     "stop_task": "Ⅱ Задание #{tid} остановлено",
     "help": "**ДОСТУПНЫЕ КОМАНДЫ:**\n\n.id - ID чата\n.id @username - ID пользователя\n.id (в ответе) - информация о пользователе\n.apibid - API ID\n.tasks - список заданий\n.stats - статистика\n.start_task <ID> - запустить\n.stop_task <ID> - остановить\n.stop - остановить все\n.add - Добавить задачу (диалог)\n.edit <ID> - Редактировать задачу (диалог)\n.help - справка\n.plugins - показать загруженные плагины\n.clone <url> - клонировать плагин\n.update [name] - обновить плагин(ы)\n\n**ФОРМАТЫ:**\n30, 5m, 2h, 1d | 25m10s | 60-120 | 14:10@1,3,5\n\n**ТИПЫ МЕДИА:** photo, video, document, audio, sticker, gif, voice, video_note",
+    "help_heroku": "**МОДУЛИ HEROKU:**\n\n.dlmod <url|ответ> [-n имя] - Скачать и загрузить модуль Heroku\n.dlm <url|ответ> - Синоним .dlmod\n.loadmod <имя> - Загрузить установленный модуль\n.lm <имя> - Синоним .loadmod\n.unloadmod <имя> - Выгрузить модуль\n.ulm <имя> - Синоним .unloadmod\n.addrepo <url> - Зарегистрировать репозиторий модулей\n.delrepo <url> - Удалить репозиторий модулей",
     "user": "Пользователь",
     "name": "Имя",
     "plugins": ".plugins - Показать загруженные плагины",

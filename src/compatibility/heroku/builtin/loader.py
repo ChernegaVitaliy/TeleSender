@@ -1,0 +1,864 @@
+"""``.dlmod`` / ``.loadmod`` / ``.unloadmod`` / repo management commands.
+
+These commands operate on the *Heroku* module registry only.  TeleSender's own
+plugin loader is never touched.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import os
+import re
+import shutil
+import sys
+import time
+import typing
+from pathlib import Path
+
+from .. import loader, utils
+from .._internal import fetch_text, validate_url
+from ..types import StringLoader
+
+logger = logging.getLogger(__name__)
+
+OWNER_NS = "heroku.main"
+
+MODULE_LOADING_FAILED = 0
+MODULE_LOADING_SUCCESS = 1
+
+_NAME_RE = re.compile(r"[^a-zA-Z0-9_]+")
+
+DEFAULT_MODULES_REPO = "https://raw.githubusercontent.com/coddrago/modules/main"
+
+
+class LoaderMod(loader.Module):
+    """Loads and unloads Heroku modules."""
+
+    strings = {"name": "Loader"}
+
+    def __init__(self):
+        self.fully_loaded = False
+        self._links_cache: dict[str, dict] = {}
+        self.config = loader.ModuleConfig(
+            loader.ConfigValue(
+                "MODULES_REPO",
+                DEFAULT_MODULES_REPO,
+                "Primary module repository",
+                validator=loader.validators.Link(),
+            ),
+            loader.ConfigValue(
+                "ADDITIONAL_REPOS",
+                [],
+                "Additional module repositories",
+                validator=loader.validators.Series(validator=loader.validators.Link()),
+            ),
+            loader.ConfigValue(
+                "share_link",
+                False,
+                "Allow sharing modules via links",
+                validator=loader.validators.Boolean(),
+            ),
+            loader.ConfigValue(
+                "basic_auth",
+                None,
+                "Basic auth for the primary repository (user:password)",
+                validator=loader.validators.Hidden(
+                    loader.validators.RegExp(r"^.*:.*$")
+                ),
+            ),
+            loader.ConfigValue(
+                "command_emoji",
+                "▫️",
+                "Emoji used in command listings",
+            ),
+            loader.ConfigValue(
+                "rich_mode",
+                False,
+                "Use rich messages for loader responses",
+                validator=loader.validators.Boolean(),
+            ),
+            loader.ConfigValue(
+                "show_banner",
+                True,
+                "Show module banners",
+                validator=loader.validators.Boolean(),
+            ),
+        )
+
+    async def client_ready(self, client, db):
+        self.fully_loaded = True
+        self.update_modules_in_db()
+
+    def update_modules_in_db(self):
+        """Persist the mapping of loaded modules to their origins."""
+        self.set(
+            "loaded_modules",
+            {
+                module.__class__.__name__: getattr(module, "__origin__", "<core>")
+                for module in self.allmodules.modules
+            },
+        )
+
+    def _modules_dir(self) -> Path:
+        return Path(getattr(loader, "LOADED_MODULES_DIR", "modules/heroku"))
+
+    @staticmethod
+    def _clean_name(value: str) -> str:
+        name = _NAME_RE.sub("_", Path(value).stem).strip("_")
+        return name or "module"
+
+    def _persist_configs_sync(self) -> bool:
+        """Flush changed module/library config values into the JSON database."""
+        changed = False
+
+        for mod in list(self.allmodules.modules):
+            config = getattr(mod, "config", None)
+            if not isinstance(config, loader.ModuleConfig) or not config:
+                continue
+            for option, item in config._config.items():
+                if not hasattr(item, "_save_marker"):
+                    continue
+                delattr(item, "_save_marker")
+                mod.pointer("__config__", {})[option] = item.value
+                changed = True
+
+        for lib in list(self.allmodules.libraries):
+            config = getattr(lib, "config", None)
+            if not isinstance(config, loader.ModuleConfig) or not config:
+                continue
+            for option, item in config._config.items():
+                if not hasattr(item, "_save_marker"):
+                    continue
+                delattr(item, "_save_marker")
+                lib._lib_pointer("__config__", {})[option] = item.value
+                changed = True
+
+        if changed:
+            self._db.save()
+        return changed
+
+    async def _persist_configs(self) -> bool:
+        """Async wrapper used by the autosave loop."""
+        return self._persist_configs_sync()
+
+    @loader.loop(interval=3, wait_before=True, autostart=True)
+    async def _config_autosaver(self):
+        await self._persist_configs()
+
+    async def install_requirements(self, requirements: list) -> bool:
+        """Install pip requirements requested by a Heroku module."""
+        is_venv = hasattr(sys, "real_prefix") or sys.prefix != getattr(
+            sys, "base_prefix", sys.prefix
+        )
+        need_user_flag = getattr(loader, "USER_INSTALL", False) and not is_venv
+
+        cmd = [
+            sys.executable,
+            "-m",
+            "pip",
+            "install",
+            "--upgrade",
+            "-q",
+            "--disable-pip-version-check",
+            "--no-warn-script-location",
+            *(["--user"] if need_user_flag else []),
+            *requirements,
+        ]
+
+        utils.ensure_child_watcher()
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                *cmd,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            out, err = await proc.communicate()
+        except Exception:
+            return False
+
+        if proc.returncode != 0:
+            return False
+
+        _ = (out, err)
+        return True
+
+    async def install_packages(self, packages: list) -> bool:
+        """Install system packages requested by a Heroku module (best effort)."""
+        try:
+            is_root = os.geteuid() == 0
+
+            def _which(names):
+                for name in names:
+                    path = shutil.which(name)
+                    if path:
+                        return path
+                return None
+
+            pm = None
+            for marker, name in (
+                (["apt", "apt-get"], "apt"),
+                (["apk"], "apk"),
+                (["dnf"], "dnf"),
+                (["yum"], "yum"),
+                (["pacman"], "pacman"),
+                (["brew"], "brew"),
+            ):
+                if _which(marker):
+                    pm = name
+                    break
+
+            if not pm:
+                return False
+
+            if pm == "apt":
+                tool = _which(["apt", "apt-get"])
+                cmd = [tool, "install", "-y", *packages]
+            elif pm == "apk":
+                cmd = ["apk", "add", "--no-cache", *packages]
+            elif pm == "dnf":
+                cmd = ["dnf", "install", "-y", *packages]
+            elif pm == "yum":
+                cmd = ["yum", "install", "-y", *packages]
+            elif pm == "pacman":
+                cmd = ["pacman", "-Syu", "--noconfirm", *packages]
+            else:
+                cmd = ["brew", "install", *packages]
+
+            if not is_root and shutil.which("sudo"):
+                cmd = ["sudo", *cmd]
+
+            utils.ensure_child_watcher()
+            proc = await asyncio.create_subprocess_exec(
+                *cmd,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            _out, _err = await proc.communicate()
+            return proc.returncode == 0
+        except Exception:
+            return False
+
+    async def _get_repo(self, repo: str) -> list[str]:
+        """Fetch the ``full.txt`` module list of a repository."""
+        repo = (repo or "").strip().rstrip("/")
+        cached = self._links_cache.get(repo)
+        if cached and cached.get("exp", 0) >= time.time():
+            return cached["data"]
+
+        try:
+            content = await utils.run_sync(
+                fetch_text,
+                f"{repo}/full.txt",
+                auth=self.config.get("basic_auth"),
+                trusted_url=self.config.get("MODULES_REPO"),
+            )
+        except Exception:
+            logger.warning("Can't load repository contents of %s", repo, exc_info=True)
+            return []
+
+        data = [line.strip() for line in content.splitlines() if line.strip()]
+        self._links_cache[repo] = {"exp": time.time() + 300, "data": data}
+        return data
+
+    async def get_repo_list(self, only_primary: bool = False) -> dict:
+        """Return ``{repo: {button_id: url}}`` for all configured repositories."""
+        repos = [self.config.get("MODULES_REPO") or ""]
+        if not only_primary:
+            additional = list(self.config.get("ADDITIONAL_REPOS") or [])
+            # Older versions of the compatibility layer stored repositories
+            # in a dedicated database key; keep supporting it.
+            for repo in self._db.get(OWNER_NS, "repos", []) or []:
+                if repo not in additional:
+                    additional.append(repo)
+            repos += additional
+
+        result = {}
+        for repo_id, repo in enumerate(repos):
+            if not isinstance(repo, str) or not repo.startswith("http"):
+                continue
+            links = await self._get_repo(repo)
+            result[repo] = {
+                f"Mod/{repo_id}/{i}": f'{repo.strip("/")}/{link}.py'
+                for i, link in enumerate(dict.fromkeys(links))
+            }
+        return result
+
+    async def get_links_list(self) -> list[str]:
+        """Return all module links from the primary and additional repos."""
+        repos = await self.get_repo_list()
+        primary = self.config.get("MODULES_REPO") or ""
+        main = list(repos.pop(primary, {}).values())
+        additional = []
+        for mapping in repos.values():
+            additional.extend(mapping.values())
+        return main + [link for link in dict.fromkeys(additional) if link not in main]
+
+    async def _find_link(self, module_name: str) -> str | bool:
+        name = module_name.lower()
+        if not name.endswith(".py"):
+            name += ".py"
+        return next(
+            (
+                link
+                for link in await self.get_links_list()
+                if link.lower().endswith(f"/{name}")
+            ),
+            False,
+        )
+
+    def flush_cache(self) -> int:
+        """Flush the cache of repository links."""
+        count = sum(len(item.get("data", [])) for item in self._links_cache.values())
+        self._links_cache = {}
+        return count
+
+    def inspect_cache(self) -> int:
+        """Return the number of cached repository links."""
+        return sum(len(item.get("data", [])) for item in self._links_cache.values())
+
+    async def approve_internal(self, call, channel, event):
+        """Join a channel and mark the approval event as handled."""
+        from telethon.tl.functions.channels import JoinChannelRequest
+
+        try:
+            await self._client(JoinChannelRequest(channel))
+        except Exception:
+            logger.debug("Could not join channel", exc_info=True)
+        event.status = True
+        event.set()
+
+        username = getattr(channel, "username", None) or ""
+        title = getattr(channel, "title", None) or username
+        try:
+            await call.edit(
+                "💫 <b>Joined "
+                f'<a href="https://t.me/{utils.escape_html(username)}">'
+                f"{utils.escape_html(title)}</a></b>"
+            )
+        except Exception:
+            logger.debug("Could not edit approval message", exc_info=True)
+
+    def _get_modules_to_load(self):
+        return self.get("loaded_modules", {})
+
+    async def unload_module(self, module: str, force: bool = False) -> str:
+        """Unload a module and return a human-readable status string."""
+        instance = self.lookup(module)
+        if instance and getattr(instance, "__origin__", "").startswith("<core"):
+            return f"❌ Module {module} is core and cannot be unloaded"
+
+        if isinstance(instance, loader.Library):
+            return f"❌ {module} is a library and cannot be unloaded this way"
+
+        previous = self._db.get(OWNER_NS, "remove_core_protection", False)
+        if force:
+            self._db.set(OWNER_NS, "remove_core_protection", True)
+        try:
+            worked = await self.allmodules.unload_module(module)
+        except Exception as exc:
+            return f"❌ Failed to unload {module}: {exc}"
+        finally:
+            if force:
+                self._db.set(OWNER_NS, "remove_core_protection", previous)
+
+        if not worked:
+            return f"❌ Module {module} not found"
+
+        if not getattr(self.allmodules, "secure_boot", False):
+            loaded = self.get("loaded_modules", {})
+            if isinstance(loaded, dict):
+                self.set(
+                    "loaded_modules",
+                    {
+                        name: link
+                        for name, link in loaded.items()
+                        if name not in worked
+                    },
+                )
+
+        return f"✅ Unloaded {', '.join(worked)}"
+
+    async def download_and_install(
+        self,
+        module_name: str,
+        message=None,
+        force_pm: bool = False,
+        name: str | None = None,
+        _loaded_modules: list | None = None,
+    ) -> int:
+        """Download a module by name or URL and install it.
+
+        Returns :data:`MODULE_LOADING_SUCCESS` or :data:`MODULE_LOADING_FAILED`.
+        """
+        try:
+            module_name = (module_name or "").strip()
+            blob_link = False
+            resolved_name = name
+
+            if re.match(r"^https?://", module_name):
+                url = module_name
+                if re.match(
+                    r"^(https:\/\/github\.com\/.*?\/.*?\/blob\/.*\.py)|"
+                    r"(https:\/\/gitlab\.com\/.*?\/.*?\/-\/blob\/.*\.py)$",
+                    url,
+                ):
+                    url = url.replace("/blob/", "/raw/")
+                    blob_link = True
+            else:
+                url = await self._find_link(module_name)
+                resolved_name = name or module_name
+                if not url:
+                    if message is not None:
+                        await utils.answer(
+                            message,
+                            f"❌ <b>Module not found:</b> "
+                            f"{utils.escape_html(module_name)}",
+                        )
+                    return MODULE_LOADING_FAILED
+
+            validate_url(url)
+            doc = await utils.run_sync(
+                fetch_text,
+                url,
+                auth=self.config.get("basic_auth"),
+                trusted_url=self.config.get("MODULES_REPO"),
+            )
+
+            installed = await self.load_module(
+                doc,
+                message,
+                resolved_name,
+                url,
+                blob_link=blob_link,
+                _loaded_modules=_loaded_modules,
+            )
+            return MODULE_LOADING_SUCCESS if installed else MODULE_LOADING_FAILED
+        except Exception:
+            logger.exception("Failed to install external module %s", module_name)
+            return MODULE_LOADING_FAILED
+
+    async def load_module(
+        self,
+        doc: str,
+        message=None,
+        name: str | None = None,
+        origin: str = "<string>",
+        did_requirements: bool = False,
+        save_fs: bool = True,
+        blob_link: bool = False,
+        did_requires: bool = False,
+        did_packages: bool = False,
+        _raise_install_errors: bool = False,
+        _loaded_modules: list | None = None,
+    ) -> bool:
+        """Load a module from source text, installing its dependencies."""
+        module_label = name or origin
+        source = doc if isinstance(doc, str) else doc.decode("utf-8-sig")
+
+        # Honour optional module scopes before doing any work.
+        normalized = [
+            line.replace(" ", "").lower() for line in source.splitlines()
+        ]
+        if "#scope:ffmpeg" in normalized and not shutil.which("ffmpeg"):
+            if message is not None:
+                await utils.answer(
+                    message,
+                    "❌ <b>This module requires ffmpeg, but it is not installed</b>",
+                )
+            return False
+
+        if "#scope:inline" in normalized and not self.allmodules.inline.init_complete:
+            if message is not None:
+                await utils.answer(
+                    message,
+                    "❌ <b>This module requires inline mode, which is unavailable</b>",
+                )
+            return False
+
+        if not did_requires:
+            match = loader.VALID_PIP_PACKAGES.search(source)
+            requirements = []
+            if match:
+                requirements = [
+                    item
+                    for item in match.group(1).split()
+                    if not item.startswith(("-", "_", "."))
+                ]
+            if requirements:
+                logger.debug("Installing requirements for %s: %s", module_label, requirements)
+                result = await self.install_requirements(requirements)
+                if not result:
+                    logger.error(
+                        "Module %s requirements failed to install: %s",
+                        module_label,
+                        requirements,
+                    )
+                    if message is not None:
+                        await utils.answer(
+                            message,
+                            "❌ <b>Failed to install module requirements</b>",
+                        )
+                    if _raise_install_errors:
+                        raise RuntimeError(
+                            f"Failed to install requirements: {requirements}"
+                        )
+                    return False
+
+                import importlib
+
+                importlib.invalidate_caches()
+                return await self.load_module(
+                    source,
+                    message,
+                    name,
+                    origin,
+                    did_requirements=did_requirements,
+                    save_fs=save_fs,
+                    blob_link=blob_link,
+                    did_requires=True,
+                    did_packages=did_packages,
+                    _raise_install_errors=_raise_install_errors,
+                    _loaded_modules=_loaded_modules,
+                )
+
+        if not did_packages:
+            match = loader.VALID_APT_PACKAGES.search(source)
+            packages = []
+            if match:
+                packages = [
+                    item
+                    for item in match.group(1).split()
+                    if not item.startswith(("-", "_", "."))
+                ]
+            if packages:
+                logger.debug("Installing system packages for %s: %s", module_label, packages)
+                result = await self.install_packages(packages)
+                if not result:
+                    logger.error(
+                        "Module %s system packages failed to install: %s",
+                        module_label,
+                        packages,
+                    )
+                    if message is not None:
+                        await utils.answer(
+                            message,
+                            "❌ <b>Failed to install system packages</b>",
+                        )
+                    if _raise_install_errors:
+                        raise RuntimeError(
+                            f"Failed to install system packages: {packages}"
+                        )
+                    return False
+
+                import importlib
+
+                importlib.invalidate_caches()
+                return await self.load_module(
+                    source,
+                    message,
+                    name,
+                    origin,
+                    did_requirements=did_requirements,
+                    save_fs=save_fs,
+                    blob_link=blob_link,
+                    did_requires=did_requires,
+                    did_packages=True,
+                    _raise_install_errors=_raise_install_errors,
+                    _loaded_modules=_loaded_modules,
+                )
+
+        try:
+            instance = await self._load_source(
+                message, source, name or origin, origin
+            )
+        except Exception:
+            logger.exception("Loading external module %s failed", module_label)
+            if message is not None:
+                await utils.answer(message, "❌ <b>Failed to load module</b>")
+            if _raise_install_errors:
+                raise
+            return False
+
+        if _loaded_modules is not None:
+            _loaded_modules.append(instance)
+        return True
+
+    async def _read_source(self, message, argument: str) -> tuple[str, str]:
+        """Return ``(source, suggested_name)`` for a URL, path or reply."""
+        argument = (argument or "").strip()
+        if argument.startswith(("https://", "http://")):
+            validate_url(argument)
+            return await utils.run_sync(fetch_text, argument), Path(
+                argument.split("?", 1)[0]
+            ).stem
+
+        if argument:
+            path = Path(argument).expanduser()
+            if path.is_file():
+                return path.read_text(encoding="utf-8"), path.stem
+            # Bare module name: look it up in the Heroku modules directory.
+            candidate = self._modules_dir() / f"{self._clean_name(argument)}.py"
+            if candidate.is_file():
+                return candidate.read_text(encoding="utf-8"), candidate.stem
+            raise FileNotFoundError(f"File not found: {argument}")
+
+        reply = await message.get_reply_message()
+        if reply is not None and (reply.document or reply.text):
+            if reply.document:
+                data = await reply.download_media(bytes)
+                return data.decode("utf-8-sig"), "downloaded_module"
+            return reply.raw_text, "downloaded_module"
+
+        raise ValueError("Pass a URL, a file path or reply to a module file")
+
+    async def _load_source(
+        self,
+        message,
+        source: str,
+        name: str,
+        origin: str,
+        install_deps: bool = False,
+    ):
+        from importlib.machinery import ModuleSpec
+
+        if install_deps:
+            requested = []
+            match = loader.VALID_PIP_PACKAGES.search(source)
+            if match:
+                requested = [
+                    item
+                    for item in match.group(1).split()
+                    if not item.startswith(("-", "_", "."))
+                ]
+            if requested and not await self.install_requirements(requested):
+                raise RuntimeError(
+                    f"Failed to install requirements: {requested}"
+                )
+
+            packages = []
+            match = loader.VALID_APT_PACKAGES.search(source)
+            if match:
+                packages = [
+                    item
+                    for item in match.group(1).split()
+                    if not item.startswith(("-", "_", "."))
+                ]
+            if packages and not await self.install_packages(packages):
+                raise RuntimeError(
+                    f"Failed to install system packages: {packages}"
+                )
+
+        module_name = f"heroku.modules.{self._clean_name(name)}"
+
+        def _spec():
+            return ModuleSpec(
+                module_name,
+                StringLoader(source, origin),
+                origin=origin,
+            )
+
+        try:
+            instance = await self.allmodules.register_module(
+                _spec(), module_name, origin=origin, save_fs=True
+            )
+        except ImportError as exc:
+            missing = getattr(exc, "name", None)
+            if not missing:
+                raise
+            requirement = loader.IMPORT_PIP_ALIASES.get(missing.lower(), missing)
+            logger.debug(
+                "Module %s needs %s, installing it", module_name, requirement
+            )
+            if not await self.install_requirements([requirement]):
+                raise
+            import importlib
+
+            importlib.invalidate_caches()
+            instance = await self.allmodules.register_module(
+                _spec(), module_name, origin=origin, save_fs=True
+            )
+
+        if instance is None:
+            raise TypeError("Module did not return a Module instance")
+        if not isinstance(instance, loader.Library):
+            # Populate the module config from the database before the module
+            # runs its ready hooks, exactly like a startup load would.
+            self.allmodules.send_config_one(instance)
+            await self.allmodules.send_ready_one(instance, from_dlmod=True)
+        return instance
+
+    @loader.command()
+    @loader.owner
+    async def dlmodcmd(self, message):
+        """<url|reply> [-n name] - Download and load a Heroku module"""
+        await self._dlmod(message)
+
+    @loader.command()
+    @loader.owner
+    async def dlmcmd(self, message):
+        """<url|reply> - Alias for .dlmod"""
+        await self._dlmod(message)
+
+    async def _dlmod(self, message):
+        raw = utils.get_args_raw(message)
+        name_hint = None
+        match = re.search(r"(?:^|\s)-n\s+(\S+)", raw)
+        if match:
+            name_hint = match.group(1)
+            raw = raw[: match.start()].strip()
+        try:
+            source, suggested = await self._read_source(message, raw)
+            instance = await self._load_source(
+                message,
+                source,
+                name_hint or suggested,
+                "<string>",
+                install_deps=True,
+            )
+            await utils.answer(
+                message,
+                f"✅ Loaded <b>{utils.escape_html(instance.__class__.__name__)}</b>",
+            )
+        except Exception as exc:
+            await utils.answer(
+                message,
+                f"❌ <b>Failed to load module:</b> {utils.escape_html(str(exc))}",
+            )
+
+    @loader.command()
+    @loader.owner
+    async def loadmodcmd(self, message):
+        """<path|url|name> - Load an existing Heroku module"""
+        await self._loadmod(message)
+
+    @loader.command()
+    @loader.owner
+    async def lmcmd(self, message):
+        """<path|url|name> - Alias for .loadmod"""
+        await self._loadmod(message)
+
+    async def _loadmod(self, message):
+        try:
+            raw = utils.get_args_raw(message).strip()
+            source, suggested = await self._read_source(message, raw)
+            # A reply (or URL) is source text, so it must be persisted into the
+            # Heroku modules directory.  Only an explicit local path already
+            # lives on disk and must not be copied.
+            origin = (
+                "<string>"
+                if not raw or raw.startswith(("http://", "https://"))
+                else "<file>"
+            )
+            instance = await self._load_source(
+                message, source, suggested, origin, install_deps=True
+            )
+            await utils.answer(
+                message,
+                f"✅ Loaded <b>{utils.escape_html(instance.__class__.__name__)}</b>",
+            )
+        except Exception as exc:
+            await utils.answer(
+                message,
+                f"❌ <b>Failed to load module:</b> {utils.escape_html(str(exc))}",
+            )
+
+    @loader.command()
+    @loader.owner
+    async def unloadmodcmd(self, message):
+        """<name> [-f] - Unload a Heroku module (-f allows core modules)"""
+        await self._unloadmod(message)
+
+    @loader.command()
+    @loader.owner
+    async def ulmcmd(self, message):
+        """<name> [-f] - Alias for .unloadmod"""
+        await self._unloadmod(message)
+
+    async def _unloadmod(self, message):
+        arguments = utils.get_args(message)
+        force = any(arg in {"-f", "--force"} for arg in arguments)
+        names = [arg for arg in arguments if arg not in {"-f", "--force"}]
+        if not names:
+            await utils.answer(message, "❌ <b>Usage:</b> .unloadmod &lt;name&gt; [-f]")
+            return
+
+        previous = self._db.get(OWNER_NS, "remove_core_protection", False)
+        if force:
+            self._db.set(OWNER_NS, "remove_core_protection", True)
+
+        try:
+            for name in names:
+                try:
+                    removed = await self.allmodules.unload_module(name)
+                except Exception as exc:
+                    await utils.answer(
+                        message,
+                        f"❌ <b>Failed to unload {utils.escape_html(name)}:</b> "
+                        f"{utils.escape_html(str(exc))}",
+                    )
+                    continue
+                if removed:
+                    await utils.answer(
+                        message,
+                        f"✅ Unloaded <b>{utils.escape_html(', '.join(removed))}</b>",
+                    )
+                else:
+                    await utils.answer(
+                        message,
+                        f"❌ Module <b>{utils.escape_html(name)}</b> not found",
+                    )
+        finally:
+            if force:
+                self._db.set(OWNER_NS, "remove_core_protection", previous)
+
+    @loader.command()
+    @loader.owner
+    async def addrepocmd(self, message):
+        """<https url> - Register a module repository"""
+        url = utils.get_args_raw(message).strip()
+        try:
+            validate_url(url)
+        except Exception as exc:
+            await utils.answer(
+                message,
+                f"❌ <b>Invalid repository URL:</b> {utils.escape_html(str(exc))}",
+            )
+            return
+
+        repos = self._db.get(OWNER_NS, "repos", [])
+        if url in repos:
+            await utils.answer(message, "ℹ️ Repository is already registered")
+            return
+        repos.append(url)
+        self._db.set(OWNER_NS, "repos", repos)
+
+        additional = list(self.config.get("ADDITIONAL_REPOS") or [])
+        if url not in additional:
+            additional.append(url)
+            self.config["ADDITIONAL_REPOS"] = additional
+
+        await utils.answer(
+            message, f"✅ Added repository <code>{utils.escape_html(url)}</code>"
+        )
+
+    @loader.command()
+    @loader.owner
+    async def delrepocmd(self, message):
+        """<https url> - Remove a registered module repository"""
+        url = utils.get_args_raw(message).strip()
+        repos = self._db.get(OWNER_NS, "repos", [])
+        if url not in repos:
+            await utils.answer(message, "❌ Repository is not registered")
+            return
+        repos.remove(url)
+        self._db.set(OWNER_NS, "repos", repos)
+
+        additional = list(self.config.get("ADDITIONAL_REPOS") or [])
+        if url in additional:
+            additional.remove(url)
+            self.config["ADDITIONAL_REPOS"] = additional
+
+        await utils.answer(
+            message, f"✅ Removed repository <code>{utils.escape_html(url)}</code>"
+        )

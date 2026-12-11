@@ -31,6 +31,7 @@
     "start_task": "▶ Tarea #{tid} iniciada",
     "stop_task": "Ⅱ Tarea #{tid} detenida",
     "help": "**COMANDOS DISPONIBLES:**\n\n.id - ID de chat\n.id @nombredeusuario - ID de usuario\n.id (como respuesta) - Información de usuario\n.apibid - ID de API\n.tasks - Lista de tareas\n.stats - Estadísticas\n.start_task <ID> - Inicio\n.stop_task <ID> - Stop\n.stop - Detener todo\n.add - Agregar tarea (diálogo)\n.edit <ID> - Editar tarea (diálogo)\n.help - Ayuda\n.plugins - Mostrar complementos cargados\n.clone <url> - Clonar complemento\n.actualizar [nombre] - Actualizar complemento(s)\n\n**FORMATOS:**\n30, 5m, 2h, 1d | 25m10s | 60-120 | 14:10@1,3,5\n\n**TIPOS DE MEDIO:** foto, video, documento, audio, calcomanía, gif, voz, video_note",
+    "help_heroku": "**MÓDULOS DE HEROKU:**\n\n.dlmod <url|reply> [-n name] - Descargar y cargar un módulo de Heroku\n.dlm <url|reply> - Alias de .dlmod\n.loadmod <name> - Cargar un módulo instalado\n.lm <name> - Alias de .loadmod\n.unloadmod <name> - Desactivar un módulo\n.ulm <name> - Alias de .unloadmod\n.addrepo <url> - Registrar un repositorio de módulos\n.delrepo <url> - Eliminar un repositorio de módulos",
     "user": "Usuario",
     "name": "Nombre",
     "plugins": ".plugins - Mostrar complementos cargados",

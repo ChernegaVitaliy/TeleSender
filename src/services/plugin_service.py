@@ -146,7 +146,14 @@ class PluginService:
     """Manages plugin discovery, lifecycle, and handler mappings."""
 
     def __init__(self, client=None, db=None, bot=None):
-        self.loader = PluginLoader(client=client, db=db, bot=bot)
+        self.loader = PluginLoader(
+            client=client,
+            db=db,
+            bot=bot,
+            plugins_dir=config.plugins_root,
+            internal_dir=config.plugins_internal_dir,
+            external_dir=config.plugins_external_dir,
+        )
         self.registry = PluginRegistry()
         self.pages = self.loader.pages
         self.localization = CoreLocalization()
@@ -394,7 +401,24 @@ class PluginService:
         """Updates a plugin from its git repository using git pull."""
         if not self._is_safe_plugin_name(name):
             return {"status": "error", "error": lang.get("web.errors.invalid_plugin_name", "Invalid plugin name")}
-        plugin_path = os.path.join(self.loader.plugins_dir, name)
+        if self.loader and self.loader.is_internal(name):
+            return {
+                "status": "error",
+                "error": lang.get(
+                    "messages.plugins_error_internal_readonly",
+                    "Built-in plugin cannot be updated: {name}",
+                ).format(name=name),
+            }
+        resolved = self.loader.get_plugin_path(name) if self.loader else None
+        if resolved is None:
+            return {
+                "status": "error",
+                "error": lang.get(
+                    "messages.plugins_error_not_found",
+                    "Plugin not found: {name}",
+                ).format(name=name),
+            }
+        plugin_path = str(resolved)
         manifest_path = os.path.join(plugin_path, "manifest.json")
 
         if not os.path.isfile(manifest_path):
@@ -694,7 +718,12 @@ class PluginService:
     def _install_plugin_sync(self, source: str):
         source = validate_plugin_source(source)
 
-        plugins_dir = self.loader.plugins_dir if self.loader else config.plugins_dir
+        plugins_dir = (
+            getattr(self.loader, "writable_dir", None)
+            if self.loader
+            else config.plugins_external_dir
+        ) or config.plugins_external_dir
+        os.makedirs(plugins_dir, exist_ok=True)
 
         if source.startswith(("http://", "https://", "git@")):
             git_bin = shutil.which("git")

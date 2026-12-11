@@ -95,7 +95,15 @@ class Config:
         self.session_path = os.getenv('SESSION_PATH', 'data/session')
 
         # Directories
-        self.plugins_dir = os.getenv('PLUGINS_DIR', 'plugins')
+        self.plugins_root = os.getenv('PLUGINS_DIR', 'plugins')
+        self.plugins_internal_dir = os.getenv(
+            'PLUGINS_INTERNAL_DIR', os.path.join(self.plugins_root, 'internal')
+        )
+        self.plugins_external_dir = os.getenv(
+            'PLUGINS_EXTERNAL_DIR', os.path.join(self.plugins_root, 'external')
+        )
+        # Backwards-compatible alias: user plugins live in the external folder.
+        self.plugins_dir = self.plugins_external_dir
         self.languages_dir = os.getenv('LANGUAGES_DIR', 'languages')
 
     @staticmethod

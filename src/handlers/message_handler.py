@@ -25,6 +25,9 @@ class MessageHandler:
                 )
                 if path:
                     gallery_service.save_file(path, "other")
-                    await event.reply(lang.get("messages.saved_to_gallery", "Saved to gallery"))
+                    await event.reply(
+                        lang.get("messages.saved_to_gallery", "Saved to gallery"),
+                        parse_mode="md",
+                    )
             except Exception as e:
                 log.error(f"Gallery download failed: {e}")

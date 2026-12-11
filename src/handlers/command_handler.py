@@ -52,11 +52,15 @@ class CommandHandler:
         }
 
     async def _respond(self, event, text: str):
-        """Edit the message if outgoing, otherwise reply."""
+        """Edit the message if outgoing, otherwise reply.
+
+        Native replies use Markdown, so the parse mode is set explicitly: the
+        Heroku compatibility layer changes the shared client default to HTML.
+        """
         if getattr(event, "out", False):
-            await event.edit(text)
+            await event.edit(text, parse_mode="md")
         else:
-            await event.reply(text)
+            await event.reply(text, parse_mode="md")
 
     async def resolve_sender_id(self, event):
         """Resolves sender ID reliably across incoming and self/outgoing messages."""

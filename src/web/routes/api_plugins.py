@@ -57,18 +57,25 @@ class PluginApiRoutes:
         service = self._ensure_plugin_service()
         loaded = service.get_loaded_plugins()
         all_plugins = service.find_plugins()
+        loader = getattr(service, "loader", None)
 
         result = []
         for name in all_plugins:
-            manifest_path = os.path.join("plugins", name, "manifest.json")
+            plugin_path = loader.get_plugin_path(name) if loader else None
+            manifest_path = (
+                os.path.join(str(plugin_path), "manifest.json")
+                if plugin_path
+                else ""
+            )
             manifest = {}
-            if os.path.exists(manifest_path):
+            if manifest_path and os.path.exists(manifest_path):
                 try:
                     with open(manifest_path, "r", encoding="utf-8") as f:
                         manifest = json.load(f)
                 except Exception:
                     pass
 
+            origin = loader.get_plugin_origin(name) if loader else None
             is_loaded = name in loaded
             result.append({
                 "name": name,
@@ -77,6 +84,8 @@ class PluginApiRoutes:
                 "author": manifest.get("author", "?"),
                 "description": manifest.get("description", ""),
                 "category": manifest.get("category", "General"),
+                "origin": origin,
+                "builtin": origin == "internal",
                 "loaded": is_loaded,
                 "handlers": self._handler_counts(service, name),
                 "pages": get_pages_for_plugin(self.bot, name),
@@ -94,9 +103,13 @@ class PluginApiRoutes:
         err = self._validate_plugin_name(name)
         if err:
             return err
-        manifest_path = os.path.join(config.plugins_dir, name, "manifest.json")
+        loader = getattr(service, "loader", None)
+        plugin_path = loader.get_plugin_path(name) if loader else None
+        manifest_path = (
+            os.path.join(str(plugin_path), "manifest.json") if plugin_path else ""
+        )
 
-        if not os.path.exists(manifest_path):
+        if not manifest_path or not os.path.exists(manifest_path):
             return web.json_response({"error": lang.get("web.errors.plugin_not_found", "Plugin not found")}, status=404)
 
         try:
@@ -105,6 +118,7 @@ class PluginApiRoutes:
         except Exception:
             return web.json_response({"error": lang.get("web.errors.invalid_manifest", "Invalid manifest")}, status=500)
 
+        origin = loader.get_plugin_origin(name) if loader else None
         loaded = service.get_loaded_plugins()
         return web.json_response({
             "name": name,
@@ -113,6 +127,8 @@ class PluginApiRoutes:
             "author": manifest.get("author", "?"),
             "description": manifest.get("description", ""),
             "category": manifest.get("category", "General"),
+            "origin": origin,
+            "builtin": origin == "internal",
             "loaded": name in loaded,
             "handlers": self._handler_counts(service, name),
             "pages": get_pages_for_plugin(self.bot, name),
@@ -304,7 +320,7 @@ class PluginApiRoutes:
                 description=description,
                 category=category,
                 create_web_page=create_web_page,
-                plugins_dir=config.plugins_dir,
+                plugins_dir=config.plugins_external_dir,
             )
         except FileExistsError:
             return self._plugin_error(
@@ -340,6 +356,7 @@ class PluginApiRoutes:
 
     def _install_plugin_sync(self, source: str):
         source = validate_plugin_source(source)
+        os.makedirs(config.plugins_external_dir, exist_ok=True)
 
         if source.startswith(("http://", "https://", "git@")):
             git_bin = shutil.which("git")
@@ -392,7 +409,7 @@ class PluginApiRoutes:
                         "Invalid plugin name. Use only letters, digits, _ and -",
                     ))
 
-                target_dir = os.path.join(config.plugins_dir, name)
+                target_dir = os.path.join(config.plugins_external_dir, name)
                 if os.path.exists(target_dir):
                     raise FileExistsError(name)
 
@@ -414,7 +431,7 @@ class PluginApiRoutes:
                     "web.errors.invalid_plugin_name",
                     "Invalid plugin name. Use only letters, digits, _ and -",
                 ))
-            target_dir = os.path.join(config.plugins_dir, name)
+            target_dir = os.path.join(config.plugins_external_dir, name)
             if os.path.exists(target_dir):
                 raise FileExistsError(name)
             shutil.copytree(
@@ -486,12 +503,20 @@ class PluginApiRoutes:
                 "Invalid plugin name. Use only letters, digits, _ and -",
             )
 
-        plugin_dir = os.path.join(config.plugins_dir, name)
-        if not os.path.isdir(plugin_dir):
+        loader = getattr(service, "loader", None)
+        plugin_path = loader.get_plugin_path(name) if loader else None
+        if not plugin_path or not os.path.isdir(plugin_path):
             return web.json_response(
                 {"error": lang.get("web.errors.plugin_not_found", "Plugin not found")},
                 status=404,
             )
+        if loader and loader.is_internal(name):
+            return self._plugin_error(
+                "web.errors.plugin_internal_readonly",
+                "Built-in plugin cannot be deleted",
+                status=403,
+            )
+        plugin_dir = str(plugin_path)
 
         if name in service.get_loaded_plugins():
             await service.unload_plugin(name)

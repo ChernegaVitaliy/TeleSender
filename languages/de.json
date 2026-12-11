@@ -31,6 +31,7 @@
     "start_task": "▶ Aufgabe #{tid} gestartet",
     "stop_task": "Ⅱ Aufgabe #{tid} gestoppt",
     "help": "**VERFÜGBARE BEFEHLE:**\n\n.id – Chat-ID\n.id @Benutzername – Benutzer-ID\n.id (als Antwort) – Benutzerinfo\n.apibid – API-ID\n.tasks – Aufgabenliste\n.stats – Statistiken\n.start_task <ID> – Start\n.stop_task <ID> – Stop\n.stop – Alle stoppen\n.add – Aufgabe hinzufügen (Dialog)\n.edit <ID> – Aufgabe bearbeiten (Dialog)\n.help – Hilfe\n.plugins – Geladene Plugins anzeigen\n.clone <url> – Plugin klonen\n.update [name] – Plugin(s) aktualisieren\n\n**FORMATE:**\n30, 5m, 2h, 1d | 25m10s | 60-120 | 14:10@1,3,5\n\n**MEDIENTYPEN:** Foto, Video, Dokument, Audio, Aufkleber, GIF, Stimme, Video_Notiz",
+    "help_heroku": "**HEROKU-MODULE:**\n\n.dlmod <url|reply> [-n name] - Heroku-Modul herunterladen und laden\n.dlm <url|reply> - Alias für .dlmod\n.loadmod <name> - Installiertes Modul laden\n.lm <name> - Alias für .loadmod\n.unloadmod <name> - Modul entladen\n.ulm <name> - Alias für .unloadmod\n.addrepo <url> - Modul-Repository registrieren\n.delrepo <url> - Modul-Repository entfernen",
     "user": "Benutzer",
     "name": "Name",
     "plugins": ".plugins – Geladene Plugins anzeigen",

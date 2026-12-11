@@ -1231,8 +1231,10 @@ def build_translations(name: str) -> Dict[str, Dict[str, str]]:
 
 
 def build_readme(name: str, author: str, description: str, category: str,
-                 command_name: str, class_name: str) -> str:
+                 command_name: str, class_name: str,
+                 plugin_folder: str = "") -> str:
     """Builds the full developer README for the generated plugin."""
+    plugin_folder = plugin_folder or f"plugins/external/{name}"
     return _render(
         '''# __PLUGIN_NAME__
 
@@ -1241,7 +1243,7 @@ __DESCRIPTION__
 - **Author:** __AUTHOR__
 - **Category:** __CATEGORY__
 - **Version:** 1.0.0
-- **Plugin folder:** `plugins/__PLUGIN_NAME__`
+- **Plugin folder:** `__PLUGIN_FOLDER__`
 - **Class:** `__CLASS_NAME__Plugin`
 - **Main command:** `.__COMMAND_NAME__`
 
@@ -1257,7 +1259,7 @@ working example and a reference for the plugin API implemented in `core/`.
 ## 1. File structure
 
 ```
-plugins/__PLUGIN_NAME__/
+__PLUGIN_FOLDER__/
 ├── __init__.py          # optional package marker
 ├── manifest.json        # required metadata
 ├── config.json          # default configuration
@@ -2257,6 +2259,7 @@ plugin:
 ''',
         PLUGIN_NAME=name,
         PLUGIN_ID=generate_plugin_id(name, author),
+        PLUGIN_FOLDER=plugin_folder.replace(os.sep, "/"),
         AUTHOR=author,
         DESCRIPTION=description,
         CATEGORY=category,
@@ -2278,11 +2281,12 @@ def create_plugin_scaffold(name: str, author: str, description: str,
     author = str(author or "").strip() or "User"
     description = str(description or "").strip() or "My plugin"
     category = str(category or "").strip() or "General"
-    plugins_dir = plugins_dir or "plugins"
+    plugins_dir = plugins_dir or os.path.join("plugins", "external")
 
     plugin_dir = os.path.join(plugins_dir, name)
     if os.path.exists(plugin_dir):
         raise FileExistsError(name)
+    plugin_folder = os.path.relpath(plugin_dir)
 
     class_name = plugin_class_name(name)
     command_name = plugin_command_name(name)
@@ -2308,7 +2312,8 @@ def create_plugin_scaffold(name: str, author: str, description: str,
 
         with open(os.path.join(plugin_dir, "README.md"), "w", encoding="utf-8") as f:
             f.write(build_readme(
-                name, author, description, category, command_name, class_name
+                name, author, description, category, command_name, class_name,
+                plugin_folder=plugin_folder,
             ))
 
         lang_dir = os.path.join(plugin_dir, "lang")

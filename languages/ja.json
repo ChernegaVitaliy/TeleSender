@@ -31,6 +31,7 @@
     "start_task": "▶ タスク #{tid} が開始されました",
     "stop_task": "Ⅱ タスク #{tid} が停止しました",
     "help": "**利用可能なコマンド:**\n\n.id - チャット ID\n.id @username - ユーザー ID\n.id (応答として) - ユーザー info\n.apibid - API ID\n.tasks - タスク リスト\n.stats - 統計\n.start_task <ID> - Start\n.stop_task <ID> - 停止\n.stop - すべて停止\n.add - タスクを追加 (ダイアログ)\n.edit <ID> - タスクを編集 (ダイアログ)\n.help - Help\n.plugins - ロードされたプラグインを表示\n.clone <url> - プラグイン\n を複製します。update [name] - プラグインの更新\n\n**FORMATS:**\n30, 5m, 2h, 1d | 25m10s | 60-120 | 14:10@1,3,5\n\n**メディアの種類:** 写真、ビデオ、ドキュメント、オーディオ、ステッカー、GIF、音声、video_note",
+    "help_heroku": "**HEROKU モジュール:**\n\n.dlmod <url|reply> [-n name] - Heroku モジュールをダウンロードして読み込む\n.dlm <url|reply> - .dlmod のエイリアス\n.loadmod <name> - インストール済みモジュールを読み込む\n.lm <name> - .loadmod のエイリアス\n.unloadmod <name> - モジュールをアンロード\n.ulm <name> - .unloadmod のエイリアス\n.addrepo <url> - モジュールリポジトリを登録\n.delrepo <url> - モジュールリポジトリを削除",
     "user": "ユーザー",
     "name": "名前",
     "plugins": ".plugins - ロードされたプラグインを表示します",

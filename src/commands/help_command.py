@@ -29,4 +29,20 @@ class HelpCommand(BaseCommand):
             ".edit <ID> - Edit task\n"
             ".help - Help manual",
         )
+
+        heroku_help = lang.get(
+            "commands.help_heroku",
+            "**HEROKU MODULES:**\n\n"
+            ".dlmod <url|reply> [-n name] - Download and load a Heroku module\n"
+            ".dlm <url|reply> - Alias for .dlmod\n"
+            ".loadmod <name> - Load an installed module\n"
+            ".lm <name> - Alias for .loadmod\n"
+            ".unloadmod <name> - Unload a module\n"
+            ".ulm <name> - Alias for .unloadmod\n"
+            ".addrepo <url> - Register a module repository\n"
+            ".delrepo <url> - Remove a module repository",
+        )
+        if heroku_help:
+            help_text = f"{help_text}\n\n{heroku_help}"
+
         await self._respond(event, help_text)

@@ -35,3 +35,6 @@ class ServiceContainer:
 
         # Inline system — initialised asynchronously in Bootstrap
         self.inline_manager = None
+
+        # Heroku Userbot compatibility layer — initialised asynchronously in Bootstrap
+        self.heroku = None

@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+from src.config.config import config
 from src.console.input_helper import InputHelper
 from src.services.database_service import Colors, print_color
 from src.services.logger import log
@@ -82,6 +83,7 @@ class PluginsMenu:
             return
 
         loaded = self.plugin_service.get_loaded_plugins()
+        loader = getattr(self.plugin_service, "loader", None)
         term_width = min(shutil.get_terminal_size().columns - 2, 72)
         sep_thick = "═" * term_width
         sep_thin = "─" * term_width
@@ -94,8 +96,13 @@ class PluginsMenu:
             plugin_id = "?"
             author = "?"
 
-            manifest_path = os.path.join("plugins", name, "manifest.json")
-            if os.path.exists(manifest_path):
+            plugin_path = loader.get_plugin_path(name) if loader else None
+            manifest_path = (
+                os.path.join(str(plugin_path), "manifest.json")
+                if plugin_path
+                else ""
+            )
+            if manifest_path and os.path.exists(manifest_path):
                 try:
                     with open(manifest_path, "r", encoding="utf-8") as f:
                         manifest = json.load(f)
@@ -106,8 +113,15 @@ class PluginsMenu:
                 except Exception:
                     pass
 
+            origin = loader.get_plugin_origin(name) if loader else None
+            origin_label = {
+                "internal": lang.get("messages.plugins_origin_internal", "built-in"),
+                "external": lang.get("messages.plugins_origin_external", "external"),
+                "legacy": lang.get("messages.plugins_origin_legacy", "legacy"),
+            }.get(origin, origin or "?")
+
             print_color(f"{status} " + lang.get("messages.plugins_list_entry", "{name} v{version} by {author} - {desc}").format(name=name, version=version, author=author, desc=desc), Colors.YELLOW)
-            print_color(f"ID: {plugin_id}", Colors.CYAN)
+            print_color(f"ID: {plugin_id} · {origin_label}", Colors.CYAN)
             print_color(sep_thin, Colors.CYAN)
 
     async def _list_loaded(self):
@@ -221,11 +235,23 @@ class PluginsMenu:
         if not name:
             return
 
+        loader = getattr(self.plugin_service, "loader", None) if self.plugin_service else None
+        if loader and loader.is_internal(name):
+            print_color(
+                lang.get(
+                    "messages.plugins_error_internal_readonly",
+                    "Built-in plugin cannot be deleted: {name}",
+                ).format(name=name),
+                Colors.RED,
+            )
+            return
+
         confirm = (await InputHelper.get_input(lang.get("messages.plugins_confirm_delete", "Are you sure you want to delete {name}? (y/n): ").replace("{name}", name))).strip().lower()
         if confirm == "y":
             if self.plugin_service and name in self.plugin_service.get_loaded_plugins():
                 await self.plugin_service.unload_plugin(name)
-            plugin_dir = os.path.join("plugins", name)
+            plugin_path = loader.get_plugin_path(name) if loader else None
+            plugin_dir = str(plugin_path) if plugin_path else os.path.join(config.plugins_external_dir, name)
             if os.path.exists(plugin_dir):
                 shutil.rmtree(plugin_dir)
                 msg = lang.get("messages.plugins_deleted", "Plugin deleted: {name}").replace("{name}", name)
@@ -238,6 +264,7 @@ class PluginsMenu:
         if not url:
             return
         print_color(lang.get("messages.plugins_installing", "Installing plugin..."), Colors.CYAN)
+        os.makedirs(config.plugins_external_dir, exist_ok=True)
         if url.startswith("http://") or url.startswith("https://") or url.startswith("git@"):
             try:
                 from src.services.plugin_service import PluginService, validate_plugin_source
@@ -261,7 +288,7 @@ class PluginsMenu:
                         with open(os.path.join(manifest_found, "manifest.json"), "r", encoding="utf-8") as f:
                             m_data = json.load(f)
                         p_name = m_data.get("name") or os.path.basename(url).replace(".git", "")
-                        target_dir = os.path.join("plugins", p_name)
+                        target_dir = os.path.join(config.plugins_external_dir, p_name)
                         if os.path.exists(target_dir):
                             shutil.rmtree(target_dir)
 
@@ -275,7 +302,8 @@ class PluginsMenu:
                             )
                             print_color(lang.get("messages.plugins_subdir_no_updates", "Plugin is located in a subdirectory; git updates are not available"), Colors.YELLOW)
 
-                        print_color(lang.get("messages.plugins_installed_to", "Plugin installed to plugins/{path}").format(path=p_name), Colors.GREEN)
+                        display_path = os.path.relpath(target_dir, config.plugins_root)
+                        print_color(lang.get("messages.plugins_installed_to", "Plugin installed to plugins/{path}").format(path=display_path), Colors.GREEN)
                         if self.plugin_service:
                             await self.plugin_service.load_plugin(p_name)
                     else:
@@ -284,7 +312,7 @@ class PluginsMenu:
                 print_color(lang.get("messages.plugins_install_folder_error", "Installation failed: {error}").format(error=e), Colors.RED)
         elif os.path.isdir(url):
             p_name = os.path.basename(os.path.abspath(url))
-            target_dir = os.path.join("plugins", p_name)
+            target_dir = os.path.join(config.plugins_external_dir, p_name)
             if os.path.exists(target_dir):
                 shutil.rmtree(target_dir)
             shutil.copytree(
@@ -292,7 +320,8 @@ class PluginsMenu:
                 target_dir,
                 ignore=shutil.ignore_patterns(".github", "__pycache__", "*.pyc"),
             )
-            print_color(lang.get("messages.plugins_copied_to", "Plugin copied to plugins/{path}").format(path=p_name), Colors.GREEN)
+            display_path = os.path.relpath(target_dir, config.plugins_root)
+            print_color(lang.get("messages.plugins_copied_to", "Plugin copied to plugins/{path}").format(path=display_path), Colors.GREEN)
             if self.plugin_service:
                 await self.plugin_service.load_plugin(p_name)
         else:
@@ -369,6 +398,7 @@ class PluginsMenu:
                 description=desc,
                 category=category,
                 create_web_page=create_web_page,
+                plugins_dir=config.plugins_external_dir,
             )
         except FileExistsError:
             print_color(lang.get("messages.plugins_create_exists", "Plugin '{name}' already exists").format(name=name), Colors.RED)
@@ -384,7 +414,8 @@ class PluginsMenu:
         log.info(f"Plugin '{name}' created from console (web_page={create_web_page})")
         print_color(lang.get("messages.plugins_create_success", "Plugin '{name}' created!").format(name=name), Colors.GREEN)
         print_color(lang.get("messages.plugins_create_id", "ID: {id}").format(id=created["id"]), Colors.CYAN)
-        print_color(lang.get("messages.plugins_create_path", "plugins/{path}").format(path=name), Colors.CYAN)
+        display_path = os.path.relpath(created["path"], config.plugins_root)
+        print_color(lang.get("messages.plugins_create_path", "plugins/{path}").format(path=display_path), Colors.CYAN)
         if create_web_page:
             print_color(
                 lang.get("messages.plugins_create_web_page_path", "   Web page: /plugin/{path}/overview").format(path=name),

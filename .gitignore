@@ -14,8 +14,10 @@ credentials*.json
 data/
 data/**
 
-plugins/
-plugins/**
+plugins/*/
+!plugins/internal/
+modules/
+modules/**
 
 gallery/
 gallery/**

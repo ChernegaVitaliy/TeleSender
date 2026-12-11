@@ -54,6 +54,12 @@ class InlineManager:
         self.form_manager: Optional[FormManager] = None
         self._event_router: Optional[EventRouter] = None
         self._ready = False
+        # Matchers registered by extension layers (e.g. the Heroku
+        # compatibility runtime) that own the inline query result themselves.
+        self._external_inline_matchers: List[Callable[[str], bool]] = []
+        # Same idea for callback queries: both runtimes share one bot client,
+        # so the host must not claim buttons it did not create.
+        self._external_callback_matchers: List[Callable[[str], bool]] = []
 
     async def init(self) -> bool:
         """Obtain bot token, connect bot client, and initialize subsystems."""
@@ -150,6 +156,71 @@ class InlineManager:
     def is_ready(self) -> bool:
         """Whether the inline bot is connected and ready."""
         return self._ready
+
+    def register_external_inline_matcher(
+        self, matcher: Callable[[str], bool]
+    ) -> None:
+        """Let an extension layer answer matching inline queries itself.
+
+        The inline bot accepts only one answer per query.  Extensions that
+        register their own inline handlers on the same bot client (for
+        example the Heroku compatibility runtime) must be able to claim a
+        query before the native fallback article is produced, otherwise the
+        fallback wins and the extension result is rejected by Telegram.
+        """
+        if matcher not in self._external_inline_matchers:
+            self._external_inline_matchers.append(matcher)
+
+    def unregister_external_inline_matcher(
+        self, matcher: Callable[[str], bool]
+    ) -> None:
+        """Remove a previously registered external inline matcher."""
+        try:
+            self._external_inline_matchers.remove(matcher)
+        except ValueError:
+            pass
+
+    def is_external_inline_query(self, query: str) -> bool:
+        """Whether an extension layer claims this inline query."""
+        for matcher in list(self._external_inline_matchers):
+            try:
+                if matcher(query):
+                    return True
+            except Exception:
+                logger.debug("External inline matcher failed", exc_info=True)
+        return False
+
+    def register_external_callback_matcher(
+        self, matcher: Callable[[str], bool]
+    ) -> None:
+        """Let an extension layer handle matching callback data itself.
+
+        Extensions (such as the Heroku compatibility runtime) attach their own
+        callback handler to the same bot client.  The host handler runs first,
+        so without this guard it answers Heroku buttons with a generic
+        "Unknown action" alert and the real handler's answer is rejected.
+        """
+        if matcher not in self._external_callback_matchers:
+            self._external_callback_matchers.append(matcher)
+
+    def unregister_external_callback_matcher(
+        self, matcher: Callable[[str], bool]
+    ) -> None:
+        """Remove a previously registered external callback matcher."""
+        try:
+            self._external_callback_matchers.remove(matcher)
+        except ValueError:
+            pass
+
+    def is_external_callback(self, data: str) -> bool:
+        """Whether an extension layer claims this callback query data."""
+        for matcher in list(self._external_callback_matchers):
+            try:
+                if matcher(data):
+                    return True
+            except Exception:
+                logger.debug("External callback matcher failed", exc_info=True)
+        return False
 
     async def form(
         self,

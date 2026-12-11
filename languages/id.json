@@ -31,6 +31,7 @@
     "start_task": "▶ Tugas #{tid} dimulai",
     "stop_task": "Ⅱ Tugas #{tid} dihentikan",
     "help": "**PERINTAH YANG TERSEDIA:**\n\n.id - ID Obrolan\n.id @namapengguna - ID Pengguna\n.id (sebagai balasan) - Info pengguna\n.apibid - ID API\n.tugas - Daftar tugas\n.stats - Statistik\n.start_task <ID> - Start\n.stop_task <ID> - Stop\n.stop - Hentikan semua\n.tambahkan - Tambahkan tugas (dialog)\n.edit <ID> - Edit tugas (dialog)\n.help - Bantuan\n.plugins - Tampilkan plugin yang dimuat\n.clone <url> - Klon plugin\n.perbarui [nama] - Perbarui plugin\n\n**FORMAT:**\n30, 5m, 2h, 1d | 25m10s | 60-120 | 14:10@1,3,5\n\n**JENIS MEDIA:** foto, video, dokumen, audio, stiker, gif, suara, video_note",
+    "help_heroku": "**MODUL HEROKU:**\n\n.dlmod <url|reply> [-n name] - Unduh dan muat modul Heroku\n.dlm <url|reply> - Alias untuk .dlmod\n.loadmod <name> - Muat modul yang terpasang\n.lm <name> - Alias untuk .loadmod\n.unloadmod <name> - Bongkar modul\n.ulm <name> - Alias untuk .unloadmod\n.addrepo <url> - Daftarkan repositori modul\n.delrepo <url> - Hapus repositori modul",
     "user": "Pengguna",
     "name": "Nama",
     "plugins": ".plugins - Menampilkan plugin yang dimuat",

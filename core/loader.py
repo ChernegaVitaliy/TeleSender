@@ -34,21 +34,37 @@ class PluginLoader:
     - Handler registration
     """
     
-    def __init__(self, client=None, db=None, bot=None, plugins_dir: str = 'plugins'):
+    def __init__(
+        self,
+        client=None,
+        db=None,
+        bot=None,
+        plugins_dir: str = 'plugins',
+        internal_dir: Optional[str] = None,
+        external_dir: Optional[str] = None,
+    ):
         """
         Loader initialization.
-        
+
         Args:
             client: TelegramClient
             db: Database
             bot: AutoSender instance
-            plugins_dir: Path to the plugins folder
+            plugins_dir: Root plugins folder. Direct plugin subfolders here are
+                still discovered for backwards compatibility ("legacy").
+            internal_dir: Folder with plugins shipped together with TeleSender.
+                Defaults to ``<plugins_dir>/internal``.
+            external_dir: Folder with user-created/downloaded plugins. New
+                plugins are always written here. Defaults to
+                ``<plugins_dir>/external``.
         """
         self.client = client
         self.db = db
         self.bot = bot
         self.inline = None  # InlineManager — set via set_inline()
         self.plugins_dir = plugins_dir
+        self.internal_dir = internal_dir or os.path.join(plugins_dir, 'internal')
+        self.external_dir = external_dir or os.path.join(plugins_dir, 'external')
         self.registry = PluginRegistry()
         self.pages = PageRegistry()
         self.core_localization = CoreLocalization()
@@ -60,9 +76,10 @@ class PluginLoader:
         # Pass localization to the registry
         self.registry.set_localization(self.core_localization)
         
-        if not os.path.exists(plugins_dir):
-            os.makedirs(plugins_dir)
-        
+        for directory in (self.plugins_dir, self.internal_dir, self.external_dir):
+            if directory and not os.path.exists(directory):
+                os.makedirs(directory)
+
         self._init_config_table()
     
     def _t(self, key: str, **kwargs) -> str:
@@ -112,50 +129,104 @@ class PluginLoader:
     def _is_safe_plugin_name(self, plugin_name: str) -> bool:
         return isinstance(plugin_name, str) and bool(self.PLUGIN_NAME_RE.fullmatch(plugin_name))
 
-    def _resolve_plugin_path(self, plugin_name: str) -> Optional[Path]:
-        """Resolves plugin directory and ensures it stays inside plugins_dir."""
-        if not self._is_safe_plugin_name(plugin_name):
-            return None
-        base = Path(self.plugins_dir).resolve(strict=False)
+    def _plugin_roots(self) -> List[tuple[Path, str]]:
+        """Returns plugin roots ordered from lowest to highest precedence.
+
+        ``external`` wins over legacy flat plugins, which win over ``internal``
+        plugins. This lets a user plugin shadow a built-in with the same folder
+        name without touching the built-in files.
+        """
+        roots: List[tuple[Path, str]] = []
+        seen: set[str] = set()
+        for directory, origin in (
+            (self.internal_dir, 'internal'),
+            (self.plugins_dir, 'legacy'),
+            (self.external_dir, 'external'),
+        ):
+            if not directory:
+                continue
+            path = Path(directory)
+            key = str(path.resolve(strict=False))
+            if key in seen:
+                continue
+            seen.add(key)
+            roots.append((path, origin))
+        return roots
+
+    def _safe_plugin_dir(self, root: Path, plugin_name: str) -> Optional[Path]:
+        """Returns a directory inside ``root`` or ``None`` on path traversal."""
+        base = root.resolve(strict=False)
         candidate = (base / plugin_name).resolve(strict=False)
         if candidate == base:
             return None
         try:
             candidate.relative_to(base)
-        except Exception:
-            return None
-        # Reject symlink escapes: the real target must also stay inside plugins_dir.
-        try:
-            real_base = base.resolve()
-            real_candidate = candidate.resolve()
-            real_candidate.relative_to(real_base)
+            # Reject symlink escapes: the real target must stay inside the root.
+            candidate.resolve().relative_to(base.resolve())
         except Exception:
             return None
         return candidate
 
+    def _resolve_plugin_path(self, plugin_name: str) -> Optional[Path]:
+        """Resolves a plugin directory across internal, legacy and external roots."""
+        if not self._is_safe_plugin_name(plugin_name):
+            return None
+        for root, _origin in reversed(self._plugin_roots()):
+            candidate = self._safe_plugin_dir(root, plugin_name)
+            if candidate and candidate.is_dir():
+                return candidate
+        return None
+
+    def get_plugin_path(self, plugin_name: str) -> Optional[Path]:
+        """Returns the resolved directory of a plugin, if it exists."""
+        return self._resolve_plugin_path(plugin_name)
+
+    def get_plugin_origin(self, plugin_name: str) -> Optional[str]:
+        """Returns ``internal``, ``legacy`` or ``external`` for a plugin."""
+        if not self._is_safe_plugin_name(plugin_name):
+            return None
+        for root, origin in reversed(self._plugin_roots()):
+            candidate = self._safe_plugin_dir(root, plugin_name)
+            if candidate and candidate.is_dir():
+                return origin
+        return None
+
+    def is_internal(self, plugin_name: str) -> bool:
+        """Whether a plugin comes from the built-in/internal folder."""
+        return self.get_plugin_origin(plugin_name) == 'internal'
+
+    @property
+    def writable_dir(self) -> str:
+        """Folder where new user plugins must be created or installed."""
+        return self.external_dir or self.plugins_dir
+
     def find_plugins(self) -> List[str]:
         """
-        Finds all plugins in the folder.
-        
+        Finds all plugins in the internal, legacy and external folders.
+
         Returns:
-            List of plugin names
+            List of unique plugin names (external wins on name conflicts)
         """
-        plugins = []
-        if not os.path.exists(self.plugins_dir):
-            return plugins
-        
-        for item in os.listdir(self.plugins_dir):
-            if not self._is_safe_plugin_name(item):
+        plugins: Dict[str, Path] = {}
+        for root, _origin in self._plugin_roots():
+            if not root.is_dir():
                 continue
-            plugin_path = self._resolve_plugin_path(item)
-            if not plugin_path or not plugin_path.is_dir():
+            try:
+                entries = list(root.iterdir())
+            except OSError:
                 continue
-            plugin_file = plugin_path / 'plugin.py'
-            manifest_file = plugin_path / 'manifest.json'
-            if plugin_file.exists() and manifest_file.exists():
-                plugins.append(item)
-        
-        return plugins
+            for entry in entries:
+                if not self._is_safe_plugin_name(entry.name):
+                    continue
+                plugin_path = self._safe_plugin_dir(root, entry.name)
+                if not plugin_path or not plugin_path.is_dir():
+                    continue
+                plugin_file = plugin_path / 'plugin.py'
+                manifest_file = plugin_path / 'manifest.json'
+                if plugin_file.is_file() and manifest_file.is_file():
+                    plugins[entry.name] = plugin_path
+
+        return sorted(plugins)
     
     def _load_manifest(self, plugin_path: str) -> Optional[Dict]:
         """Loads the plugin manifest"""
@@ -253,9 +324,9 @@ class PluginLoader:
             plugin_file = os.path.join(plugin_path, 'plugin.py')
             plugin_file_resolved = Path(plugin_file).resolve(strict=False)
             try:
-                plugin_file_resolved.relative_to(Path(self.plugins_dir).resolve(strict=False))
+                plugin_file_resolved.relative_to(Path(plugin_path).resolve())
             except Exception:
-                self.logger.error(f"Rejected plugin file outside plugins directory: {plugin_name!r}")
+                self.logger.error(f"Rejected plugin file outside its plugin directory: {plugin_name!r}")
                 return False
 
             if not os.path.isdir(plugin_path) or not os.path.exists(plugin_file):

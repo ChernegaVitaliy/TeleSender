@@ -72,6 +72,39 @@ class Bootstrap:
             no_plugins_msg = lang.get("messages.no_plugins", "No plugins found")
             print_color(no_plugins_msg, Colors.YELLOW)
 
+        # Start the Heroku Userbot compatibility layer. It keeps its own module
+        # registry and JSON database and never touches native TeleSender plugins.
+        try:
+            from pathlib import Path
+
+            from src.compatibility import HerokuCompatibility
+
+            project_root = Path(__file__).resolve().parents[2]
+            self.heroku = HerokuCompatibility(
+                self.client,
+                base_path=Path(config.db_path).resolve().parent,
+                modules_dir=project_root / "modules" / "heroku",
+                allowed_users=config.allowed_users,
+                owner_id=config.my_user_id or me.id,
+                inline_manager=self.container.inline_manager,
+            )
+            await self.heroku.start()
+            self.container.heroku = self.heroku
+            self.bot.heroku = self.heroku
+            print_color(
+                "Heroku compatibility loaded: {count} module(s)".format(
+                    count=len(self.heroku.list_modules())
+                ),
+                Colors.GREEN,
+            )
+        except Exception as exc:
+            self.heroku = None
+            log.exception(f"Heroku compatibility layer failed to start: {exc}")
+            print_color(
+                f"Heroku compatibility unavailable: {exc}",
+                Colors.YELLOW,
+            )
+
         # Check allowed users
         if not config.allowed_users:
             your_id_msg = lang.get("auth.your_id", "YOUR TELEGRAM ID")

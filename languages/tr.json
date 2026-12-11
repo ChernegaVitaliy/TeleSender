@@ -31,6 +31,7 @@
     "start_task": "▶ Görev #{tid} başlatıldı",
     "stop_task": "Ⅱ Görev #{tid} durduruldu",
     "help": "**MEVCUT KOMUTLAR:**\n\n.id - Sohbet Kimliği\n.id @kullanıcı adı - Kullanıcı Kimliği\n.id (yanıt olarak) - Kullanıcı bilgisi\n.apibid - API ID\n.tasks - Görev listesi\n.stats - İstatistik\n.start_task <ID> - Start\n.stop_task <ID> - Stop\n.stop - Tümünü durdur\n.add - Görev ekle (iletişim kutusu)\n.edit <ID> - Görevi düzenle (iletişim kutusu)\n.help - Yardım\n.plugins - Yüklenen eklentileri göster\n.clone <url> - Eklentiyi kopyala\n.güncelleme [ad] - Eklentileri güncelle\n\n**FORMATLAR:**\n30, 5m, 2h, 1d | 25m10s | 60-120 | 14:10@1,3,5\n\n**MEDYA TÜRLERİ:** fotoğraf, video, belge, ses, çıkartma, gif, ses, video_not",
+    "help_heroku": "**HEROKU MODÜLLERİ:**\n\n.dlmod <url|reply> [-n name] - Bir Heroku modülünü indir ve yükle\n.dlm <url|reply> - .dlmod için takma ad\n.loadmod <name> - Yüklü bir modülü yükle\n.lm <name> - .loadmod için takma ad\n.unloadmod <name> - Bir modülü kaldır\n.ulm <name> - .unloadmod için takma ad\n.addrepo <url> - Bir modül deposu kaydet\n.delrepo <url> - Bir modül deposunu kaldır",
     "user": "Kullanıcı",
     "name": "İsim",
     "plugins": ".plugins - Yüklü eklentileri göster",

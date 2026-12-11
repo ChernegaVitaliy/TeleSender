@@ -75,8 +75,7 @@ class Menu:
             elif choice == "13":
                 await self.settings_menu.toggle_web_interface()
             elif choice == "0":
-                if hasattr(self.bot, "task_service") and self.bot.task_service:
-                    await self.bot.task_service.stop_all()
+                await self.bot.stop_all()
                 print_color(lang.get("messages.goodbye", "Goodbye!"), Colors.GREEN)
                 break
 

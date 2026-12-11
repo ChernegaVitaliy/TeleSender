@@ -116,6 +116,13 @@ class EventRouter:
                             pass
                 return
 
+            # An extension layer (e.g. Heroku compatibility) may own this
+            # callback data and answer it from its own handler on the same bot
+            # client.  Answering here as well shows a fake "Unknown action"
+            # alert and makes Telegram reject the real handler's answer.
+            if raw_data and self._manager.is_external_callback(raw_data):
+                return
+
             if ":" not in raw_data:
                 await event.answer(lang.get("inline.unknown_action", "Unknown action"), alert=True)
                 return
@@ -198,6 +205,13 @@ class EventRouter:
             # Security: only allow inline queries from authorized users
             if not self._check_inline_access(sender_id):
                 await event.answer([], cache_time=5)
+                return
+
+            # An extension layer (e.g. Heroku compatibility) may own this
+            # query and answer it from its own handler on the same bot client.
+            # Answering here as well would make Telegram reject its result and
+            # leave the user with the native fallback article.
+            if self._manager.is_external_inline_query(query_text):
                 return
 
             # 1. Check if this is an active inline form invocation

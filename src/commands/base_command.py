@@ -16,8 +16,14 @@ class BaseCommand(CommandInterface):
         self.scheduler = getattr(bot, "scheduler_service", None)
 
     async def _respond(self, event, text: str):
-        """Edit the message if outgoing (event.out), otherwise reply."""
+        """Edit the message if outgoing (event.out), otherwise reply.
+
+        ``parse_mode`` is passed explicitly because the Heroku compatibility
+        layer switches the shared Telethon client to HTML parsing globally.
+        Native TeleSender commands use Markdown, so relying on the client's
+        default would render ``**bold**`` literally.
+        """
         if getattr(event, "out", False):
-            await event.edit(text)
+            await event.edit(text, parse_mode="md")
         else:
-            await event.reply(text)
+            await event.reply(text, parse_mode="md")

@@ -31,6 +31,7 @@
     "start_task": "▶ Zadanie #{tid} rozpoczęte",
     "stop_task": "Ⅱ Zadanie #{tid} zatrzymane",
     "help": "**DOSTĘPNE POLECENIA:**\n\n.id - ID czatu\n.id @username - ID użytkownika\n.id (jako odpowiedź) - Informacje o użytkowniku\n.apibid - ID API\n.tasks - Lista zadań\n.stats - Statystyka\n.start_task <ID> - Start\n.stop_task <ID> - Stop\n.stop - Zatrzymaj wszystko\n.add - Dodaj zadanie (okno)\n.edit <ID> - Edytuj zadanie (okno dialogowe)\n.help - Pomoc\n.plugins - Pokaż załadowane wtyczki\n.clone <url> - Klonuj wtyczkę\n.update [nazwa] - Aktualizuj wtyczki \n\n**FORMATY:**\n30, 5m, 2h, 1d | 25m10s | 60-120 | 14:10@1,3,5\n\n**TYPY MEDIA:** zdjęcia, wideo, dokumenty, audio, naklejki, gify, głosy, notatki wideo",
+    "help_heroku": "**MODUŁY HEROKU:**\n\n.dlmod <url|reply> [-n name] - Pobierz i załaduj moduł Heroku\n.dlm <url|reply> - Alias .dlmod\n.loadmod <name> - Załaduj zainstalowany moduł\n.lm <name> - Alias .loadmod\n.unloadmod <name> - Wyładuj moduł\n.ulm <name> - Alias .unloadmod\n.addrepo <url> - Zarejestruj repozytorium modułów\n.delrepo <url> - Usuń repozytorium modułów",
     "user": "Użytkownik",
     "name": "Nazwa",
     "plugins": ".plugins - Pokaż załadowane wtyczki",
