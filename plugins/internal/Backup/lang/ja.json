@@ -1,0 +1,14 @@
+{
+  "loaded": "バックアッププラグインを読み込みました (v{version})",
+  "creating": "バックアップを作成しています…",
+  "created": "バックアップを作成しました: <b>{name}</b>\nタスク: {tasks}\nプラグイン設定: {configs}",
+  "sent_to_saved": "バックアップを<b>保存済みメッセージ</b>に送信しました。",
+  "failed": "バックアップに失敗しました: {error}",
+  "empty": "バックアップにはタスクもプラグイン設定も含まれていません。",
+  "restore_hint": "バックアップの<code>.zip</code>ファイルに<code>.restore</code>で返信してください。",
+  "restore_reading": "バックアップを読み込んでいます…",
+  "restore_done": "復元が完了しました\n追加したタスク: {tasks}\nスキップしたタスク: {skipped}\nプラグイン設定: {configs}",
+  "restore_invalid": "無効なバックアップ: {error}",
+  "too_large": "バックアップが大きすぎます（最大 {mb} MB）。",
+  "send_failed": "バックアップを送信できませんでした: {error}"
+}

@@ -1,0 +1,14 @@
+{
+  "loaded": "Plugin cadangan dimuat (v{version})",
+  "creating": "Membuat cadangan…",
+  "created": "Cadangan dibuat: <b>{name}</b>\nTugas: {tasks}\nKonfigurasi plugin: {configs}",
+  "sent_to_saved": "Cadangan dikirim ke <b>Pesan Tersimpan</b>.",
+  "failed": "Gagal membuat cadangan: {error}",
+  "empty": "Cadangan tidak berisi tugas atau konfigurasi plugin.",
+  "restore_hint": "Balas file cadangan <code>.zip</code> dengan <code>.restore</code>.",
+  "restore_reading": "Membaca cadangan…",
+  "restore_done": "Pemulihan selesai\nTugas ditambahkan: {tasks}\nTugas dilewati: {skipped}\nKonfigurasi plugin: {configs}",
+  "restore_invalid": "Cadangan tidak valid: {error}",
+  "too_large": "Cadangan terlalu besar (maks. {mb} MB).",
+  "send_failed": "Cadangan tidak dapat dikirim: {error}"
+}

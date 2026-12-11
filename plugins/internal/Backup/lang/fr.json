@@ -1,0 +1,14 @@
+{
+  "loaded": "Plugin de sauvegarde chargé (v{version})",
+  "creating": "Création de la sauvegarde…",
+  "created": "Sauvegarde créée : <b>{name}</b>\nTâches : {tasks}\nConfigurations de plugins : {configs}",
+  "sent_to_saved": "Sauvegarde envoyée dans <b>Messages enregistrés</b>.",
+  "failed": "Échec de la sauvegarde : {error}",
+  "empty": "La sauvegarde ne contient ni tâches ni configurations de plugins.",
+  "restore_hint": "Réponds au fichier <code>.zip</code> de sauvegarde avec <code>.restore</code>.",
+  "restore_reading": "Lecture de la sauvegarde…",
+  "restore_done": "Restauration terminée\nTâches ajoutées : {tasks}\nTâches ignorées : {skipped}\nConfigurations de plugins : {configs}",
+  "restore_invalid": "Sauvegarde invalide : {error}",
+  "too_large": "La sauvegarde est trop volumineuse (max. {mb} Mo).",
+  "send_failed": "Impossible d'envoyer la sauvegarde : {error}"
+}

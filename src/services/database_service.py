@@ -493,6 +493,16 @@ class DatabaseService:
         return row[0] if row else None
 
     @_synchronized
+    def get_all_plugin_configs(self) -> Dict[str, str]:
+        """Returns raw JSON configs for every plugin that has one."""
+        self.cursor.execute("SELECT id, config FROM plugin_config")
+        return {
+            row[0]: row[1]
+            for row in self.cursor.fetchall()
+            if row and row[0] and row[1]
+        }
+
+    @_synchronized
     def save_plugin_config(self, plugin_id: str, config_json: str):
         """Stores the raw JSON config for a plugin."""
         self.cursor.execute(

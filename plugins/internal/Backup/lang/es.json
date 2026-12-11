@@ -1,0 +1,14 @@
+{
+  "loaded": "Plugin de copias cargado (v{version})",
+  "creating": "Creando copia de seguridad…",
+  "created": "Copia creada: <b>{name}</b>\nTareas: {tasks}\nConfiguraciones de plugins: {configs}",
+  "sent_to_saved": "Copia enviada a <b>Mensajes guardados</b>.",
+  "failed": "Error al crear la copia: {error}",
+  "empty": "La copia no contiene tareas ni configuraciones de plugins.",
+  "restore_hint": "Responde al archivo <code>.zip</code> de la copia con <code>.restore</code>.",
+  "restore_reading": "Leyendo la copia…",
+  "restore_done": "Restauración completada\nTareas añadidas: {tasks}\nTareas omitidas: {skipped}\nConfiguraciones de plugins: {configs}",
+  "restore_invalid": "Copia no válida: {error}",
+  "too_large": "La copia es demasiado grande (máx. {mb} MB).",
+  "send_failed": "No se pudo enviar la copia: {error}"
+}

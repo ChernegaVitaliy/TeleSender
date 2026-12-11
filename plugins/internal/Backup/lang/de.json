@@ -1,0 +1,14 @@
+{
+  "loaded": "Backup-Plugin geladen (v{version})",
+  "creating": "Sichere…",
+  "created": "Backup erstellt: <b>{name}</b>\nAufgaben: {tasks}\nPlugin-Konfigurationen: {configs}",
+  "sent_to_saved": "Backup wurde an <b>Gespeicherte Nachrichten</b> gesendet.",
+  "failed": "Backup fehlgeschlagen: {error}",
+  "empty": "Das Backup enthält keine Aufgaben oder Plugin-Konfigurationen.",
+  "restore_hint": "Antworte mit <code>.restore</code> auf die Backup-<code>.zip</code>-Datei.",
+  "restore_reading": "Backup wird gelesen…",
+  "restore_done": "Wiederherstellung abgeschlossen\nAufgaben hinzugefügt: {tasks}\nAufgaben übersprungen: {skipped}\nPlugin-Konfigurationen: {configs}",
+  "restore_invalid": "Ungültiges Backup: {error}",
+  "too_large": "Das Backup ist zu groß (max. {mb} MB).",
+  "send_failed": "Backup konnte nicht gesendet werden: {error}"
+}

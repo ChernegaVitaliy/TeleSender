@@ -1,0 +1,14 @@
+{
+  "loaded": "Plugin de backup carregado (v{version})",
+  "creating": "Criando backup…",
+  "created": "Backup criado: <b>{name}</b>\nTarefas: {tasks}\nConfigurações de plugins: {configs}",
+  "sent_to_saved": "Backup enviado para <b>Mensagens salvas</b>.",
+  "failed": "Falha ao criar backup: {error}",
+  "empty": "O backup não contém tarefas nem configurações de plugins.",
+  "restore_hint": "Responda ao arquivo <code>.zip</code> do backup com <code>.restore</code>.",
+  "restore_reading": "Lendo backup…",
+  "restore_done": "Restauração concluída\nTarefas adicionadas: {tasks}\nTarefas ignoradas: {skipped}\nConfigurações de plugins: {configs}",
+  "restore_invalid": "Backup inválido: {error}",
+  "too_large": "O backup é muito grande (máx. {mb} MB).",
+  "send_failed": "Não foi possível enviar o backup: {error}"
+}

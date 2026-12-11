@@ -1,0 +1,14 @@
+{
+  "loaded": "Wtyczka kopii zapasowych załadowana (v{version})",
+  "creating": "Tworzę kopię zapasową…",
+  "created": "Utworzono kopię: <b>{name}</b>\nZadania: {tasks}\nKonfiguracje wtyczek: {configs}",
+  "sent_to_saved": "Kopia została wysłana do <b>Zapisanych wiadomości</b>.",
+  "failed": "Nie udało się utworzyć kopii: {error}",
+  "empty": "Kopia nie zawiera zadań ani konfiguracji wtyczek.",
+  "restore_hint": "Odpowiedz na plik kopii <code>.zip</code> poleceniem <code>.restore</code>.",
+  "restore_reading": "Odczytywanie kopii…",
+  "restore_done": "Przywracanie zakończone\nDodane zadania: {tasks}\nPominięte zadania: {skipped}\nKonfiguracje wtyczek: {configs}",
+  "restore_invalid": "Nieprawidłowa kopia: {error}",
+  "too_large": "Kopia jest za duża (maks. {mb} MB).",
+  "send_failed": "Nie udało się wysłać kopii: {error}"
+}

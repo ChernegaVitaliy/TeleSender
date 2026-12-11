@@ -1,0 +1,14 @@
+{
+  "loaded": "Yedekleme eklentisi yüklendi (v{version})",
+  "creating": "Yedek oluşturuluyor…",
+  "created": "Yedek oluşturuldu: <b>{name}</b>\nGörevler: {tasks}\nEklenti yapılandırmaları: {configs}",
+  "sent_to_saved": "Yedek <b>Kaydedilen Mesajlar</b>'a gönderildi.",
+  "failed": "Yedek oluşturulamadı: {error}",
+  "empty": "Yedekte görev veya eklenti yapılandırması yok.",
+  "restore_hint": "Yedek <code>.zip</code> dosyasına <code>.restore</code> ile yanıt ver.",
+  "restore_reading": "Yedek okunuyor…",
+  "restore_done": "Geri yükleme tamamlandı\nEklenen görevler: {tasks}\nAtlanan görevler: {skipped}\nEklenti yapılandırmaları: {configs}",
+  "restore_invalid": "Geçersiz yedek: {error}",
+  "too_large": "Yedek çok büyük (maks. {mb} MB).",
+  "send_failed": "Yedek gönderilemedi: {error}"
+}

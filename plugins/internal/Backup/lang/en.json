@@ -1,0 +1,14 @@
+{
+  "loaded": "Backup plugin loaded (v{version})",
+  "creating": "Creating backup…",
+  "created": "Backup created: <b>{name}</b>\nTasks: {tasks}\nPlugin configs: {configs}",
+  "sent_to_saved": "Backup sent to <b>Saved Messages</b>.",
+  "failed": "Backup failed: {error}",
+  "empty": "Backup contains no tasks or plugin configs.",
+  "restore_hint": "Reply to a TeleSender backup <code>.zip</code> file with <code>.restore</code>.",
+  "restore_reading": "Reading backup…",
+  "restore_done": "Restore complete\nTasks added: {tasks}\nTasks skipped: {skipped}\nPlugin configs: {configs}",
+  "restore_invalid": "Invalid backup: {error}",
+  "too_large": "Backup is too large (max {mb} MB).",
+  "send_failed": "Could not send backup: {error}"
+}

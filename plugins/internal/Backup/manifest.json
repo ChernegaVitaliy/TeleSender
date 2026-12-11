@@ -1,0 +1,10 @@
+{
+  "id": "backup.telesender",
+  "name": "Backup",
+  "author": "TeleSender",
+  "version": "1.0.0",
+  "description": "Create and restore portable TeleSender backups (tasks and plugin configs) via Telegram.",
+  "category": "System",
+  "requirements": [],
+  "icon": "archive"
+}
