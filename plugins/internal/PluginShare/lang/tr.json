@@ -1,0 +1,13 @@
+{
+  "loaded": "PluginShare yüklendi (v{version})",
+  "usage": "Kullanım: <code>.share &lt;plugin_adı&gt;</code>\nKullanılabilir eklentiler: {names}",
+  "not_found": "<code>{name}</code> eklentisi bulunamadı.",
+  "invalid": "<code>{name}</code> geçerli bir eklenti değil (plugin.py ve manifest.json gerekli).",
+  "building": "<b>{name}</b> eklentisi paketleniyor…",
+  "created": "<b>{name}</b> eklentisi paketlendi\nSürüm: {version}\nDosyalar: {files}\nKaldırılan gizli değerler: {redacted}",
+  "sent_to_saved": "Arşiv <b>Kaydedilen Mesajlar</b>'a gönderildi.",
+  "empty": "Paylaşılacak bir şey yok: eklenti klasöründe dosya yok.",
+  "too_large": "Eklenti arşivi çok büyük (maks. {mb} MB).",
+  "failed": "Eklenti paketlenemedi: {error}",
+  "send_failed": "Eklenti arşivi gönderilemedi: {error}"
+}

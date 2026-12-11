@@ -1,0 +1,13 @@
+{
+  "loaded": "Plugin berbagi dimuat (v{version})",
+  "usage": "Penggunaan: <code>.share &lt;nama_plugin&gt;</code>\nPlugin tersedia: {names}",
+  "not_found": "Plugin <code>{name}</code> tidak ditemukan.",
+  "invalid": "<code>{name}</code> bukan plugin yang valid (plugin.py dan manifest.json diperlukan).",
+  "building": "Mengemas plugin <b>{name}</b>…",
+  "created": "Plugin <b>{name}</b> selesai dikemas\nVersi: {version}\nFile: {files}\nNilai rahasia dihapus: {redacted}",
+  "sent_to_saved": "Arsip dikirim ke <b>Pesan Tersimpan</b>.",
+  "empty": "Tidak ada yang bisa dibagikan: folder plugin tidak berisi file.",
+  "too_large": "Arsip plugin terlalu besar (maks. {mb} MB).",
+  "failed": "Gagal mengemas plugin: {error}",
+  "send_failed": "Gagal mengirim arsip plugin: {error}"
+}

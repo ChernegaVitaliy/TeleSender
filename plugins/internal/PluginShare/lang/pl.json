@@ -1,0 +1,13 @@
+{
+  "loaded": "Wtyczka udostępniania załadowana (v{version})",
+  "usage": "Użycie: <code>.share &lt;nazwa_wtyczki&gt;</code>\nDostępne wtyczki: {names}",
+  "not_found": "Nie znaleziono wtyczki <code>{name}</code>.",
+  "invalid": "<code>{name}</code> nie jest prawidłową wtyczką (wymagane plugin.py i manifest.json).",
+  "building": "Pakuję wtyczkę <b>{name}</b>…",
+  "created": "Wtyczka <b>{name}</b> została spakowana\nWersja: {version}\nPliki: {files}\nUsunięte poufne wartości: {redacted}",
+  "sent_to_saved": "Archiwum wysłano do <b>Zapisanych wiadomości</b>.",
+  "empty": "Nie ma czego udostępniać: folder wtyczki nie zawiera plików.",
+  "too_large": "Archiwum wtyczki jest za duże (maks. {mb} MB).",
+  "failed": "Nie udało się spakować wtyczki: {error}",
+  "send_failed": "Nie udało się wysłać archiwum wtyczki: {error}"
+}

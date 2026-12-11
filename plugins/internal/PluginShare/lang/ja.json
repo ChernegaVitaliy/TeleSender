@@ -1,0 +1,13 @@
+{
+  "loaded": "PluginShare を読み込みました (v{version})",
+  "usage": "使い方: <code>.share &lt;プラグイン名&gt;</code>\n利用可能なプラグイン: {names}",
+  "not_found": "プラグイン <code>{name}</code> が見つかりません。",
+  "invalid": "<code>{name}</code> は有効なプラグインではありません（plugin.py と manifest.json が必要です）。",
+  "building": "プラグイン <b>{name}</b> をパックしています…",
+  "created": "プラグイン <b>{name}</b> をパックしました\nバージョン: {version}\nファイル: {files}\n削除した機密値: {redacted}",
+  "sent_to_saved": "アーカイブを<b>保存済みメッセージ</b>に送信しました。",
+  "empty": "共有するものがありません: プラグインフォルダにファイルがありません。",
+  "too_large": "プラグインのアーカイブが大きすぎます（最大 {mb} MB）。",
+  "failed": "プラグインをパックできませんでした: {error}",
+  "send_failed": "プラグインのアーカイブを送信できませんでした: {error}"
+}

@@ -1,0 +1,13 @@
+{
+  "loaded": "PluginShare가 로드되었습니다 (v{version})",
+  "usage": "사용법: <code>.share &lt;플러그인_이름&gt;</code>\n사용 가능한 플러그인: {names}",
+  "not_found": "<code>{name}</code> 플러그인을 찾을 수 없습니다.",
+  "invalid": "<code>{name}</code>은(는) 유효한 플러그인이 아닙니다 (plugin.py와 manifest.json 필요).",
+  "building": "<b>{name}</b> 플러그인을 압축하는 중…",
+  "created": "<b>{name}</b> 플러그인 압축 완료\n버전: {version}\n파일: {files}\n제거된 민감한 값: {redacted}",
+  "sent_to_saved": "아카이브를 <b>저장된 메시지</b>로 보냈습니다.",
+  "empty": "공유할 것이 없습니다: 플러그인 폴더에 파일이 없습니다.",
+  "too_large": "플러그인 아카이브가 너무 큽니다 (최대 {mb} MB).",
+  "failed": "플러그인을 압축할 수 없습니다: {error}",
+  "send_failed": "플러그인 아카이브를 보낼 수 없습니다: {error}"
+}

@@ -1,0 +1,13 @@
+{
+  "loaded": "Plugin de compartir cargado (v{version})",
+  "usage": "Uso: <code>.share &lt;nombre_del_plugin&gt;</code>\nPlugins disponibles: {names}",
+  "not_found": "No se encontró el plugin <code>{name}</code>.",
+  "invalid": "<code>{name}</code> no es un plugin válido (se requieren plugin.py y manifest.json).",
+  "building": "Empaquetando plugin <b>{name}</b>…",
+  "created": "Plugin <b>{name}</b> empaquetado\nVersión: {version}\nArchivos: {files}\nValores confidenciales eliminados: {redacted}",
+  "sent_to_saved": "Archivo enviado a <b>Mensajes guardados</b>.",
+  "empty": "Nada que compartir: la carpeta del plugin no contiene archivos.",
+  "too_large": "El archivo del plugin es demasiado grande (máx. {mb} MB).",
+  "failed": "No se pudo empaquetar el plugin: {error}",
+  "send_failed": "No se pudo enviar el archivo del plugin: {error}"
+}

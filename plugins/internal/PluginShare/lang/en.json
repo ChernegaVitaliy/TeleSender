@@ -1,0 +1,13 @@
+{
+  "loaded": "PluginShare loaded (v{version})",
+  "usage": "Usage: <code>.share &lt;plugin_name&gt;</code>\nAvailable plugins: {names}",
+  "not_found": "Plugin <code>{name}</code> was not found.",
+  "invalid": "<code>{name}</code> is not a valid plugin (plugin.py and manifest.json are required).",
+  "building": "Packing plugin <b>{name}</b>…",
+  "created": "Plugin <b>{name}</b> packed\nVersion: {version}\nFiles: {files}\nSensitive values removed: {redacted}",
+  "sent_to_saved": "Archive sent to <b>Saved Messages</b>.",
+  "empty": "Nothing to share: the plugin folder contains no files.",
+  "too_large": "Plugin archive is too large (max {mb} MB).",
+  "failed": "Could not pack plugin: {error}",
+  "send_failed": "Could not send plugin archive: {error}"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "pluginshare.telesender",
+  "name": "PluginShare",
+  "author": "TeleSender",
+  "version": "1.0.0",
+  "description": "Send installed plugins as sanitized ZIP archives without leaking config secrets.",
+  "category": "System",
+  "requirements": [],
+  "icon": "share"
+}
