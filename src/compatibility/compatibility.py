@@ -229,13 +229,26 @@ class HerokuCompatibility:
         atexit.register(_flush)
 
     async def _load_builtin(self) -> None:
-        builtin = _COMPAT_DIR / "heroku" / "builtin" / "loader.py"
+        builtin_dir = _COMPAT_DIR / "heroku" / "builtin"
         try:
-            loaded = await self.modules._register_modules([str(builtin)], origin="<core>")
+            files = sorted(
+                path for path in builtin_dir.glob("*.py")
+                if not path.name.startswith("_")
+            )
+        except OSError:
+            files = [builtin_dir / "loader.py"]
+
+        if not files:
+            files = [builtin_dir / "loader.py"]
+
+        try:
+            loaded = await self.modules._register_modules(
+                [str(path) for path in files], origin="<core>"
+            )
             self.loaded.extend(loaded)
         except Exception as exc:
-            self.errors.append((str(builtin), str(exc)))
-            logger.exception("Failed to load Heroku management module")
+            self.errors.append(("builtin", str(exc)))
+            logger.exception("Failed to load Heroku builtin modules")
 
     async def _load_external(self) -> None:
         try:
