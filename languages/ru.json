@@ -755,7 +755,10 @@
       "two_factor_alert_disabled": "Двухфакторная аутентификация выключена",
       "two_factor_waiting": "Ожидание подтверждения в Telegram…",
       "two_factor_confirm_rejected": "2FA не выключена: подтверждение отклонено в Telegram",
-      "two_factor_confirm_expired": "2FA не выключена: время подтверждения истекло"
+      "two_factor_confirm_expired": "2FA не выключена: время подтверждения истекло",
+      "tunnel_waiting": "Ожидаем подтверждение в Telegram…",
+      "tunnel_confirm_rejected": "Изменение туннеля отклонено в Telegram.",
+      "tunnel_confirm_expired": "Подтверждение туннеля истекло."
     },
     "login": {
       "title": "Вход",
@@ -886,6 +889,21 @@
     "auth_cancelled": "Вход отменен пользователем ({time})",
     "disable_2fa_cancelled": "Отключение 2FA отменено ({time})",
     "web_login_ready": "Доступ подтвержден. Нажмите кнопку, чтобы открыть веб-интерфейс.",
-    "web_login_password": "Откройте страницу входа и войдите с паролем."
+    "web_login_password": "Откройте страницу входа и войдите с паролем.",
+    "tunnel_enable_title": "TeleSender Web — Включение туннеля",
+    "tunnel_enable_prompt": "Подтвердить включение публичного туннеля?",
+    "tunnel_enable_approved_popup": "Туннель включён!",
+    "tunnel_enable_approved": "Туннель включён ({time})",
+    "tunnel_enable_rejected_popup": "Включение туннеля отклонено!",
+    "tunnel_enable_rejected": "Включение туннеля отклонено ({time})",
+    "tunnel_enable_cancelled": "Включение туннеля отменено ({time})",
+    "tunnel_disable_title": "TeleSender Web — Отключение туннеля",
+    "tunnel_disable_prompt": "Подтвердить отключение публичного туннеля?",
+    "tunnel_disable_approved_popup": "Туннель отключён!",
+    "tunnel_disable_approved": "Туннель отключён ({time})",
+    "tunnel_disable_rejected_popup": "Отключение туннеля отклонено!",
+    "tunnel_disable_rejected": "Отключение туннеля отклонено ({time})",
+    "tunnel_disable_cancelled": "Отключение туннеля отменено ({time})",
+    "tunnel_toggle_failed": "Не удалось изменить состояние туннеля"
   }
 }

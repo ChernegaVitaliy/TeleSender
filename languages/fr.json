@@ -755,7 +755,10 @@
       "two_factor_alert_disabled": "Authentification à deux facteurs désactivée",
       "two_factor_waiting": "En attente de confirmation dans Telegram…",
       "two_factor_confirm_rejected": "2FA n'a pas été désactivé : confirmation rejetée dans Telegram",
-      "two_factor_confirm_expired": "2FA n'a pas été désactivé : la confirmation a expiré"
+      "two_factor_confirm_expired": "2FA n'a pas été désactivé : la confirmation a expiré",
+      "tunnel_waiting": "Waiting for Telegram confirmation…",
+      "tunnel_confirm_rejected": "Tunnel change was rejected in Telegram.",
+      "tunnel_confirm_expired": "Tunnel confirmation expired."
     },
     "login": {
       "title": "Se connecter",
@@ -886,6 +889,21 @@
     "auth_cancelled": "Connexion annulée par l'utilisateur ({time})",
     "disable_2fa_cancelled": "2FA désactivation annulée ({time})",
     "web_login_ready": "Autorisé. Appuyez sur le bouton pour ouvrir l'interface Web.",
-    "web_login_password": "Veuillez vous connecter avec votre mot de passe."
+    "web_login_password": "Veuillez vous connecter avec votre mot de passe.",
+    "tunnel_enable_title": "TeleSender Web — Enable tunnel",
+    "tunnel_enable_prompt": "Do you confirm enabling the public tunnel?",
+    "tunnel_enable_approved_popup": "Tunnel enabled!",
+    "tunnel_enable_approved": "Tunnel enabled ({time})",
+    "tunnel_enable_rejected_popup": "Tunnel enable rejected!",
+    "tunnel_enable_rejected": "Tunnel enable rejected ({time})",
+    "tunnel_enable_cancelled": "Tunnel enable cancelled ({time})",
+    "tunnel_disable_title": "TeleSender Web — Disable tunnel",
+    "tunnel_disable_prompt": "Do you confirm disabling the public tunnel?",
+    "tunnel_disable_approved_popup": "Tunnel disabled!",
+    "tunnel_disable_approved": "Tunnel disabled ({time})",
+    "tunnel_disable_rejected_popup": "Tunnel disable rejected!",
+    "tunnel_disable_rejected": "Tunnel disable rejected ({time})",
+    "tunnel_disable_cancelled": "Tunnel disable cancelled ({time})",
+    "tunnel_toggle_failed": "Failed to change tunnel state"
   }
 }

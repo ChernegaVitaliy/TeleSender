@@ -755,7 +755,10 @@
       "two_factor_alert_disabled": "Uwierzytelnianie dwuskładnikowe wyłączone",
       "two_factor_waiting": "Oczekiwanie na potwierdzenie w Telegramie…",
       "two_factor_confirm_rejected": "2FA nie został wyłączony: potwierdzenie odrzucone w Telegramie",
-      "two_factor_confirm_expired": "2FA nie został wyłączony: upłynął limit czasu potwierdzenia"
+      "two_factor_confirm_expired": "2FA nie został wyłączony: upłynął limit czasu potwierdzenia",
+      "tunnel_waiting": "Oczekiwanie na potwierdzenie w Telegramie…",
+      "tunnel_confirm_rejected": "Zmiana tunelu została odrzucona w Telegramie.",
+      "tunnel_confirm_expired": "Potwierdzenie tunelu wygasło."
     },
     "login": {
       "title": "Login",
@@ -886,6 +889,21 @@
     "auth_cancelled": "Logowanie anulowane przez użytkownika ({time})",
     "disable_2fa_cancelled": "2FA wyłączenie anulowane ({time})",
     "web_login_ready": "Upoważniony. Naciśnij przycisk, aby otworzyć interfejs sieciowy.",
-    "web_login_password": "Proszę zalogować się swoim hasłem."
+    "web_login_password": "Proszę zalogować się swoim hasłem.",
+    "tunnel_enable_title": "TeleSender Web — Włączenie tunelu",
+    "tunnel_enable_prompt": "Potwierdzić włączenie publicznego tunelu?",
+    "tunnel_enable_approved_popup": "Tunel włączony!",
+    "tunnel_enable_approved": "Tunel włączony ({time})",
+    "tunnel_enable_rejected_popup": "Włączenie tunelu odrzucone!",
+    "tunnel_enable_rejected": "Włączenie tunelu odrzucone ({time})",
+    "tunnel_enable_cancelled": "Włączenie tunelu anulowane ({time})",
+    "tunnel_disable_title": "TeleSender Web — Wyłączenie tunelu",
+    "tunnel_disable_prompt": "Potwierdzić wyłączenie publicznego tunelu?",
+    "tunnel_disable_approved_popup": "Tunel wyłączony!",
+    "tunnel_disable_approved": "Tunel wyłączony ({time})",
+    "tunnel_disable_rejected_popup": "Wyłączenie tunelu odrzucone!",
+    "tunnel_disable_rejected": "Wyłączenie tunelu odrzucone ({time})",
+    "tunnel_disable_cancelled": "Wyłączenie tunelu anulowane ({time})",
+    "tunnel_toggle_failed": "Nie udało się zmienić stanu tunelu"
   }
 }

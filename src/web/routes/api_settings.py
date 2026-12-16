@@ -149,7 +149,7 @@ class SettingsApiRoutes:
             config.web_public_url = (os.getenv("WEB_PUBLIC_URL", "") or "").strip()
 
     async def set_tunnel(self, request):
-        """Enables or disables the automatic Cloudflare tunnel at runtime."""
+        """Requests tunnel enable/disable, confirmed via Telegram inline bot."""
         try:
             data = await request.json()
         except Exception:
@@ -159,82 +159,57 @@ class SettingsApiRoutes:
 
         enabled = bool(data.get("enabled", False))
 
-        async with self._tunnel_lock:
+        if enabled and not shutil.which("cloudflared"):
+            return web.json_response(
+                {"error": lang.get("web.settings.tunnel_unavailable", "cloudflared is not installed")},
+                status=503,
+            )
+
+        # Already in requested state.
+        if enabled == bool(getattr(config, "tunnel_enabled", False)):
             tunnel = getattr(self.bot, "tunnel_service", None) if self.bot else None
-
-            if enabled:
-                if not shutil.which("cloudflared"):
-                    return web.json_response(
-                        {"error": lang.get("web.settings.tunnel_unavailable", "cloudflared is not installed")},
-                        status=503,
-                    )
-
-                if tunnel is None:
-                    tunnel = TunnelService()
-                    if self.bot:
-                        self.bot.tunnel_service = tunnel
-
-                started = False
-                try:
-                    started = await tunnel.start()
-                except Exception as e:
-                    log.exception(f"Failed to start tunnel: {e}")
-
-                if not started:
-                    return web.json_response(
-                        {"error": lang.get("web.settings.tunnel_start_failed", "Failed to start the tunnel")},
-                        status=503,
-                    )
-
-                config.tunnel_enabled = True
-                os.environ["TUNNEL_ENABLED"] = "true"
-                invalidate_web_caches(self.bot)
-
-                try:
-                    self._save_env_setting("TUNNEL_ENABLED", "true")
-                except Exception as e:
-                    return web.json_response({
-                        "success": True,
-                        "enabled": True,
-                        "running": bool(tunnel.running),
-                        "url": tunnel.url or "",
-                        "warning": lang.get("web.settings.tunnel_env_warning", "Tunnel setting changed, but .env was not saved: {error}").format(error=e),
-                    })
-
-                log.info("Cloudflare tunnel enabled via web")
-                return web.json_response({
-                    "success": True,
-                    "enabled": True,
-                    "running": bool(tunnel.running),
-                    "url": tunnel.url or "",
-                })
-
-            # Disable: stop the process completely instead of leaving it alive.
-            config.tunnel_enabled = False
-            os.environ["TUNNEL_ENABLED"] = "false"
-            if tunnel is not None:
-                self._tunnel_stop_task = asyncio.create_task(self._stop_tunnel_later(tunnel))
-            config.web_public_url = (os.getenv("WEB_PUBLIC_URL", "") or "").strip()
-            invalidate_web_caches(self.bot)
-
-            try:
-                self._save_env_setting("TUNNEL_ENABLED", "false")
-            except Exception as e:
-                return web.json_response({
-                    "success": True,
-                    "enabled": False,
-                    "running": False,
-                    "url": "",
-                    "warning": lang.get("web.settings.tunnel_env_warning", "Tunnel setting changed, but .env was not saved: {error}").format(error=e),
-                })
-
-            log.info("Cloudflare tunnel disabled via web")
             return web.json_response({
                 "success": True,
-                "enabled": False,
-                "running": False,
-                "url": "",
+                "enabled": enabled,
+                "running": bool(tunnel and getattr(tunnel, "running", False)),
+                "url": (getattr(tunnel, "url", "") if tunnel else "") or "",
             })
+
+        req = two_factor_manager.create_request(
+            ip=web_auth.get_client_ip(request),
+            user_agent=(request.headers.get("User-Agent") or "Unknown")[:512],
+            hints=get_client_hints(request),
+            purpose="tunnel_toggle",
+            payload={"enabled": enabled},
+        )
+
+        sent = False
+        inline = getattr(self.bot, "inline", None) if self.bot else None
+        if inline:
+            try:
+                sent = await inline.send_2fa_request(req)
+            except Exception as e:
+                log.error(f"Failed to send tunnel confirmation request: {e}")
+
+        if not sent:
+            log.error("Failed to send tunnel confirmation via inline bot")
+            return web.json_response(
+                {"error": lang.get("web.errors.two_factor_send_failed", "Failed to send confirmation request to Telegram")},
+                status=503,
+            )
+
+        log.info(f"Tunnel {'enable' if enabled else 'disable'} confirmation sent to Telegram")
+        resp = web.json_response({
+            "success": True,
+            "pending": True,
+            "enabled": bool(getattr(config, "tunnel_enabled", False)),
+            "requested": enabled,
+            "request_id": req.request_id,
+        })
+        web_auth.set_2fa_cookie(resp, req.request_id, request=request, max_age=120)
+        if req.client_secret:
+            web_auth.set_2fa_secret_cookie(resp, req.client_secret, request=request, max_age=120)
+        return resp
 
     async def set_2fa(self, request):
         try:
@@ -309,6 +284,26 @@ class SettingsApiRoutes:
         return web.json_response({
             "status": req.status,
             "enabled": bool(config.web_auth_2fa),
+        })
+
+    async def get_tunnel_status(self, request):
+        """Returns the status of a pending tunnel toggle confirmation."""
+        req_id = request.query.get("req_id", "").strip()
+        if not req_id:
+            return web.json_response({"error": "missing req_id"}, status=400)
+
+        client_secret = request.cookies.get(web_auth.TWO_FACTOR_SECRET_COOKIE, "").strip()
+        current_ua = (request.headers.get("User-Agent") or "Unknown")[:512]
+        req = two_factor_manager.get_request(req_id)
+        if not req or not req.verify_client_secret(client_secret) or (req.user_agent and current_ua != req.user_agent):
+            return web.json_response({"status": "expired", "enabled": bool(getattr(config, "tunnel_enabled", False))})
+
+        tunnel = getattr(self.bot, "tunnel_service", None) if self.bot else None
+        return web.json_response({
+            "status": req.status,
+            "enabled": bool(getattr(config, "tunnel_enabled", False)),
+            "running": bool(tunnel and getattr(tunnel, "running", False)),
+            "url": (getattr(tunnel, "url", "") if tunnel else "") or "",
         })
 
     async def set_language(self, request):
@@ -446,6 +441,7 @@ class SettingsApiRoutes:
         app.router.add_get("/api/logs", self.get_logs)
         app.router.add_get("/api/settings", self.get_settings)
         app.router.add_post("/api/settings/tunnel", self.set_tunnel)
+        app.router.add_get("/api/settings/tunnel/status", self.get_tunnel_status)
         app.router.add_post("/api/settings/2fa", self.set_2fa)
         app.router.add_get("/api/settings/2fa/status", self.get_2fa_status)
         app.router.add_post("/api/settings/language", self.set_language)

@@ -47,6 +47,7 @@ class Bootstrap:
             owner_id=config.my_user_id,
             plugin_registry=self.container.plugin_service.registry,
             allowed_users=config.allowed_users,
+            bot=self.bot,
         )
         inline_ok = await inline_mgr.init()
         if inline_ok:

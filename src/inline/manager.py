@@ -5,6 +5,8 @@
 import asyncio
 import logging
 import os
+import shutil
+from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Union
 
 from telethon import TelegramClient
@@ -40,12 +42,14 @@ class InlineManager:
         owner_id: int = 0,
         plugin_registry: Any = None,
         allowed_users: Optional[List[int]] = None,
+        bot: Any = None,
     ):
         self._client = client
         self._db = db
         self._owner_id = owner_id
         self.plugin_registry = plugin_registry
         self._allowed_users = allowed_users or []
+        self._bot = bot
 
         self.bot_client: Optional[TelegramClient] = None
         self.bot_api: Optional[BotApiClient] = None
@@ -514,12 +518,24 @@ class InlineManager:
 
         now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         purpose = getattr(req, "purpose", "login")
+        payload = getattr(req, "payload", None) or {}
         if purpose == "disable_2fa":
             title = lang.get("inline.disable_2fa_title", "TeleSender Web — Disable 2FA")
             prompt_line = lang.get("inline.disable_2fa_prompt", "Do you confirm disabling two-factor authentication?")
+            extra_line = ""
+        elif purpose == "tunnel_toggle":
+            enable = bool(payload.get("enabled"))
+            if enable:
+                title = lang.get("inline.tunnel_enable_title", "TeleSender Web — Enable tunnel")
+                prompt_line = lang.get("inline.tunnel_enable_prompt", "Do you confirm enabling the public tunnel?")
+            else:
+                title = lang.get("inline.tunnel_disable_title", "TeleSender Web — Disable tunnel")
+                prompt_line = lang.get("inline.tunnel_disable_prompt", "Do you confirm disabling the public tunnel?")
+            extra_line = ""
         else:
             title = lang.get("inline.auth_request_title", "TeleSender Web — Login Request")
             prompt_line = lang.get("inline.auth_request_prompt", "Do you allow this login?")
+            extra_line = ""
         time_line = lang.get("inline.auth_request_time", "Time: {time}").format(time=now_str)
         ip_line = lang.get("inline.auth_request_ip", "IP: {ip}").format(ip=req.ip)
         browser_line = lang.get("inline.auth_request_browser", "Browser: {browser}").format(
@@ -557,6 +573,87 @@ class InlineManager:
             logger.error("Failed to send 2FA message to owner %s: %s", owner_id, e)
             return False
 
+    async def _apply_tunnel_toggle(self, enabled: bool) -> tuple[bool, str]:
+        """Applies tunnel enable/disable requested from web confirmation."""
+        from src.services.tunnel_service import TunnelService
+
+        bot = self._bot
+        if bot is None:
+            return False, "bot unavailable"
+
+        lock = getattr(bot, "_tunnel_toggle_lock", None)
+        if lock is None:
+            lock = asyncio.Lock()
+            setattr(bot, "_tunnel_toggle_lock", lock)
+
+        async with lock:
+            tunnel = getattr(bot, "tunnel_service", None)
+            if enabled:
+                if not shutil.which("cloudflared"):
+                    return False, "cloudflared is not installed"
+                if tunnel is None:
+                    tunnel = TunnelService()
+                    bot.tunnel_service = tunnel
+                try:
+                    started = await tunnel.start()
+                except Exception as e:
+                    return False, str(e)
+                if not started:
+                    return False, "failed to start tunnel"
+                config.tunnel_enabled = True
+                os.environ["TUNNEL_ENABLED"] = "true"
+                try:
+                    env_path = Path(".env")
+                    lines = env_path.read_text(encoding="utf-8").splitlines() if env_path.exists() else []
+                    prefix = "TUNNEL_ENABLED="
+                    replaced = False
+                    for i, line in enumerate(lines):
+                        if line.strip().startswith(prefix):
+                            lines[i] = "TUNNEL_ENABLED=true"
+                            replaced = True
+                            break
+                    if not replaced:
+                        lines.append("TUNNEL_ENABLED=true")
+                    env_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                except Exception:
+                    pass
+                try:
+                    from src.web.plugin_routes import invalidate_web_caches
+                    invalidate_web_caches(bot)
+                except Exception:
+                    pass
+                return True, (tunnel.url or "")
+            else:
+                config.tunnel_enabled = False
+                os.environ["TUNNEL_ENABLED"] = "false"
+                try:
+                    env_path = Path(".env")
+                    lines = env_path.read_text(encoding="utf-8").splitlines() if env_path.exists() else []
+                    prefix = "TUNNEL_ENABLED="
+                    replaced = False
+                    for i, line in enumerate(lines):
+                        if line.strip().startswith(prefix):
+                            lines[i] = "TUNNEL_ENABLED=false"
+                            replaced = True
+                            break
+                    if not replaced:
+                        lines.append("TUNNEL_ENABLED=false")
+                    env_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                except Exception:
+                    pass
+                if tunnel is not None:
+                    try:
+                        await tunnel.stop(keep_alive=False)
+                    except Exception:
+                        pass
+                config.web_public_url = (os.getenv("WEB_PUBLIC_URL", "") or "").strip()
+                try:
+                    from src.web.plugin_routes import invalidate_web_caches
+                    invalidate_web_caches(bot)
+                except Exception:
+                    pass
+                return True, ""
+
     async def handle_2fa_callback(self, event: Any, req_id: str, action: str) -> None:
         """Handle 2FA button presses (confirm / deny)."""
         from datetime import datetime
@@ -579,7 +676,10 @@ class InlineManager:
 
         now_str = datetime.now().strftime("%H:%M:%S")
         purpose = getattr(req, "purpose", "login")
+        payload = getattr(req, "payload", None) or {}
         disable_2fa = purpose == "disable_2fa"
+        tunnel_toggle = purpose == "tunnel_toggle"
+        tunnel_enable = bool(payload.get("enabled"))
 
         if action == "allow":
             if disable_2fa:
@@ -592,12 +692,37 @@ class InlineManager:
                         alert=True,
                     )
                     return
+            if tunnel_toggle:
+                ok, detail = await self._apply_tunnel_toggle(tunnel_enable)
+                if not ok:
+                    logger.error("Failed to apply tunnel toggle: %s", detail)
+                    two_factor_manager.resolve_request(req_id, "rejected")
+                    await event.answer(
+                        lang.get("inline.tunnel_toggle_failed", "Failed to change tunnel state"),
+                        alert=True,
+                    )
+                    title = lang.get("inline.tunnel_enable_title" if tunnel_enable else "inline.tunnel_disable_title", "TeleSender Web — Tunnel")
+                    done = lang.get("inline.tunnel_toggle_failed", "Failed to change tunnel state")
+                    try:
+                        await event.edit(f"<b>{title}</b>\n\n{done} ({now_str})", buttons=None, parse_mode="html")
+                    except Exception:
+                        pass
+                    return
 
             two_factor_manager.resolve_request(req_id, "approved")
             if disable_2fa:
                 await event.answer(lang.get("inline.disable_2fa_approved_popup", "2FA disabled!"))
                 title = lang.get("inline.disable_2fa_title", "TeleSender Web — Disable 2FA")
                 done = lang.get("inline.disable_2fa_approved", "2FA disabled ({time})").format(time=now_str)
+            elif tunnel_toggle:
+                if tunnel_enable:
+                    await event.answer(lang.get("inline.tunnel_enable_approved_popup", "Tunnel enabled!"))
+                    title = lang.get("inline.tunnel_enable_title", "TeleSender Web — Enable tunnel")
+                    done = lang.get("inline.tunnel_enable_approved", "Tunnel enabled ({time})").format(time=now_str)
+                else:
+                    await event.answer(lang.get("inline.tunnel_disable_approved_popup", "Tunnel disabled!"))
+                    title = lang.get("inline.tunnel_disable_title", "TeleSender Web — Disable tunnel")
+                    done = lang.get("inline.tunnel_disable_approved", "Tunnel disabled ({time})").format(time=now_str)
             else:
                 await event.answer(lang.get("inline.auth_approved_popup", "Login approved!"))
                 title = lang.get("inline.auth_request_title", "TeleSender Web — Login Request")
@@ -613,6 +738,15 @@ class InlineManager:
                 await event.answer(lang.get("inline.disable_2fa_rejected_popup", "2FA disable rejected!"))
                 title = lang.get("inline.disable_2fa_title", "TeleSender Web — Disable 2FA")
                 done = lang.get("inline.disable_2fa_rejected", "2FA disable rejected ({time})").format(time=now_str)
+            elif tunnel_toggle:
+                if tunnel_enable:
+                    await event.answer(lang.get("inline.tunnel_enable_rejected_popup", "Tunnel enable rejected!"))
+                    title = lang.get("inline.tunnel_enable_title", "TeleSender Web — Enable tunnel")
+                    done = lang.get("inline.tunnel_enable_rejected", "Tunnel enable rejected ({time})").format(time=now_str)
+                else:
+                    await event.answer(lang.get("inline.tunnel_disable_rejected_popup", "Tunnel disable rejected!"))
+                    title = lang.get("inline.tunnel_disable_title", "TeleSender Web — Disable tunnel")
+                    done = lang.get("inline.tunnel_disable_rejected", "Tunnel disable rejected ({time})").format(time=now_str)
             else:
                 await event.answer(lang.get("inline.auth_rejected_popup", "Login rejected!"))
                 title = lang.get("inline.auth_request_title", "TeleSender Web — Login Request")
@@ -636,10 +770,20 @@ class InlineManager:
         if req.chat_id and req.message_id:
             now_str = datetime.now().strftime("%H:%M:%S")
             purpose = getattr(req, "purpose", "login")
+            payload = getattr(req, "payload", None) or {}
             disable_2fa = purpose == "disable_2fa"
+            tunnel_toggle = purpose == "tunnel_toggle"
+            tunnel_enable = bool(payload.get("enabled"))
             if disable_2fa:
                 title = lang.get("inline.disable_2fa_title", "TeleSender Web — Disable 2FA")
                 done = lang.get("inline.disable_2fa_cancelled", "2FA disable cancelled ({time})").format(time=now_str)
+            elif tunnel_toggle:
+                if tunnel_enable:
+                    title = lang.get("inline.tunnel_enable_title", "TeleSender Web — Enable tunnel")
+                    done = lang.get("inline.tunnel_enable_cancelled", "Tunnel enable cancelled ({time})").format(time=now_str)
+                else:
+                    title = lang.get("inline.tunnel_disable_title", "TeleSender Web — Disable tunnel")
+                    done = lang.get("inline.tunnel_disable_cancelled", "Tunnel disable cancelled ({time})").format(time=now_str)
             else:
                 title = lang.get("inline.auth_request_title", "TeleSender Web — Login Request")
                 done = lang.get("inline.auth_cancelled", "Login cancelled by user ({time})").format(time=now_str)

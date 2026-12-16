@@ -2017,6 +2017,24 @@ function updateTunnelUI(enabled) {
     btn.textContent = tr(enabled ? 'web.settings.tunnel_enabled' : 'web.settings.tunnel_disabled', null, true);
 }
 
+async function pollTunnelStatus(requestId) {
+    const deadline = Date.now() + 130000;
+    while (Date.now() < deadline) {
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        try {
+            const res = await fetch('/api/settings/tunnel/status?req_id=' + encodeURIComponent(requestId));
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data.status && data.status !== 'pending') {
+                return data;
+            }
+        } catch (e) {
+            // keep polling
+        }
+    }
+    return {status: 'expired'};
+}
+
 async function toggleTunnel() {
     const btn = document.getElementById('btn-toggle-tunnel');
     if (!btn || tunnelBusy) return;
@@ -2034,6 +2052,24 @@ async function toggleTunnel() {
     try {
         const res = await apiPost('/api/settings/tunnel', {enabled: newState});
         clearApiCache('/api/settings');
+
+        if (res.pending && res.request_id) {
+            btn.textContent = tr('web.settings.tunnel_waiting', null, true);
+            const data = await pollTunnelStatus(res.request_id);
+            const status = data.status || 'expired';
+            if (status === 'approved') {
+                const enabled = !!data.enabled;
+                applyState(enabled);
+                await showAlert(tr(enabled ? 'web.settings.tunnel_alert_enabled' : 'web.settings.tunnel_alert_disabled', null, true));
+            } else {
+                applyState(isCurrentlyEnabled);
+                await showAlert(tr(status === 'rejected'
+                    ? 'web.settings.tunnel_confirm_rejected'
+                    : 'web.settings.tunnel_confirm_expired', null, true));
+            }
+            return;
+        }
+
         applyState(!!res.enabled);
         if (res.warning) {
             await showAlert(res.warning);

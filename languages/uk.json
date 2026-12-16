@@ -755,7 +755,10 @@
       "two_factor_alert_disabled": "Двофакторну аутентифікацію вимкнено",
       "two_factor_waiting": "Очікування підтвердження в Telegram…",
       "two_factor_confirm_rejected": "2FA не вимкнено: підтвердження відхилено в Telegram",
-      "two_factor_confirm_expired": "2FA не вимкнено: час підтвердження вичерпано"
+      "two_factor_confirm_expired": "2FA не вимкнено: час підтвердження вичерпано",
+      "tunnel_waiting": "Очікуємо підтвердження в Telegram…",
+      "tunnel_confirm_rejected": "Зміну тунелю відхилено в Telegram.",
+      "tunnel_confirm_expired": "Підтвердження тунелю прострочено."
     },
     "login": {
       "title": "Вхід",
@@ -886,6 +889,21 @@
     "auth_cancelled": "Вхід скасовано користувачем ({time})",
     "disable_2fa_cancelled": "Вимкнення 2FA скасовано ({time})",
     "web_login_ready": "Доступ підтверджено. Натисніть кнопку, щоб відкрити вебінтерфейс.",
-    "web_login_password": "Відкрийте сторінку входу та увійдіть за паролем."
+    "web_login_password": "Відкрийте сторінку входу та увійдіть за паролем.",
+    "tunnel_enable_title": "TeleSender Web — Увімкнення тунелю",
+    "tunnel_enable_prompt": "Підтвердити увімкнення публічного тунелю?",
+    "tunnel_enable_approved_popup": "Тунель увімкнено!",
+    "tunnel_enable_approved": "Тунель увімкнено ({time})",
+    "tunnel_enable_rejected_popup": "Увімкнення тунелю відхилено!",
+    "tunnel_enable_rejected": "Увімкнення тунелю відхилено ({time})",
+    "tunnel_enable_cancelled": "Увімкнення тунелю скасовано ({time})",
+    "tunnel_disable_title": "TeleSender Web — Вимкнення тунелю",
+    "tunnel_disable_prompt": "Підтвердити вимкнення публічного тунелю?",
+    "tunnel_disable_approved_popup": "Тунель вимкнено!",
+    "tunnel_disable_approved": "Тунель вимкнено ({time})",
+    "tunnel_disable_rejected_popup": "Вимкнення тунелю відхилено!",
+    "tunnel_disable_rejected": "Вимкнення тунелю відхилено ({time})",
+    "tunnel_disable_cancelled": "Вимкнення тунелю скасовано ({time})",
+    "tunnel_toggle_failed": "Не вдалося змінити стан тунелю"
   }
 }

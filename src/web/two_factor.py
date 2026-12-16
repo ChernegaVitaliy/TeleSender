@@ -46,13 +46,15 @@ class TwoFactorRequest:
         hints: Optional[dict] = None,
         timeout: float = 120.0,
         purpose: str = "login",
+        payload: Optional[dict] = None,
     ):
         self.request_id = request_id
         self.ip = ip
         self.user_agent = user_agent
         self.client_secret_hash = client_secret_hash
         self.hints = hints or {}
-        self.purpose = purpose  # "login" or "disable_2fa"
+        self.purpose = purpose  # "login", "disable_2fa", "tunnel_toggle"
+        self.payload = payload or {}
         self.created_at = time.time()
         self.expires_at = self.created_at + timeout
         self.status = "pending"  # "pending", "approved", "rejected", "expired", "consumed"
@@ -87,6 +89,7 @@ class TwoFactorManager:
         hints: Optional[dict] = None,
         timeout: float = 120.0,
         purpose: str = "login",
+        payload: Optional[dict] = None,
     ) -> TwoFactorRequest:
         with self._lock:
             self.cleanup()
@@ -101,6 +104,7 @@ class TwoFactorManager:
                 hints=hints,
                 timeout=timeout,
                 purpose=purpose,
+                payload=payload,
             )
             req.client_secret = client_secret
             self._requests[request_id] = req
