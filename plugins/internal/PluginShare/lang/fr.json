@@ -9,5 +9,10 @@
   "empty": "Rien à partager : le dossier du plugin ne contient aucun fichier.",
   "too_large": "L'archive du plugin est trop volumineuse (max. {mb} Mo).",
   "failed": "Impossible d'empaqueter le plugin : {error}",
-  "send_failed": "Impossible d'envoyer l'archive du plugin : {error}"
+  "send_failed": "Impossible d'envoyer l'archive du plugin : {error}",
+  "install_hint_caption": "Installation : réponds à ce fichier avec <code>.plugimport</code>",
+  "import_hint": "Réponds au fichier <code>.zip</code> du plugin avec <code>.plugimport</code>.",
+  "installing": "Installation du plugin depuis l'archive…",
+  "install_done": "Plugin <b>{name}</b> (v{version}) installé.",
+  "install_failed": "Impossible d'installer le plugin : {error}"
 }

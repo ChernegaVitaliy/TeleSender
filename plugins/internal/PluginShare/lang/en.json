@@ -9,5 +9,10 @@
   "empty": "Nothing to share: the plugin folder contains no files.",
   "too_large": "Plugin archive is too large (max {mb} MB).",
   "failed": "Could not pack plugin: {error}",
-  "send_failed": "Could not send plugin archive: {error}"
+  "send_failed": "Could not send plugin archive: {error}",
+  "install_hint_caption": "Install: reply to this file with <code>.plugimport</code>",
+  "import_hint": "Reply to a plugin <code>.zip</code> file with <code>.plugimport</code>.",
+  "installing": "Installing plugin from archive…",
+  "install_done": "Plugin <b>{name}</b> (v{version}) installed.",
+  "install_failed": "Could not install plugin: {error}"
 }

@@ -210,8 +210,70 @@ def _iter_files(root: Path) -> Iterable[Path]:
             yield current_path / name
 
 
+def _safe_zip_members(archive: zipfile.ZipFile, max_bytes: int) -> List[zipfile.ZipInfo]:
+    """Validates plugin ZIP members and rejects zip-slip / unsafe entries."""
+    infos = archive.infolist()
+    if not infos:
+        raise ValueError("archive is empty")
+    total = 0
+    for info in infos:
+        name = info.filename or ""
+        if not name:
+            raise ValueError("archive contains an empty entry name")
+        if name.startswith("/") or name.startswith("\\"):
+            raise ValueError("archive contains an absolute path")
+        if "\\" in name:
+            # Normalize is easy, but reject to avoid ambiguous paths.
+            raise ValueError("archive contains unsafe path separators")
+        parts = [part for part in name.split("/") if part not in ("", ".")]
+        if any(part == ".." for part in parts):
+            raise ValueError("archive contains path traversal")
+        # Reject symlinks (Unix symlink mode in external attrs).
+        mode = (info.external_attr >> 16) & 0o170000
+        if mode == 0o120000:
+            raise ValueError("archive contains a symlink")
+        if info.file_size < 0 or info.file_size > max_bytes:
+            raise ValueError("archive entry is too large")
+        total += info.file_size
+        if total > max_bytes:
+            raise ValueError("archive is too large")
+    return infos
+
+
+def _detect_plugin_root(infos: List[zipfile.ZipInfo]) -> Tuple[str, str]:
+    """Returns (root_prefix, plugin_name) from a plugin ZIP."""
+    names = []
+    for info in infos:
+        name = (info.filename or "").rstrip("/")
+        if not name:
+            continue
+        parts = [p for p in name.split("/") if p not in ("", ".")]
+        if not parts or any(p == ".." for p in parts):
+            raise ValueError("archive contains unsafe paths")
+        names.append("/".join(parts))
+
+    if not names:
+        raise ValueError("archive is empty")
+
+    top = {name.split("/", 1)[0] for name in names}
+    if len(top) != 1:
+        raise ValueError("archive must contain a single plugin folder")
+
+    root = next(iter(top))
+    if not PLUGIN_NAME_RE.fullmatch(root):
+        raise ValueError("plugin folder name is invalid")
+
+    has_plugin = f"{root}/plugin.py" in set(names)
+    has_manifest = f"{root}/manifest.json" in set(names)
+    # Also allow files at root (no wrapper dir) only when not ambiguous.
+    if not (has_plugin and has_manifest):
+        # Maybe archive is wrapped one level deeper? no - keep strict.
+        raise ValueError("archive must contain plugin.py and manifest.json")
+    return root + "/", root
+
+
 class PluginSharePlugin(Plugin):
-    """Pack installed plugins into sanitized archives."""
+    """Pack and install sanitized plugin archives."""
 
     async def main(self) -> None:
         self.logger.info(self.t("loaded", version=self.version))
@@ -279,7 +341,7 @@ class PluginSharePlugin(Plugin):
             version=escape(version),
             files=info["files"],
             redacted=info["redacted"],
-        )
+        ) + "\n" + self.t("install_hint_caption")
 
         try:
             if self.get_config("send_to_saved", True):
@@ -294,6 +356,42 @@ class PluginSharePlugin(Plugin):
         except Exception as exc:
             self.logger.exception("Failed to send plugin archive %s", name)
             await self._reply(event, self.t("send_failed", error=escape(str(exc))))
+
+    @command(
+        "plugimport",
+        aliases=["pimport", "installzip", "plugininstall"],
+        description="Install a plugin from a replied .zip archive",
+        usage=".plugimport (reply to a plugin .zip)",
+    )
+    async def plugimport_command(self, event):
+        replied = await event.get_reply_message()
+        document = getattr(replied, "document", None) if replied else None
+        if replied is None or document is None:
+            await self._reply(event, self.t("import_hint"))
+            return
+
+        max_bytes = self._max_bytes()
+        size = int(getattr(document, "size", 0) or 0)
+        if size > max_bytes:
+            await self._reply(event, self.t("too_large", mb=self._max_mb()))
+            return
+
+        await self._reply(event, self.t("installing"))
+
+        try:
+            payload = await replied.download_media(file=bytes)
+            if not payload:
+                raise ValueError("empty file")
+            name, version = await self._install_from_zip(payload)
+        except Exception as exc:
+            self.logger.exception("Failed to install plugin from zip")
+            await self._reply(event, self.t("install_failed", error=escape(str(exc))))
+            return
+
+        await self._reply(
+            event,
+            self.t("install_done", name=escape(name), version=escape(version)),
+        )
 
     # ------------------------------------------------------------------
     # Internals
@@ -425,6 +523,190 @@ class PluginSharePlugin(Plugin):
             "redacted": redacted,
             "skipped": skipped,
         }
+
+    async def _install_from_zip(self, payload: bytes) -> Tuple[str, str]:
+        """Installs a plugin ZIP into the external plugins directory."""
+        max_bytes = self._max_bytes()
+        if len(payload) > max_bytes:
+            raise ValueError("plugin archive is too large")
+
+        try:
+            archive = zipfile.ZipFile(io.BytesIO(payload))
+        except zipfile.BadZipFile as exc:
+            raise ValueError("not a zip archive") from exc
+
+        with archive:
+            infos = _safe_zip_members(archive, max_bytes)
+            root_prefix, folder_name = _detect_plugin_root(infos)
+            manifest = self._read_manifest_from_zip(archive, infos, root_prefix)
+            name = folder_name
+            version = str(manifest.get("version") or "?")
+
+            service = self._service()
+            loader = getattr(service, "loader", None) if service is not None else None
+            if loader is None:
+                loader = getattr(self.bot, "plugin_loader", None)
+            if loader is None:
+                raise ValueError("plugin loader is unavailable")
+
+            # Never touch built-in plugins.
+            is_internal = getattr(loader, "is_internal", None)
+            if callable(is_internal) and is_internal(name):
+                raise ValueError("cannot overwrite a built-in plugin")
+
+            writable_dir = getattr(loader, "writable_dir", None)
+            if not writable_dir:
+                raise ValueError("plugins directory is unavailable")
+
+            os.makedirs(writable_dir, exist_ok=True)
+            target = (Path(writable_dir) / name).resolve(strict=False)
+            base = Path(writable_dir).resolve(strict=False)
+            try:
+                target.relative_to(base)
+            except Exception as exc:
+                raise ValueError("unsafe plugin name") from exc
+
+            # Unload before replacing files.
+            if service is not None:
+                try:
+                    loaded = service.get_loaded_plugins()
+                except Exception:
+                    loaded = []
+                if name in set(loaded or []):
+                    await service.unload_plugin(name)
+            else:
+                try:
+                    loaded = loader.get_loaded_plugins()
+                except Exception:
+                    loaded = []
+                if name in set(loaded or []):
+                    await loader.unload_plugin(name)
+
+            replaced_backup = None
+            if target.exists():
+                replaced_backup = target.with_name(
+                    f".{name}.bak-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+                )
+                os.replace(str(target), str(replaced_backup))
+
+            try:
+                self._extract_zip(archive, infos, root_prefix, target, max_bytes)
+                if service is not None:
+                    loaded_ok = await service.load_plugin(name)
+                else:
+                    loaded_ok = await loader.load_plugin(name)
+                if not loaded_ok:
+                    raise ValueError("plugin was extracted but failed to load")
+            except Exception:
+                # Best-effort rollback.
+                try:
+                    if target.exists():
+                        import shutil
+                        shutil.rmtree(target, ignore_errors=True)
+                except Exception:
+                    pass
+                if replaced_backup and replaced_backup.exists():
+                    try:
+                        os.replace(str(replaced_backup), str(target))
+                    except Exception:
+                        pass
+                # Try to load previous version back.
+                try:
+                    if target.exists():
+                        if service is not None:
+                            await service.load_plugin(name)
+                        else:
+                            await loader.load_plugin(name)
+                except Exception:
+                    pass
+                raise
+            else:
+                if replaced_backup and replaced_backup.exists():
+                    import shutil
+                    shutil.rmtree(replaced_backup, ignore_errors=True)
+
+        return name, version
+
+    @staticmethod
+    def _read_manifest_from_zip(
+        archive: zipfile.ZipFile,
+        infos: List[zipfile.ZipInfo],
+        root_prefix: str,
+    ) -> Dict[str, Any]:
+        manifest_name = root_prefix + "manifest.json"
+        info = None
+        for item in infos:
+            if (item.filename or "").rstrip("/") == manifest_name.rstrip("/"):
+                info = item
+                break
+        if info is None:
+            raise ValueError("manifest.json is missing")
+        with archive.open(info) as handle:
+            raw = handle.read(1024 * 1024 + 1)
+        if len(raw) > 1024 * 1024:
+            raise ValueError("manifest.json is too large")
+        try:
+            manifest = json.loads(raw.decode("utf-8"))
+        except Exception as exc:
+            raise ValueError("manifest.json is invalid") from exc
+        if not isinstance(manifest, dict):
+            raise ValueError("manifest.json is invalid")
+        return manifest
+
+    @staticmethod
+    def _extract_zip(
+        archive: zipfile.ZipFile,
+        infos: List[zipfile.ZipInfo],
+        root_prefix: str,
+        target: Path,
+        max_bytes: int,
+    ) -> None:
+        target.mkdir(parents=True, exist_ok=False)
+        base = target.resolve(strict=False)
+        written = 0
+
+        for info in infos:
+            raw_name = (info.filename or "")
+            if not raw_name.startswith(root_prefix):
+                continue
+            rel_name = raw_name[len(root_prefix):]
+            if not rel_name or rel_name.endswith("/"):
+                # directory entry
+                rel_parts = [p for p in rel_name.split("/") if p not in ("", ".")]
+                if not rel_parts:
+                    continue
+                dest_dir = (base / Path(*rel_parts)).resolve(strict=False)
+                dest_dir.relative_to(base)
+                dest_dir.mkdir(parents=True, exist_ok=True)
+                continue
+
+            rel_parts = [p for p in rel_name.split("/") if p not in ("", ".")]
+            if not rel_parts or any(p == ".." for p in rel_parts):
+                raise ValueError("archive contains unsafe paths")
+
+            dest = (base / Path(*rel_parts)).resolve(strict=False)
+            dest.relative_to(base)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+
+            # Never write through symlinks.
+            if dest.exists() or dest.is_symlink():
+                raise ValueError("archive contains conflicting files")
+            if any(parent.is_symlink() for parent in dest.parents):
+                raise ValueError("archive contains unsafe symlink path")
+
+            mode = (info.external_attr >> 16) & 0o170000
+            if mode == 0o120000:
+                raise ValueError("archive contains a symlink")
+
+            with archive.open(info) as src, open(dest, "wb") as out:
+                while True:
+                    chunk = src.read(65536)
+                    if not chunk:
+                        break
+                    written += len(chunk)
+                    if written > max_bytes:
+                        raise ValueError("plugin archive is too large")
+                    out.write(chunk)
 
     def _max_mb(self) -> int:
         try:

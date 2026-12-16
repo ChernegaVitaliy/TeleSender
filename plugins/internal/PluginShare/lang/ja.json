@@ -9,5 +9,10 @@
   "empty": "共有するものがありません: プラグインフォルダにファイルがありません。",
   "too_large": "プラグインのアーカイブが大きすぎます（最大 {mb} MB）。",
   "failed": "プラグインをパックできませんでした: {error}",
-  "send_failed": "プラグインのアーカイブを送信できませんでした: {error}"
+  "send_failed": "プラグインのアーカイブを送信できませんでした: {error}",
+  "install_hint_caption": "インストール: このファイルに <code>.plugimport</code> で返信",
+  "import_hint": "プラグインの <code>.zip</code> ファイルに <code>.plugimport</code> で返信してください。",
+  "installing": "アーカイブからプラグインをインストールしています…",
+  "install_done": "プラグイン <b>{name}</b> (v{version}) をインストールしました。",
+  "install_failed": "プラグインをインストールできませんでした: {error}"
 }

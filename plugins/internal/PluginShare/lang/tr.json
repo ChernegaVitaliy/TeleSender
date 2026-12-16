@@ -9,5 +9,10 @@
   "empty": "Paylaşılacak bir şey yok: eklenti klasöründe dosya yok.",
   "too_large": "Eklenti arşivi çok büyük (maks. {mb} MB).",
   "failed": "Eklenti paketlenemedi: {error}",
-  "send_failed": "Eklenti arşivi gönderilemedi: {error}"
+  "send_failed": "Eklenti arşivi gönderilemedi: {error}",
+  "install_hint_caption": "Kurulum: bu dosyaya <code>.plugimport</code> ile yanıt ver",
+  "import_hint": "Eklenti <code>.zip</code> dosyasına <code>.plugimport</code> ile yanıt ver.",
+  "installing": "Eklenti arşivden kuruluyor…",
+  "install_done": "<b>{name}</b> (v{version}) eklentisi kuruldu.",
+  "install_failed": "Eklenti kurulamadı: {error}"
 }

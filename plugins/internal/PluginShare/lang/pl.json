@@ -9,5 +9,10 @@
   "empty": "Nie ma czego udostępniać: folder wtyczki nie zawiera plików.",
   "too_large": "Archiwum wtyczki jest za duże (maks. {mb} MB).",
   "failed": "Nie udało się spakować wtyczki: {error}",
-  "send_failed": "Nie udało się wysłać archiwum wtyczki: {error}"
+  "send_failed": "Nie udało się wysłać archiwum wtyczki: {error}",
+  "install_hint_caption": "Instalacja: odpowiedz na ten plik poleceniem <code>.plugimport</code>",
+  "import_hint": "Odpowiedz na plik <code>.zip</code> wtyczki poleceniem <code>.plugimport</code>.",
+  "installing": "Instaluję wtyczkę z archiwum…",
+  "install_done": "Wtyczka <b>{name}</b> (v{version}) została zainstalowana.",
+  "install_failed": "Nie udało się zainstalować wtyczki: {error}"
 }

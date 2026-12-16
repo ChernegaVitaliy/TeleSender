@@ -9,5 +9,10 @@
   "empty": "공유할 것이 없습니다: 플러그인 폴더에 파일이 없습니다.",
   "too_large": "플러그인 아카이브가 너무 큽니다 (최대 {mb} MB).",
   "failed": "플러그인을 압축할 수 없습니다: {error}",
-  "send_failed": "플러그인 아카이브를 보낼 수 없습니다: {error}"
+  "send_failed": "플러그인 아카이브를 보낼 수 없습니다: {error}",
+  "install_hint_caption": "설치: 이 파일에 <code>.plugimport</code>로 답장하세요",
+  "import_hint": "플러그인 <code>.zip</code> 파일에 <code>.plugimport</code>로 답장하세요.",
+  "installing": "아카이브에서 플러그인을 설치하는 중…",
+  "install_done": "플러그인 <b>{name}</b> (v{version})이(가) 설치되었습니다.",
+  "install_failed": "플러그인을 설치할 수 없습니다: {error}"
 }

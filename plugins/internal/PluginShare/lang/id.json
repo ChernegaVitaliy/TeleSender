@@ -9,5 +9,10 @@
   "empty": "Tidak ada yang bisa dibagikan: folder plugin tidak berisi file.",
   "too_large": "Arsip plugin terlalu besar (maks. {mb} MB).",
   "failed": "Gagal mengemas plugin: {error}",
-  "send_failed": "Gagal mengirim arsip plugin: {error}"
+  "send_failed": "Gagal mengirim arsip plugin: {error}",
+  "install_hint_caption": "Instal: balas file ini dengan <code>.plugimport</code>",
+  "import_hint": "Balas file <code>.zip</code> plugin dengan <code>.plugimport</code>.",
+  "installing": "Menginstal plugin dari arsip…",
+  "install_done": "Plugin <b>{name}</b> (v{version}) berhasil diinstal.",
+  "install_failed": "Gagal menginstal plugin: {error}"
 }

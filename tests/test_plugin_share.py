@@ -100,17 +100,37 @@ class FakeClient:
         )
 
 
+class FakeDoc:
+    def __init__(self, size=0):
+        self.size = size
+
+
+class FakeReplyMessage:
+    def __init__(self, payload: bytes):
+        self.document = FakeDoc(size=len(payload))
+        self._payload = payload
+
+    async def download_media(self, file=None):
+        return self._payload
+
+
 class FakeEvent:
-    def __init__(self, text):
+    def __init__(self, text, reply_payload: bytes | None = None):
         self.raw_text = text
         self.replies = []
         self.client = FakeClient()
+        self._reply_payload = reply_payload
 
     async def reply(self, text=None, file=None, caption=None, parse_mode=None):
         if file is not None:
             self.replies.append({"file": file, "caption": caption})
         else:
             self.replies.append(text)
+
+    async def get_reply_message(self):
+        if self._reply_payload is None:
+            return None
+        return FakeReplyMessage(self._reply_payload)
 
 
 def _plugin(bot=None, config=None):
@@ -331,6 +351,83 @@ class TestBuildShare(unittest.TestCase):
         self.assertEqual(_plugin(config={"max_share_mb": 0})._max_mb(), 1)
         self.assertEqual(_plugin(config={"max_share_mb": 9999})._max_mb(), 100)
 
+    def test_build_share_output_can_be_installed_layout(self):
+        plugin_dir = _make_plugin_dir(self.base)
+        plugin = _plugin()
+        payload, _ = plugin._build_share("ShareMe", plugin_dir)
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+            infos = SHARE._safe_zip_members(archive, plugin._max_bytes())
+            root_prefix, name = SHARE._detect_plugin_root(infos)
+            self.assertEqual(name, "ShareMe")
+            self.assertEqual(root_prefix, "ShareMe/")
+
+
+class TestZipInstall(unittest.TestCase):
+    def test_rejects_zip_slip(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("../evil.py", "x")
+        plugin = _plugin()
+        with self.assertRaises(ValueError):
+            with zipfile.ZipFile(io.BytesIO(buf.getvalue())) as archive:
+                SHARE._safe_zip_members(archive, plugin._max_bytes())
+
+    def test_detects_plugin_root(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("Demo/plugin.py", "x")
+            z.writestr("Demo/manifest.json", "{}")
+        with zipfile.ZipFile(io.BytesIO(buf.getvalue())) as archive:
+            root, name = SHARE._detect_plugin_root(archive.infolist())
+        self.assertEqual((root, name), ("Demo/", "Demo"))
+
+
+class FakeInstallLoader:
+    def __init__(self, root: Path):
+        self.root = root
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.loaded = []
+        self.unloaded = []
+
+    @property
+    def writable_dir(self):
+        return str(self.root)
+
+    def is_internal(self, name):
+        return False
+
+    def get_loaded_plugins(self):
+        return []
+
+    async def unload_plugin(self, name):
+        self.unloaded.append(name)
+        return True
+
+    async def load_plugin(self, name):
+        self.loaded.append(name)
+        return True
+
+    def get_plugin_path(self, name):
+        p = self.root / name
+        return p if p.exists() else None
+
+
+class FakeInstallService:
+    def __init__(self, root: Path):
+        self.loader = FakeInstallLoader(root)
+
+    def find_plugins(self):
+        return []
+
+    def get_loaded_plugins(self):
+        return self.loader.get_loaded_plugins()
+
+    async def unload_plugin(self, name):
+        return await self.loader.unload_plugin(name)
+
+    async def load_plugin(self, name):
+        return await self.loader.load_plugin(name)
+
 
 class TestShareCommand(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
@@ -406,6 +503,60 @@ class TestShareCommand(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue(event.replies)
         self.assertIn("Broken", event.replies[-1])
+
+
+class TestPlugImportCommand(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory(dir="/tmp/opencode")
+        self.base = Path(self._tmp.name)
+        self.ext = self.base / "external"
+        self.bot = types.SimpleNamespace(plugin_service=FakeInstallService(self.ext))
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _zip_payload(self, name="DemoPlug", extra=None):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr(f"{name}/manifest.json", json.dumps({
+                "id": "demo.tests", "name": name, "author": "T", "version": "1.2.3"
+            }))
+            z.writestr(f"{name}/plugin.py", "from core import Plugin\nclass P(Plugin):\n    pass\n")
+            z.writestr(f"{name}/config.json", json.dumps({"_version": "1.2.3", "enabled": True}))
+            if extra:
+                for k, v in extra.items():
+                    z.writestr(k, v)
+        return buf.getvalue()
+
+    async def test_installs_plugin_from_replied_zip(self):
+        payload = self._zip_payload()
+        plugin = _plugin(bot=self.bot)
+        event = FakeEvent(".plugimport", reply_payload=payload)
+
+        await plugin.plugimport_command(event)
+
+        target = self.ext / "DemoPlug"
+        self.assertTrue((target / "plugin.py").exists())
+        self.assertTrue((target / "manifest.json").exists())
+        self.assertIn("DemoPlug", self.bot.plugin_service.loader.loaded)
+        self.assertTrue(any("DemoPlug" in str(r) for r in event.replies))
+
+    async def test_install_hint_requires_reply(self):
+        plugin = _plugin(bot=self.bot)
+        event = FakeEvent(".plugimport")
+        await plugin.plugimport_command(event)
+        self.assertTrue(any(".plugimport" in str(r) for r in event.replies))
+
+    async def test_rejects_zip_slip_on_install(self):
+        payload = self._zip_payload(extra={"DemoPlug/../../evil.txt": "boom"})
+        plugin = _plugin(bot=self.bot)
+        event = FakeEvent(".plugimport", reply_payload=payload)
+
+        await plugin.plugimport_command(event)
+
+        self.assertFalse((self.ext / "DemoPlug").exists())
+        self.assertFalse((self.base / "evil.txt").exists())
+        self.assertTrue(event.replies)
 
 
 if __name__ == "__main__":
