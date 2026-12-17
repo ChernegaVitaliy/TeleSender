@@ -361,7 +361,6 @@ class Module:
                 "✖️ <b>Declined joining <a"
                 f' href="https://t.me/{channel.username}">{utils.escape_html(channel.title)}</a></b>'
             ),
-            photo="https://raw.githubusercontent.com/Heroku-userbot/assets/refs/heads/main/declined_jr.jpg",
         )
 
     async def request_join(
@@ -423,10 +422,9 @@ class Module:
             )
         )
 
-        await self.inline.bot.send_photo(
+        await self.inline.bot.send_message(
             self.tg_id,
-            "https://raw.githubusercontent.com/Heroku-userbot/assets/refs/heads/main/join_request.jpg",
-            caption=(
+            text=(
                 self._client.loader.lookup("translations")
                 .strings("requested_join")
                 .format(
