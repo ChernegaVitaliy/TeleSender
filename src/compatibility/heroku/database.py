@@ -166,7 +166,7 @@ class Database(dict):
             content_channel, _ = await utils.asset_channel(
                 client=self._client,
                 title="TeleSender-userbot",
-                description="🪐 Content related to TeleSender will be here",
+                description="Content related to TeleSender will be here",
                 silent=True,
                 invite_bot=True,
                 avatar=str(Path(__file__).resolve().parents[3] / "assets" / "logo.png"),
