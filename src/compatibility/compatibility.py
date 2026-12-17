@@ -57,6 +57,39 @@ class _AliasFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
         return None
 
 
+def _install_dialog_community_shim() -> None:
+    """Make Telethon's ``iter_dialogs`` tolerate ``DialogCommunity`` dialogs.
+
+    Newer Telegram layers return ``DialogCommunity`` entries which, unlike
+    regular ``Dialog`` objects, only carry ``community_id``.  Telethon's dialog
+    iterator assumes every entry has ``peer``, ``top_message`` and the usual
+    counters, so one such dialog breaks the whole iteration.  This shim fills
+    in those fields from ``community_id`` so dialog scanning keeps working.
+    """
+    from telethon.tl import types as tl_types
+
+    cls = tl_types.DialogCommunity
+    if getattr(cls, "_telesender_dialog_shim", False):
+        return
+
+    original_init = cls.__init__
+
+    def __init__(self, *args, **kwargs):
+        original_init(self, *args, **kwargs)
+        self.peer = tl_types.PeerChannel(self.community_id)
+        self.top_message = 0
+        self.folder_id = None
+        self.pts = 0
+        self.unread_count = 0
+        self.unread_mentions_count = 0
+        self.unread_reactions_count = 0
+        self.unread_poll_votes_count = 0
+        self.draft = None
+
+    cls.__init__ = __init__
+    cls._telesender_dialog_shim = True
+
+
 def _install_import_hooks() -> None:
     global _HOOKS_INSTALLED
     if _HOOKS_INSTALLED:
@@ -86,6 +119,7 @@ def _ensure_heroku_importable():
 
     package = importlib.import_module("heroku")
     sys.modules.setdefault("src.compatibility.heroku", package)
+    _install_dialog_community_shim()
     return package
 
 
