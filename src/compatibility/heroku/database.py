@@ -172,7 +172,7 @@ class Database(dict):
                 avatar=str(Path(__file__).resolve().parents[3] / "assets" / "logo.png"),
                 forum=True,
                 hide_general=True,
-                _folder="heroku",
+                _folder="TeleSender",
                 allow_participants=True,
             )
             self.set("heroku.forums", "channel_id", int(content_channel.id))

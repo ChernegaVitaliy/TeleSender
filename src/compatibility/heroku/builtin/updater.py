@@ -726,19 +726,45 @@ class UpdaterMod(loader.Module):
                 if title:
                     raw_title = getattr(title, "text", title)
 
-                    if str(raw_title).strip() == "Heroku":
+                    if str(raw_title).strip() == "TeleSender":
                         heroku_f = True
 
         if heroku_f is True:
             return
         else:
+            include_peers = []
+            try:
+                async for dialog in self._client.iter_dialogs(None, ignore_migrated=True):
+                    if (
+                        "TeleSender" in (dialog.name or "") and dialog.is_channel
+                    ) or (
+                        self._client.loader.inline.init_complete
+                        and dialog.entity.id == self._client.loader.inline.bot_id
+                    ):
+                        include_peers.append(
+                            await self._client.get_input_entity(dialog.entity)
+                        )
+            except Exception:
+                logger.debug("Failed to collect TeleSender dialogs", exc_info=True)
+
+            for username in (
+                "TeleSender_Community",
+                "TeleSender_Releases",
+                "TeleSender_Plugins",
+                "TeleSender_News",
+            ):
+                try:
+                    include_peers.append(await self._client.get_input_entity(username))
+                except Exception:
+                    pass
+
             try:
                 await self._client(
                     UpdateDialogFilterRequest(
                         folder_id,
                         DialogFilter(
                             folder_id,
-                            title=TextWithEntities(text="Heroku", entities=[]),
+                            title=TextWithEntities(text="TeleSender", entities=[]),
                             pinned_peers=(
                                 [
                                     await self._client.get_input_entity(
@@ -748,27 +774,7 @@ class UpdaterMod(loader.Module):
                                 if self._client.loader.inline.init_complete
                                 else []
                             ),
-                            include_peers=[
-                                await self._client.get_input_entity(dialog.entity)
-                                async for dialog in self._client.iter_dialogs(
-                                    None,
-                                    ignore_migrated=True,
-                                )
-                                if "heroku" in dialog.name
-                                or "Heroku" in dialog.name
-                                and dialog.is_channel
-                                or (
-                                    self._client.loader.inline.init_complete
-                                    and dialog.entity.id
-                                    == self._client.loader.inline.bot_id
-                                )
-                                or dialog.entity.id
-                                in [
-                                    2445389036,
-                                    2341345589,
-                                    2410964167,
-                                ]  # official heroku chats
-                            ],
+                            include_peers=include_peers,
                             emoticon="🐱",
                             exclude_peers=[],
                             contacts=False,
@@ -784,7 +790,7 @@ class UpdaterMod(loader.Module):
                 )
             except Exception:
                 logger.critical(
-                    "Can't create Heroku folder. Possible reasons are:\n"
+                    "Can't create TeleSender folder. Possible reasons are:\n"
                     "- User reached the limit of folders in Telegram\n"
                     "- User got floodwait\n"
                     "Ignoring error and adding folder addition to ignore list\n",

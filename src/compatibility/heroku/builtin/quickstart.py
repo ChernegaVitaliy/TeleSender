@@ -107,7 +107,7 @@ class Quickstart(loader.Module):
                 ),
                 (
                     "Backups",
-                    "💾 Your Heroku backups will be stored here",
+                    "💾 Your TeleSender backups will be stored here",
                     5877307202888273539,
                 ),
             ]
