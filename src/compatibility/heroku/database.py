@@ -27,6 +27,7 @@ except ImportError as e:
 
 
 import typing
+from pathlib import Path
 
 from telethon.tl.types import Message, User
 
@@ -142,12 +143,12 @@ class Database(dict):
                     f"Saved channel ID {existing_channel_id} not found or inaccessible: {e}"
                 )
                 content_channel = None
-                self.set("heroku.forums", "forums_cache", {"heroku-userbot": {}})
+                self.set("heroku.forums", "forums_cache", {"TeleSender-userbot": {}})
 
         if not content_channel:
             async for dialog in self._client.iter_dialogs():
                 if (
-                    dialog.title == "heroku-userbot"
+                    dialog.title == "TeleSender-userbot"
                     and await utils.is_private_asset_channel(
                         self._client, dialog.entity, allow_participants=True
                     )
@@ -164,11 +165,11 @@ class Database(dict):
         if not content_channel:
             content_channel, _ = await utils.asset_channel(
                 client=self._client,
-                title="heroku-userbot",
-                description="🪐 Content related to Heroku will be here",
+                title="TeleSender-userbot",
+                description="🪐 Content related to TeleSender will be here",
                 silent=True,
                 invite_bot=True,
-                avatar="https://raw.githubusercontent.com/Heroku-userbot/assets/refs/heads/main/heroku.jpg",
+                avatar=str(Path(__file__).resolve().parents[3] / "assets" / "logo.png"),
                 forum=True,
                 hide_general=True,
                 _folder="heroku",
@@ -300,7 +301,7 @@ class Database(dict):
 
         try:
             _assets_topic_id = self.get("heroku.forums", "forums_cache", {})[
-                "heroku-userbot"
+                "TeleSender-userbot"
             ]["Assets"]
         except (TypeError, KeyError):
             raise NoAssetsChannel("Tried to save asset to non-existing asset topic.")
@@ -337,7 +338,7 @@ class Database(dict):
 
         try:
             _assets_topic_id = self.get("heroku.forums", "forums_cache", {})[
-                "heroku-userbot"
+                "TeleSender-userbot"
             ]["Assets"]
         except (TypeError, KeyError):
             raise NoAssetsChannel("Tried to save asset to non-existing asset topic.")

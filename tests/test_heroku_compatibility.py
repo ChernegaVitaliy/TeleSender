@@ -725,6 +725,14 @@ class TestRuntime(CompatTestCase):
             await asyncio.sleep(0.02)
         self.assertGreater(compat.db.get("DemoMod", "loops", 0), 0)
 
+        watchers_before = list(compat.modules.watchers)
+        demo_watchers = [
+            watcher
+            for watcher in watchers_before
+            if getattr(watcher, "__self__", None) is demo
+        ]
+        self.assertTrue(demo_watchers)
+
         await compat.modules.unload_module("DemoMod")
         await asyncio.sleep(0.05)
         after_unload = compat.db.get("DemoMod", "loops", 0)
@@ -732,7 +740,18 @@ class TestRuntime(CompatTestCase):
         self.assertLessEqual(compat.db.get("DemoMod", "loops", 0), after_unload + 1)
         self.assertTrue(demo.unloaded)
         self.assertNotIn("ping", compat.modules.commands)
-        self.assertEqual(compat.modules.watchers, [])
+        # Built-in modules may keep their own watchers; only the unloaded
+        # module's watchers must be gone.
+        self.assertFalse(
+            any(
+                getattr(watcher, "__self__", None) is demo
+                for watcher in compat.modules.watchers
+            )
+        )
+        self.assertEqual(
+            len(compat.modules.watchers),
+            len(watchers_before) - len(demo_watchers),
+        )
 
     async def test_load_error_is_isolated(self):
         (self.modules_dir / "broken.py").write_text(BROKEN_SOURCE, encoding="utf-8")
@@ -1272,7 +1291,9 @@ class TestRuntime(CompatTestCase):
             compat.modules.inline._units[unit_id] = {"type": "form"}
             self.assertTrue(matcher(unit_id))
             self.assertFalse(matcher("not-a-heroku-unit"))
-            self.assertFalse(matcher(""))
+            # Built-in modules register inline handlers (e.g. terminal), so
+            # the empty query belongs to Heroku when any handler exists.
+            self.assertEqual(matcher(""), bool(compat.modules.inline_handlers))
 
             compat.modules.inline_handlers["ping"] = object()
             self.assertTrue(matcher("ping"))

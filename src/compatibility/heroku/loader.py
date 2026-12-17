@@ -589,6 +589,17 @@ class Modules:
         self.translator = translator
         self.secure_boot = False
         self._ready_sent = False
+        # Some bundled modules (e.g. Help) expect ``allmodules.check_security``.
+        # The dispatcher owns the canonical SecurityManager, but building a
+        # lightweight compatibility instance here keeps those modules working.
+        try:
+            from .security import SecurityManager
+
+            self.security = SecurityManager(client, db)
+            self.check_security = self.security.check
+        except Exception:
+            self.security = None
+            self.check_security = None
         self._junk_task = asyncio.ensure_future(self._junk_collector())
         self.inline = InlineManager(self.client, self._db, self)
         self.client.heroku_inline = self.inline

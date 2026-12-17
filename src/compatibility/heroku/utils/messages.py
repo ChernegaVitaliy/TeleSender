@@ -557,6 +557,10 @@ async def answer(
                 return result
 
         if edit:
+            # Vanilla Telethon's Message.edit() has no ``invert_media`` kwarg
+            # (that is a Heroku fork extension).  Drop it so bundled Heroku
+            # modules like Help keep working on standard TeleSender installs.
+            kwargs.pop("invert_media", None)
             result = await message.edit(
                 text,
                 parse_mode=lambda t: (t, entities),

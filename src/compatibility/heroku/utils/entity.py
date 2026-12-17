@@ -478,16 +478,24 @@ async def asset_forum_topic(
     return new_topic
 
 
-async def wait_for_content_channel(db: "Database", delay: float = 10) -> int:
+async def wait_for_content_channel(db: "Database", delay: float = 10) -> int | None:
+    """Return content channel id without blocking module initialization."""
     cid = db.get("heroku.forums", "channel_id", None)
+    if cid:
+        return cid
 
-    while not cid:
+    try:
+        channel = await asyncio.wait_for(db.ensure_content_channel(), timeout=15)
+        cid = getattr(channel, "id", None)
+        if cid:
+            db.set("heroku.forums", "channel_id", int(cid))
+    except Exception:
+        cid = None
+
+    if not cid:
         logger.warning(
-            "Heroku content channel not found in database. Sleeping 10 seconds..."
+            "TeleSender content channel unavailable; channel-dependent features disabled"
         )
-        await asyncio.sleep(delay)
-        cid = db.get("heroku.forums", "channel_id", None)
-
     return cid
 
 
@@ -500,7 +508,7 @@ async def get_topic_id(db: "Database", topic_name: str) -> int | None:
     """
     try:
         forums_cache = db.get("heroku.forums", "forums_cache", {})
-        return forums_cache.get("heroku-userbot", {}).get(topic_name)
+        return forums_cache.get("TeleSender-userbot", {}).get(topic_name)
     except Exception:
         return None
 
