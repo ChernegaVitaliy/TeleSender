@@ -663,15 +663,10 @@ class UpdaterMod(loader.Module):
             except Exception:
                 logger.exception("Failed to complete update!")
 
-        if self.get("do_not_create", False):
-            pass
-        else:
-            try:
-                await self._add_folder()
-            except Exception:
-                logger.exception("Failed to add folder!")
-
-            self.set("do_not_create", True)
+        try:
+            await self._add_folder()
+        except Exception:
+            logger.exception("Failed to add folder!")
 
     async def inline_ready(self):
         if not self.config["autoupdate"] and not self.get("autoupdate_answered", False):
