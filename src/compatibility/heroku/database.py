@@ -177,6 +177,15 @@ class Database(dict):
             )
             self.set("heroku.forums", "channel_id", int(content_channel.id))
 
+        if content_channel and not getattr(
+            getattr(content_channel, "photo", None), "photo_id", None
+        ):
+            await utils.set_avatar(
+                self._client,
+                content_channel,
+                str(Path(__file__).resolve().parents[3] / "assets" / "logo.png"),
+            )
+
         return content_channel
 
     def read(self):

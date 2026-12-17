@@ -12,6 +12,7 @@ import re
 import string
 import time
 import typing
+from pathlib import Path
 from urllib.parse import urlparse
 
 import emoji
@@ -534,6 +535,8 @@ async def set_avatar(
         ).content
     elif isinstance(avatar, bytes):
         f = avatar
+    elif isinstance(avatar, (str, Path)) and Path(avatar).is_file():
+        f = Path(avatar).read_bytes()
     else:
         return False
 
