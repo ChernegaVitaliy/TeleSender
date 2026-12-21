@@ -312,7 +312,7 @@ settings:
   aliases_cleared: "<tg-emoji emoji-id=5197474765387864959>👍</tg-emoji> <b>すべてのエイリアスを削除しました</b>"
   no_alias: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>エイリアス</b> <code>{}</code> <b>は存在しません</b>"
   db_cleared: "<tg-emoji emoji-id=5197474765387864959>👍</tg-emoji> <b>データベースをクリアしました</b>"
-  heroku: "{} <b>{}.{}.{}</b> <i>{}</i>\n\n<tg-emoji emoji-id=5289608677244811430>📁</tg-emoji> <b>Telegram TL:</b> <i>{}</i>\n\n<tg-emoji emoji-id=5228879218363872764>⌨</tg-emoji> <b>TeleSender compat</b>"
+  heroku: "{} <b>{}</b> <i>{}</i>\n\n<tg-emoji emoji-id=5289608677244811430>📁</tg-emoji> <b>Telegram TL:</b> <i>{}</i>\n\n<tg-emoji emoji-id=5228879218363872764>⌨</tg-emoji> <b>TeleSender compat</b>"
   rich_heroku_message: '<figure><img src="{banner_url}"/></figure><h1>{platform} Userbot</h1><table bordered><tr><th>コンポーネント</th><th>現在のリリース</th></tr><tr><td><b>バージョン</b></td><td><code>{version}</code></td></tr><tr><td><b>ビルド</b></td><td>{build}</td></tr><tr><td><b>Telegram TL</b></td><td><code>{htl_version}</code></td></tr><tr><td><b>APIレイヤー</b></td><td><code>{layer}</code></td></tr><tr><td><b>現在のユーザー</b></td><td><code>{current_user}</code></td></tr><tr><td><b>Compat layer</b></td><td>Heroku modules for TeleSender</td></tr></table>'
   confirm_cleardb: "⚠️ <b>本当にデータベースをクリアしますか？</b>"
   cleardb_confirm: "🗑 データベースをクリア"
@@ -397,21 +397,6 @@ heroku_config:
   _cls_doc: "TeleSender Userbot 用のインタラクティブな設定ツール"
   _cfg_emoji: "設定を開くときの絵文字を変更"
 
-inline_stuff:
-  name: "InlineStuff"
-  bot_username_invalid: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>指定されたボットのユーザー名が無効です。</b> <code>bot</code> <b>で終わり、少なくとも4文字以上である必要があります</b>"
-  token_invalid: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>指定されたボットトークンが無効です。8〜10桁の数字、</b><code>:</code><b>、および34〜36文字の記号を含める必要があります</b>"
-  bot_username_occupied: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>このユーザー名は既に使用されています</b>"
-  bot_updated: "<tg-emoji emoji-id=6318792204118656433>🎉</tg-emoji> <b>設定が正常に保存されました。変更を適用するにはユーザーボットを再起動してください</b>"
-  this_is_heroku: "{} <b>こんにちは！これは {} です — Heroku互換レイヤー付きTeleSender。</b>"
-  support_chat_caption: "サポートチャッ"
-  profile_cmd: "ℹ️ ユーザーボット主要情報\n\n<blockquote>• プレフィックス: {prefix}\n• RAM 使用量: {ram_usage} MB\n• CPU 使用率: {cpu_usage}%\n• ホスティング: {host}</blockquote>"
-  restart: "🔄 TeleSender を再起動しています..."
-  prefix_reset: "🔀 プレフィックスをリセットしました！"
-  _cmd_doc_ch_heroku_bot: "<username> - TeleSender インラインボットのユーザー名を変更します"
-  _cls_doc: "インライン機能のサポートを提供します"
-
-  _cmd_doc_ch_bot_token: <token> - インラインボットのトークンを変更
 test:
   name: "Tester"
   set_loglevel: "<tg-emoji emoji-id=5355133243773435190>🚫</tg-emoji> <b>詳細レベルを整数または文字列で指定してください</b>"

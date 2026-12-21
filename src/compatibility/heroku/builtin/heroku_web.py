@@ -41,6 +41,22 @@ from ..version import __version__
 logger = logging.getLogger(__name__)
 
 
+def _telesender_api():
+    api_id = os.environ.get("API_ID")
+    api_hash = os.environ.get("API_HASH")
+    if api_id and api_hash:
+        try:
+            return int(api_id), api_hash
+        except Exception:
+            pass
+    try:
+        from src.config.config import config
+
+        return int(config.api_id), str(config.api_hash)
+    except Exception:
+        return None, None
+
+
 @loader.tds
 class HerokuWebMod(loader.Module):
     """Inline account management"""
@@ -156,14 +172,15 @@ class HerokuWebMod(loader.Module):
         )
 
     def _get_client(self) -> CustomTelegramClient:
+        api_id, api_hash = _telesender_api()
+        if not api_id or not api_hash:
+            raise RuntimeError("API_ID/API_HASH are not configured")
         return CustomTelegramClient(
             MemorySession(),
-            main.heroku.api_token.ID,
-            main.heroku.api_token.HASH,
-            connection=main.heroku.conn,
-            proxy=main.heroku.proxy,
+            api_id,
+            api_hash,
             connection_retries=None,
-            device_model=main.get_app_name(),
+            device_model="TeleSender",
             system_version="Windows 10",
             app_version=".".join(map(str, __version__)) + " x64",
             lang_code="en",
@@ -273,7 +290,7 @@ class HerokuWebMod(loader.Module):
 
         new_id = me.id
         if old_id == new_id:
-            await main.heroku.save_client_session(client, delay_restart=False)
+            await self._save_client_session(client, new_id)
             return
 
         suffix = int(time.time())
@@ -338,6 +355,22 @@ class HerokuWebMod(loader.Module):
                     )
             raise
 
+    def _session_base(self, user_id: int) -> Path:
+        sessions_dir = Path(main.SESSIONS_DIR)
+        sessions_dir.mkdir(parents=True, exist_ok=True)
+        return sessions_dir / f"heroku-{user_id}"
+
+    async def _save_client_session(self, client: CustomTelegramClient, user_id: int) -> None:
+        session = SQLiteSession(str(self._session_base(user_id)))
+        session.set_dc(
+            client.session.dc_id,
+            client.session.server_address,
+            client.session.port,
+        )
+        session.auth_key = client.session.auth_key
+        session.save()
+        await client.disconnect()
+
     async def schedule_restart(self, call, client, is_switch: bool = False):
         await utils.answer(call, self.strings["login_successful"])
         # Yeah-yeah, ikr, but it's the only way to restart
@@ -347,7 +380,10 @@ class HerokuWebMod(loader.Module):
                 await self._switch_account(client)
                 restart()
             else:
-                await main.heroku.save_client_session(client, delay_restart=False)
+                me = await client.get_me()
+                if not me:
+                    raise RuntimeError("New session is not authorized")
+                await self._save_client_session(client, me.id)
                 restart()
         except Exception as e:
             logger.exception("Failed to finish inline login")

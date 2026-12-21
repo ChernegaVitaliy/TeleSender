@@ -310,13 +310,23 @@ async def fw_protect():
 
 
 def get_startup_callback() -> Callable:
-    return lambda *_: os.execl(
-        sys.executable,
-        sys.executable,
-        "-m",
-        os.path.relpath(os.path.abspath(os.path.dirname(os.path.abspath(__file__)))),
-        *sys.argv[1:],
-    )
+    def _restart(*_args) -> None:
+        # HerokuTL supervisor flags are meaningless in TeleSender and would
+        # break every restart after the first one.
+        os.environ.pop("HEROKU_DO_NOT_RESTART", None)
+        os.environ.pop("HEROKU_DO_NOT_RESTART2", None)
+
+        entrypoint = Path(__file__).resolve().parents[3] / "main.py"
+        argv = [sys.executable, str(entrypoint), *sys.argv[1:]]
+
+        for stream in (sys.stdout, sys.stderr):
+            if stream is not None and hasattr(stream, "flush"):
+                with contextlib.suppress(Exception):
+                    stream.flush()
+
+        os.execv(sys.executable, argv)
+
+    return _restart
 
 
 def die():
@@ -334,20 +344,9 @@ def restart():
     if "--sandbox" in " ".join(sys.argv):
         exit(0)
 
-    if "HEROKU_DO_NOT_RESTART2" in os.environ:
-        print(
-            "HerokuTL version 1.0.2 or higher is required, use `pip install heroku-tl-new -U` for update."
-        )
-        sys.exit(0)
-
     logging.getLogger().setLevel(logging.CRITICAL)
 
     print("🔄 Restarting...")
-
-    if "HEROKU_DO_NOT_RESTART" not in os.environ:
-        os.environ["HEROKU_DO_NOT_RESTART"] = "1"
-    else:
-        os.environ["HEROKU_DO_NOT_RESTART2"] = "1"
 
     if "DOCKER" in os.environ or sys.platform == "win32":
         atexit.register(get_startup_callback())

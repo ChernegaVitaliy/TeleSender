@@ -11,6 +11,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from .version import __version__, branch
+
 # Namespace used for database keys. Keeping the historical value means data
 # written by Heroku-compatible modules keeps working unchanged.
 NAMESPACE = "heroku.main"

@@ -31,6 +31,10 @@ from ..inline.types import BotInlineCall
 logger = logging.getLogger(__name__)
 
 
+def _modules_dir() -> Path:
+    return Path(getattr(loader, "LOADED_MODULES_DIR", "modules/heroku"))
+
+
 @loader.tds
 class HerokuBackupMod(loader.Module):
     """Handles database and modules backups"""
@@ -152,15 +156,19 @@ class HerokuBackupMod(loader.Module):
 
             mods = io.BytesIO()
             with zipfile.ZipFile(mods, "w", zipfile.ZIP_DEFLATED) as zipf:
-                for root, _, files in os.walk(loader.LOADED_MODULES_DIR):
-                    for file in files:
-                        if file.endswith(f"{self.tg_id}.py"):
-                            with open(os.path.join(root, file), "rb") as f:
-                                zipf.writestr(file, f.read())
+                modules_dir = _modules_dir()
+                if modules_dir.exists():
+                    for root, _, files in os.walk(modules_dir):
+                        for file in files:
+                            if file.endswith(f"{self.tg_id}.py"):
+                                with open(os.path.join(root, file), "rb") as f:
+                                    zipf.writestr(file, f.read())
+                loader_mod = self.lookup("LoaderMod")
+                loaded_modules = loader_mod.get("loaded_modules", {}) if loader_mod else {}
                 zipf.writestr(
                     "db_mods.json",
                     orjson.dumps(
-                        self.lookup("LoaderMod").get("loaded_modules", {}),
+                        loaded_modules,
                         option=orjson.OPT_INDENT_2 | orjson.OPT_NON_STR_KEYS,
                     ),
                 )
@@ -390,23 +398,27 @@ class HerokuBackupMod(loader.Module):
 
     @loader.command()
     async def backupmods(self, message: Message):
-        mods_quantity = len(self.lookup("LoaderMod").get("loaded_modules", {}))
+        loader_mod = self.lookup("LoaderMod")
+        loaded_modules = loader_mod.get("loaded_modules", {}) if loader_mod else {}
+        mods_quantity = len(loaded_modules)
 
         result = io.BytesIO()
         result.name = "mods.zip"
 
         db_mods = orjson.dumps(
-            self.lookup("LoaderMod").get("loaded_modules", {}),
+            loaded_modules,
             option=orjson.OPT_INDENT_2 | orjson.OPT_NON_STR_KEYS,
         )
 
         with zipfile.ZipFile(result, "w", zipfile.ZIP_DEFLATED) as zipf:
-            for root, _, files in os.walk(loader.LOADED_MODULES_DIR):
-                for file in files:
-                    if file.endswith(f"{self.tg_id}.py"):
-                        with open(os.path.join(root, file), "rb") as f:
-                            zipf.writestr(file, f.read())
-                            mods_quantity += 1
+            modules_dir = _modules_dir()
+            if modules_dir.exists():
+                for root, _, files in os.walk(modules_dir):
+                    for file in files:
+                        if file.endswith(f"{self.tg_id}.py"):
+                            with open(os.path.join(root, file), "rb") as f:
+                                zipf.writestr(file, f.read())
+                                mods_quantity += 1
 
             zipf.writestr("db_mods.json", db_mods)
 
@@ -508,15 +520,19 @@ class HerokuBackupMod(loader.Module):
 
         mods = io.BytesIO()
         with zipfile.ZipFile(mods, "w", zipfile.ZIP_DEFLATED) as zipf:
-            for root, _, files in os.walk(loader.LOADED_MODULES_DIR):
-                for file in files:
-                    if file.endswith(f"{self.tg_id}.py"):
-                        with open(os.path.join(root, file), "rb") as f:
-                            zipf.writestr(file, f.read())
+            modules_dir = _modules_dir()
+            if modules_dir.exists():
+                for root, _, files in os.walk(modules_dir):
+                    for file in files:
+                        if file.endswith(f"{self.tg_id}.py"):
+                            with open(os.path.join(root, file), "rb") as f:
+                                zipf.writestr(file, f.read())
+            loader_mod = self.lookup("LoaderMod")
+            loaded_modules = loader_mod.get("loaded_modules", {}) if loader_mod else {}
             zipf.writestr(
                 "db_mods.json",
                 orjson.dumps(
-                    self.lookup("LoaderMod").get("loaded_modules", {}),
+                    loaded_modules,
                     option=orjson.OPT_INDENT_2 | orjson.OPT_NON_STR_KEYS,
                 ),
             )

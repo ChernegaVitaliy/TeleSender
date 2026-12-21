@@ -378,7 +378,7 @@ class HerokuSettingsMod(loader.Module):
 
         await call.answer("You userbot is being updated...", show_alert=True)
         await call.delete()
-        await self.invoke("update", "-f", peer="me")
+        await self.invoke("hupdate", "-f", peer="me")
 
     async def inline__restart(
         self,

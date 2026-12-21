@@ -65,10 +65,20 @@ class CustomTelegramClient:
     def __init__(
         self,
         client,
+        api_id=None,
+        api_hash=None,
         *,
         tg_id: int | None = None,
         me=None,
+        **kwargs,
     ):
+        # Real-client construction mode (used by Heroku modules like heroku_web
+        # that create temporary clients for account login flows).
+        if api_id is not None or api_hash is not None:
+            from telethon import TelegramClient
+
+            client = TelegramClient(client, api_id, api_hash, **kwargs)
+
         object.__setattr__(self, "_client", client)
         object.__setattr__(self, "_host_mirrored_originals", {})
         resolved_id = tg_id or getattr(me, "id", None)
@@ -204,7 +214,15 @@ class CustomTelegramClient:
                 object.__setattr__(self, "_tg_id", me.id)
         return me
 
-    async def force_get_entity(self, *args, **kwargs):
+    async def get_entity(self, *args, exp=None, **kwargs):
+        """Resolve an entity, accepting Heroku's ``exp`` cache argument.
+
+        Heroku modules pass ``exp=0`` to bypass their entity cache.  TeleSender's
+        Telethon client has no such parameter, so drop it before delegating.
+        """
+        return await self._client.get_entity(*args, **kwargs)
+
+    async def force_get_entity(self, *args, exp=None, **kwargs):
         """Resolve an entity, falling back to an input entity when needed."""
         try:
             return await self._client.get_entity(*args, **kwargs)

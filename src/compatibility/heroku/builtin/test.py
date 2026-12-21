@@ -10,6 +10,7 @@
 # You can redistribute it and/or modify it under the terms of the GNU AGPLv3
 # 🔑 https://www.gnu.org/licenses/agpl-3.0.html
 
+import contextlib
 import getpass
 import inspect
 import logging
@@ -18,6 +19,7 @@ import platform as lib_platform
 import random
 import time
 from io import BytesIO
+from pathlib import Path
 
 from herokutl.tl.types import Message
 from herokutl.types import InputMediaWebPage
@@ -27,10 +29,17 @@ from ..inline.types import InlineCall
 
 logger = logging.getLogger(__name__)
 
-DEBUG_MODS_DIR = os.path.join(utils.get_base_dir(), "debug_modules")
+
+def _debug_mods_dir() -> Path:
+    base = Path(getattr(loader, "LOADED_MODULES_DIR", None) or (Path(main.BASE_PATH) / "debug_modules"))
+    path = base / "debug_modules" if base.name != "debug_modules" else base
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+DEBUG_MODS_DIR = str(_debug_mods_dir())
 
 try:
-    os.makedirs(DEBUG_MODS_DIR, exist_ok=True)
     for mod in os.scandir(DEBUG_MODS_DIR):
         try:
             os.remove(mod.path)
@@ -177,6 +186,13 @@ class TestMod(loader.Module):
             handler.handledbuffer = []
             handler.tg_buff = []
 
+            # Also truncate real file handlers, otherwise the in-memory
+            # buffers are cleared but `.logs` still reads the old records.
+            if isinstance(handler, logging.FileHandler):
+                with contextlib.suppress(Exception):
+                    with open(handler.baseFilename, "w", encoding="utf-8"):
+                        pass
+
         await utils.answer(message, self.strings["logs_cleared"])
 
     @loader.command()
@@ -285,15 +301,49 @@ class TestMod(loader.Module):
             return
 
         def _dump(handler):
-            params = inspect.signature(handler.dumps).parameters
+            if isinstance(handler, logging.FileHandler):
+                try:
+                    lines = Path(handler.baseFilename).read_text(
+                        errors="replace"
+                    ).splitlines()
+                except Exception:
+                    return ""
+
+                wanted = {
+                    name
+                    for value, name in logging._levelToName.items()
+                    if value >= lvl and value > 0
+                }
+                filtered = [
+                    line
+                    for line in lines
+                    if any(f"| {name} |" in line for name in wanted)
+                    and (
+                        not mods
+                        or any(mod.lower() in line.lower() for mod in mods)
+                    )
+                ]
+                return "\n".join(filtered[-1000:])
+
+            dumps = getattr(handler, "dumps", None)
+            if not callable(dumps):
+                return ""
+            try:
+                params = inspect.signature(dumps).parameters
+            except (TypeError, ValueError):
+                params = {}
             kwargs = {}
             if "client_id" in params:
                 kwargs["client_id"] = self._client.tg_id
             if "mods" in params:
                 kwargs["mods"] = mods
-            return "\n".join(handler.dumps(lvl, **kwargs))
+            return "\n".join(dumps(lvl, **kwargs))
 
-        logs = "\n\n".join(_dump(handler) for handler in logging.getLogger().handlers)
+        logs = "\n\n".join(
+            chunk
+            for chunk in (_dump(handler) for handler in logging.getLogger().handlers)
+            if chunk
+        )
 
         named_lvl = (
             lvl
@@ -351,21 +401,24 @@ class TestMod(loader.Module):
         logs = self.lookup("evaluator").censor(logs)
 
         logs = BytesIO(logs.encode("utf-8"))
-        logs.name = "heroku-logs.txt"
+        logs.name = "telesender-logs.txt"
 
         ghash = utils.get_git_hash()
-
-        other = (
-            *main.__version__,
-            (
-                " <a"
-                f' href="https://github.com/Heroku-userbot/Heroku/commit/{ghash}">@{ghash[:8]}</a>'
-                if ghash
-                else ""
-            ),
+        ver = getattr(main, "__version__", (0, 0, 0))
+        ver_str = ".".join(map(str, ver))
+        origin = (utils.get_remote_url() or "").rstrip("/")
+        commit_link = (
+            f' <a href="{origin}/commit/{ghash}">@{ghash[:8]}</a>'
+            if ghash and origin
+            else (f" @{ghash[:8]}" if ghash else "")
         )
 
-        caption = self.strings["logs_caption"].format(named_lvl, *other)
+        caption = (
+            '<tg-emoji emoji-id="5258503720928288433">ℹ️</tg-emoji>'
+            f"<b> TeleSender logs (level </b><code>{named_lvl}</code><b>)</b>\n\n"
+            '<tg-emoji emoji-id="5256113064821926998">📁</tg-emoji>'
+            f" <b>Version:</b> <code>{ver_str}</code>{commit_link}"
+        )
 
         if isinstance(message, Message):
             await utils.answer(
@@ -453,7 +506,15 @@ class TestMod(loader.Module):
             return
 
         self.logchat = int(f"-100{self._content_channel_id}")
-        logging.getLogger().handlers[0].install_tg_log(self)
+        handler = next(
+            (h for h in logging.getLogger().handlers if hasattr(h, "install_tg_log")),
+            None,
+        )
+        if handler is None:
+            logger.warning("Telegram logging handler is unavailable; skipping tg log install")
+            return
+
+        handler.install_tg_log(self)
         logger.debug("Bot logging installed for %s", self.logchat)
 
         self._pass_config_to_logger()

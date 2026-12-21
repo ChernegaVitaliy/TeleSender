@@ -220,7 +220,22 @@ def check_url(url: str) -> bool:
 
 async def is_private_asset_channel(client, peer, *, allow_participants: bool = False) -> bool:
     try:
-        entity = await client.get_entity(peer, force=True)
+        force_get = getattr(client, "force_get_entity", None)
+
+        async def _resolve(target):
+            if force_get:
+                return await force_get(target)
+            return await client.get_entity(target)
+
+        try:
+            entity = await _resolve(peer)
+        except Exception:
+            # Channel IDs are stored without the ``-100`` mark; Telethon
+            # would otherwise look them up as users.
+            if isinstance(peer, int) and peer > 0:
+                entity = await _resolve(-1000000000000 - peer)
+            else:
+                raise
         if (
             not isinstance(entity, Channel)
             or not entity.creator

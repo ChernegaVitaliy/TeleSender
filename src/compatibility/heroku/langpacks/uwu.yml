@@ -312,7 +312,7 @@ settings:
   aliases_cleared: "<tg-emoji emoji-id=5197474765387864959>👍</tg-emoji> <b>Aww awiases wemoved</b>."
   no_alias: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Awias</b> <code>{}</code> <b>does nyot exist</b>"
   db_cleared: "<tg-emoji emoji-id=5197474765387864959>👍</tg-emoji> <b>Database cweawed</b>"
-  heroku: "{} <b>{}.{}.{}</b> <i>{}</i>\n\n<tg-emoji emoji-id=5289608677244811430>📁</tg-emoji> <b>Telegram TL:</b> <i>{}</i>\n\n<tg-emoji emoji-id=5228879218363872764>⌨</tg-emoji> <b>Devewopew: TeleSender compat</b> :3"
+  heroku: "{} <b>{}</b> <i>{}</i>\n\n<tg-emoji emoji-id=5289608677244811430>📁</tg-emoji> <b>Telegram TL:</b> <i>{}</i>\n\n<tg-emoji emoji-id=5228879218363872764>⌨</tg-emoji> <b>Devewopew: TeleSender compat</b> :3"
   rich_heroku_message: '<figure><img src="{banner_url}"/></figure><h1>{platform} Userbot</h1><table bordered><tr><th>Component</th><th>Cuwwent wewease</th></tr><tr><td><b>Vewsion</b></td><td><code>{version}</code></td></tr><tr><td><b>Buiwd</b></td><td>{build}</td></tr><tr><td><b>Telegram TL</b></td><td><code>{htl_version}</code></td></tr><tr><td><b>API wayew</b></td><td><code>{layer}</code></td></tr><tr><td><b>Cuwwent usew</b></td><td><code>{current_user}</code></td></tr><tr><td><b>Compat layer</b></td><td>Heroku modules for TeleSender</td></tr></table>'
   confirm_cleardb: "⚠️ <b>Awe you suwe, dat you want to cweaw database?</b>"
   cleardb_confirm: "🗑 Cweaw database"
@@ -396,21 +396,6 @@ heroku_config:
   _cls_doc: "Intewactive configuwatow fow TeleSender Usewbot"
   _cfg_emoji: "Change emoji when openying config"
 
-inline_stuff:
-  name: "InwineStuff"
-  bot_username_invalid: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Specified bot usewnyame is invawid. It must end with</b> <code>bot</code> <b>and contain at weast 4 symbows</b>"
-  token_invalid: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Specified bot token is invawid. It must contain 8-10 nyumbews, </b><code>:</code> <b>and 34-36 symbows</b>"
-  bot_username_occupied: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Dis usewnyame is awweady occupied >_<</b>"
-  bot_updated: "<tg-emoji emoji-id=6318792204118656433>🎉</tg-emoji> <b>Config successfuwwy saved. Westawt usewbot to appwy changes</b>"
-  this_is_heroku: "{} <b>TeleSender (Heroku compat): {}</b>"
-  support_chat_caption: "Suppowt chat"
-  profile_cmd: "ℹ️ Usewbot Main Infowmation\n\n<blockquote>• Pwefix: {prefix}\n• WAM Usage: {ram_usage} MB\n• CPU Usage: {cpu_usage}%\n• Hosting: {host}</blockquote>"
-  restart: "🔄 Youw TeleSender is being westawted.."
-  prefix_reset: "🔀 Pwefix weset!"
-  _cmd_doc_ch_heroku_bot: "<username> - Change youw TeleSender inwine bot usewnyame"
-  _cls_doc: "Pwovides suppowt fow inwine stuff"
-
-  _cmd_doc_ch_bot_token: <token> - Change inwine bot token
 test:
   name: "Testew"
   set_loglevel: "<tg-emoji emoji-id=5355133243773435190>🚫</tg-emoji> <b>Pwease specify vewbosity as an integew ow stwing</b>"

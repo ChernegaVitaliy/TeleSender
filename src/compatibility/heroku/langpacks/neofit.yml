@@ -312,7 +312,7 @@ settings:
   aliases_cleared: "<tg-emoji emoji-id=5197474765387864959>👍</tg-emoji> <b>All aliases flushed</b>."
   no_alias: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Alias</b> <code>{}</code> <b>not found</b>"
   db_cleared: "<tg-emoji emoji-id=5197474765387864959>👍</tg-emoji> <b>DB flushed</b>"
-  heroku: "{} <b>v{}.{}.{}</b> <i>{}</i>\n\n<tg-emoji emoji-id=5289608677244811430>📁</tg-emoji> <b>lib-ver:</b> <i>{}</i>\n\n<tg-emoji emoji-id=5228879218363872764>⌨</tg-emoji> <b>Dev: TeleSender compat</b>"
+  heroku: "{} <b>v{}</b> <i>{}</i>\n\n<tg-emoji emoji-id=5289608677244811430>📁</tg-emoji> <b>lib-ver:</b> <i>{}</i>\n\n<tg-emoji emoji-id=5228879218363872764>⌨</tg-emoji> <b>Dev: TeleSender compat</b>"
   rich_heroku_message: '<figure><img src="{banner_url}"/></figure><h1>{platform} Userbot</h1><table bordered><tr><th>Component</th><th>Current release</th></tr><tr><td><b>Version</b></td><td><code>{version}</code></td></tr><tr><td><b>Build</b></td><td>{build}</td></tr><tr><td><b>Telegram TL</b></td><td><code>{htl_version}</code></td></tr><tr><td><b>API layer</b></td><td><code>{layer}</code></td></tr><tr><td><b>Current user</b></td><td><code>{current_user}</code></td></tr><tr><td><b>Compat layer</b></td><td>Heroku modules for TeleSender</td></tr></table>'
   confirm_cleardb: "⚠️ <b>Warning: Drop Database? Data loss imminent.</b>"
   cleardb_confirm: "🗑 DROP DATABASE"
@@ -397,21 +397,6 @@ heroku_config:
   _cls_doc: "Interactive Configurator"
   _cfg_emoji: "Change emoji when opening config (cosmetic, like a custom PS1)"
 
-inline_stuff:
-  name: "InlineStuff"
-  bot_username_invalid: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>RegexError: Username must match `.*bot` and len >= 4</b>"
-  token_invalid: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>ValueError: Invalid Token format</b>"
-  bot_username_occupied: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Username occupied</b>"
-  bot_updated: "<tg-emoji emoji-id=6318792204118656433>🎉</tg-emoji> <b>Config saved. Reboot required.</b>"
-  this_is_heroku: "{} <b>TeleSender (Heroku compat): {}</b>"
-  support_chat_caption: "Support"
-  profile_cmd: "ℹ️ System Status\n\n<blockquote>• Prefix: {prefix}\n• RAM: {ram_usage} MB\n• CPU: {cpu_usage}%\n• Host: {host}</blockquote>"
-  restart: "🔄 Restarting daemon.."
-  prefix_reset: "🔀 Prefix reset."
-  _cmd_doc_ch_heroku_bot: "<username> - Change inline bot username"
-  _cls_doc: "Inline Mode Handler"
-
-  _cmd_doc_ch_bot_token: <token> - Replace inline bot token
 test:
   name: "Tester"
   set_loglevel: "<tg-emoji emoji-id=5355133243773435190>🚫</tg-emoji> <b>TypeError: Verbosity must be int or string</b>"

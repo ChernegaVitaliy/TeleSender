@@ -123,15 +123,23 @@ class EventRouter:
             if raw_data and self._manager.is_external_callback(raw_data):
                 return
 
+            has_external = bool(getattr(self._manager, "_external_callback_matchers", None))
+
             if ":" not in raw_data:
-                await event.answer(lang.get("inline.unknown_action", "Unknown action"), alert=True)
+                # Not a TeleSender form callback; let external handlers answer it.
+                if not has_external:
+                    await event.answer(lang.get("inline.unknown_action", "Unknown action"), alert=True)
                 return
 
             form_id, button_id = raw_data.split(":", 1)
             form = self._manager.form_manager.get_form(form_id)
 
             if form is None:
-                await event.answer(lang.get("inline.form_expired", "This form has expired or was removed"), alert=True)
+                # Could be an expired TeleSender form or a Heroku callback whose
+                # data happens to contain ':'. Avoid a false "expired" alert when
+                # an external runtime is attached.
+                if not has_external:
+                    await event.answer(lang.get("inline.form_expired", "This form has expired or was removed"), alert=True)
                 return
 
             # Capture inline_message_id from the callback event if not already set
@@ -151,7 +159,8 @@ class EventRouter:
 
             button = form.find_button(button_id)
             if button is None:
-                await event.answer(lang.get("inline.button_not_found", "Button not found"), alert=True)
+                if not has_external:
+                    await event.answer(lang.get("inline.button_not_found", "Button not found"), alert=True)
                 return
 
             call = InlineCall(

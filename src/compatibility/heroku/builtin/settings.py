@@ -12,26 +12,12 @@
 
 import getpass
 import re
-import tomllib
-from pathlib import Path
+
 import herokutl
 from herokutl.tl.types import Message, User
 
 from .. import loader, main, utils, version
 from ..inline.types import InlineCall
-
-
-def _telesender_version_parts() -> list[int]:
-    """Read TeleSender version from pyproject.toml (fallback 1.0.1)."""
-    try:
-        path = Path(__file__).resolve().parents[4] / "pyproject.toml"
-        raw = tomllib.loads(path.read_text(encoding="utf-8"))["project"]["version"]
-        parts = [int(x) for x in re.findall(r"\d+", str(raw))]
-        while len(parts) < 3:
-            parts.append(0)
-        return parts[:3]
-    except Exception:
-        return [1, 0, 1]
 
 
 @loader.tds
@@ -96,58 +82,37 @@ class CoreMod(loader.Module):
         return f"{str(chatid)}.{module}" if module else chatid
 
     @loader.command(
-        ru_doc="Информация о Хероку",
-        en_doc="Information of Heroku",
-        ua_doc="Інформація про Хероку",
-        de_doc="Informationen über Heroku",
+        ru_doc="Інформація про TeleSender (Heroku compat)",
+        en_doc="Information about TeleSender (Heroku compat)",
+        ua_doc="Інформація про TeleSender (Heroku compat)",
+        de_doc="Informationen über TeleSender (Heroku compat)",
     )
     async def herokucmd(self, message: Message):
 
         branch_text = ""
-        if version.branch == "master":
-            branch_text = ""
-        elif version.branch == "beta" or self.tg_id in [
-            1714120111,
-            1226061708,
-            5717135725,
-        ]:
+        is_stable = version.branch in ("main", "master")
+        if not is_stable and version.branch == "beta":
             branch_text = self.strings["happy_beta"].format(version.branch)
-        else:
+        elif not is_stable:
             branch_text = self.strings["unstable"].format(version.branch)
 
-        if self.config["rich_mode"]:
-            rich_message = self.strings["rich_heroku_message"].format(
-                platform=utils.get_platform_emoji(),
-                version=".".join(map(str, _telesender_version_parts())),
-                build=utils.get_commit_url(),
-                htl_version=herokutl.__version__,
-                layer=herokutl.tl.alltlobjects.LAYER,
-                current_user=getpass.getuser(),
-                banner_url="",
-            )
-            rich_message = re.sub(r"<figure>.*?</figure>", "", rich_message, flags=re.S)
-            if branch_text:
-                rich_message += f"<footer>{branch_text.strip()}</footer>"
-            await utils.answer(
-                message,
-                rich_message=rich_message,
-                reply_to=getattr(message, "reply_to_msg_id", None),
-            )
-            return
+        project_version = ".".join(map(str, utils.get_project_version()))
+        build = utils.get_commit_url()
+        layer = f"{herokutl.__version__} #{herokutl.tl.alltlobjects.LAYER}"
+
+        brand_emoji = '<tg-emoji emoji-id="5271889106765393957">📨</tg-emoji>'
+        brand = f"{brand_emoji} <b>TeleSender</b>"
+
+        text = (
+            f"{brand} <b>{utils.escape_html(project_version)}</b> <i>{build}</i>\n\n"
+            f"<tg-emoji emoji-id=5289608677244811430>📁</tg-emoji> <b>Telegram TL:</b> <i>{utils.escape_html(layer)}</i>\n\n"
+            f"<tg-emoji emoji-id=5228879218363872764>⌨</tg-emoji> <b>TeleSender compat</b>"
+            f"{branch_text}"
+        )
 
         await utils.answer(
             message,
-            self.strings["heroku"].format(
-                (
-                    utils.get_platform_emoji()
-                    if self._client.heroku_me.premium
-                    else "🪐 <b>TeleSender</b>"
-                ),
-                * _telesender_version_parts(),
-                utils.get_commit_url(),
-                f"{herokutl.__version__} #{herokutl.tl.alltlobjects.LAYER}",
-            )
-            + (branch_text),
+            text,
             reply_to=getattr(message, "reply_to_msg_id", None),
         )
 
@@ -574,12 +539,29 @@ class CoreMod(loader.Module):
         args = utils.get_args(message)
         if not args:
             await utils.answer(message, self.strings["wrong_usage_tcc"])
+            return
 
-        if args and len(args) >= 2:
+        if len(args) >= 2:
             mod_arg, cmd = args[0], args[1]
             mod_inst = self.allmodules.lookup(mod_arg)
             if not mod_inst:
                 await utils.answer(message, self.strings["mod404"].format(mod_arg))
+                return
+        else:
+            cmd = args[0]
+            mod_inst = next(
+                (
+                    mod
+                    for mod in self.allmodules.modules
+                    if cmd.lower() in {
+                        name.lower() for name in getattr(mod, "heroku_commands", {})
+                    }
+                ),
+                None,
+            )
+            if not mod_inst:
+                await utils.answer(message, self.strings["cmd404"])
+                return
 
         module_key = mod_inst.__class__.__name__
 
@@ -588,6 +570,7 @@ class CoreMod(loader.Module):
 
         if cmd.lower() not in [c.lower() for c in mod_inst.heroku_commands.keys()]:
             await utils.answer(message, self.strings["cmd404"])
+            return
 
         if any(c.lower() == cmd.lower() for c in current):
             current = [c for c in current if c.lower() != cmd.lower()]
@@ -629,11 +612,13 @@ class CoreMod(loader.Module):
         args = utils.get_args(message)
         if not args:
             await utils.answer(message, self.strings["wrong_usage_tmc"])
+            return
 
         mod_arg = args[0]
         mod_inst = self.allmodules.lookup(mod_arg)
         if not mod_inst:
             await utils.answer(message, self.strings["mod404"].format(mod_arg))
+            return
 
         module_key = mod_inst.__class__.__name__
         disabled = self._db.get(main.__name__, "disabled_modules", [])

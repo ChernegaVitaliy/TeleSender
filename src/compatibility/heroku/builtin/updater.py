@@ -25,6 +25,7 @@ import typing
 
 import aiohttp
 import git
+from pathlib import Path
 from git import Repo
 from herokutl.tl.functions.messages import (
     GetDialogFiltersRequest,
@@ -56,7 +57,7 @@ os.environ["GIT_ASKPASS"] = "echo"
 
 @loader.tds
 class UpdaterMod(loader.Module):
-    """Updates itself, tracks latest Heroku releases, and notifies you, if update is required"""
+    """Updates itself, tracks latest TeleSender releases, and notifies you, if update is required"""
 
     strings = {"name": "Updater"}
     _GIT_FETCH_INTERVAL = 300
@@ -70,7 +71,7 @@ class UpdaterMod(loader.Module):
         self.config = loader.ModuleConfig(
             loader.ConfigValue(
                 "GIT_ORIGIN_URL",
-                "https://github.com/Heroku-userbot/Heroku",
+                "https://github.com/ChernegaVitaliy/TeleSender",
                 lambda: self.strings["origin_cfg_doc"],
                 validator=loader.validators.Link(),
             ),
@@ -147,7 +148,7 @@ class UpdaterMod(loader.Module):
         return res
 
     def _get_update_state(self) -> tuple[str, str, str | typing.Literal[False]]:
-        with git.Repo() as repo:
+        with git.Repo(os.getcwd(), search_parent_directories=True) as repo:
             origin = repo.remote("origin")
             now = time.monotonic()
             if now >= self._git_fetch_backoff_until:
@@ -192,7 +193,7 @@ class UpdaterMod(loader.Module):
         if NO_GIT:
             return ""
         try:
-            with git.Repo() as repo:
+            with git.Repo(os.getcwd(), search_parent_directories=True) as repo:
                 return next(
                     repo.iter_commits(f"origin/{version.branch}", max_count=1)
                 ).hexsha
@@ -203,7 +204,7 @@ class UpdaterMod(loader.Module):
     async def poller_announcement(self):
         async with aiohttp.ClientSession() as session:
             try:
-                url = "https://api.github.com/repos/Heroku-userbot/assets/contents/announcment.txt"
+                url = "https://api.github.com/repos/TeleSender-userbot/assets/contents/announcment.txt"
                 r = await session.get(
                     url,
                     timeout=aiohttp.ClientTimeout(total=10),
@@ -254,7 +255,7 @@ class UpdaterMod(loader.Module):
                 try:
                     async with aiohttp.ClientSession() as session:
                         r = await session.get(
-                            url=f"https://api.github.com/repos/Heroku-userbot/Heroku/contents/heroku/version.py?ref={version.branch}",
+                            url=f"https://api.github.com/repos/TeleSender-userbot/TeleSender/contents/src/compatibility/heroku/version.py?ref={version.branch}",
                             headers={"Accept": "application/vnd.github.v3.raw"},
                         )
                         text = await r.text()
@@ -277,7 +278,8 @@ class UpdaterMod(loader.Module):
                     self.tg_id,
                     text=self.strings["update_required"].format(
                         current[:6],
-                        '<a href="https://github.com/Heroku-userbot/Heroku/compare/{}...{}">{}</a>'.format(
+                        '<a href="{}/compare/{}...{}">{}</a>'.format(
+                            utils.get_remote_url() or "https://github.com/TeleSender-userbot/TeleSender",
                             current[:12],
                             self._pending[:12],
                             self._pending[:6],
@@ -300,14 +302,15 @@ class UpdaterMod(loader.Module):
                     text=self.strings["autoupdate_notifier"].format(
                         self._pending[:6],
                         changelog,
-                        '<a href="https://github.com/Heroku-userbot/Heroku/compare/{}...{}">{}</a>'.format(
+                        '<a href="{}/compare/{}...{}">{}</a>'.format(
+                            utils.get_remote_url() or "https://github.com/TeleSender-userbot/TeleSender",
                             current[:12],
                             self._pending[:12],
                             "🔎 diff",
                         ),
                     ),
                 )
-                await self.invoke("update", "-f", peer=self.inline.bot_username)
+                await self.invoke("hupdate", "-f", peer=self.inline.bot_username)
 
     async def _delete_all_upd_messages(self):
         for client in self.allclients:
@@ -320,10 +323,10 @@ class UpdaterMod(loader.Module):
     @loader.callback_handler()
     async def update_call(self, call: InlineCall):
         """Process update buttons clicks"""
+        if call.data not in {"heroku/update", "heroku/ignore_upd"}:
+            return
         if NO_GIT:
             await call.answer("Git disabled via --no-git.", show_alert=True)
-            return
-        if call.data not in {"heroku/update", "heroku/ignore_upd"}:
             return
 
         if call.data == "heroku/ignore_upd":
@@ -336,19 +339,27 @@ class UpdaterMod(loader.Module):
         with contextlib.suppress(Exception):
             await call.delete()
 
-        await self.invoke("update", "-f", peer=self.inline.bot_username)
+        await self.invoke("hupdate", "-f", peer=self.inline.bot_username)
 
     @loader.command()
     async def changelog(self, message: Message):
         """Shows the changelog of the last major update"""
-        with open("CHANGELOG.md", encoding="utf-8") as f:
-            changelog = f.read().split("##")[1].strip()
-        if (await self._client.get_me()).premium:
-            changelog.replace(
-                "🌑 Heroku",
-                "<tg-emoji emoji-id=5192765204898783881>🌘</tg-emoji><tg-emoji emoji-id=5195311729663286630>🌘</tg-emoji><tg-emoji emoji-id=5195045669324201904>🌘</tg-emoji>",
-            )
+        repo_path = os.getcwd()
+        try:
+            repo_path = str(Repo(os.getcwd(), search_parent_directories=True).working_tree_dir or repo_path)
+        except Exception:
+            pass
+        changelog_path = Path(repo_path) / "CHANGELOG.md"
+        if not changelog_path.exists():
+            changelog = self.get_changelog()
+            if not changelog:
+                await utils.answer(message, "📄 <b>CHANGELOG.md not found in this TeleSender install.</b>")
+                return
+            await utils.answer(message, self.strings["changelog"].format(changelog))
+            return
 
+        with changelog_path.open(encoding="utf-8") as f:
+            changelog = f.read().split("##")[1].strip()
         await utils.answer(message, self.strings["changelog"].format(changelog))
 
     @loader.command()
@@ -503,7 +514,8 @@ class UpdaterMod(loader.Module):
     async def download_common(self):
         def _sync():
             try:
-                with Repo(os.path.dirname(utils.get_base_dir())) as repo:
+                repo_path = os.getcwd()
+                with Repo(repo_path) as repo:
                     origin = repo.remote("origin")
                     logger.debug("Fetching updates from %s", origin.url)
                     r = origin.pull()
@@ -515,7 +527,8 @@ class UpdaterMod(loader.Module):
                                     return True
                 return False
             except git.exc.InvalidGitRepositoryError:
-                repo = Repo.init(os.path.dirname(utils.get_base_dir()))
+                repo_path = os.getcwd()
+                repo = Repo.init(repo_path)
                 with repo:
                     origin = repo.create_remote("origin", self.config["GIT_ORIGIN_URL"])
                     logger.debug("Fetching initial updates from %s", origin.url)
@@ -543,7 +556,7 @@ class UpdaterMod(loader.Module):
                     "install",
                     "-r",
                     os.path.join(
-                        os.path.dirname(utils.get_base_dir()),
+                        os.getcwd(),
                         "requirements.txt",
                     ),
                     "--user",
@@ -557,7 +570,7 @@ class UpdaterMod(loader.Module):
 
     @loader.command(alias="heroupdate")
     async def hupdate(self, message: Message):
-        """Update Heroku-compat layer (renamed to avoid conflict with TeleSender .update)"""
+        """Update TeleSender (renamed to avoid conflict with TeleSender .update)"""
         if NO_GIT:
             await utils.answer(
                 message,
@@ -630,9 +643,21 @@ class UpdaterMod(loader.Module):
 
     @loader.command()
     async def source(self, message: Message):
+        origin = ""
+        try:
+            with git.Repo(os.getcwd(), search_parent_directories=True) as repo:
+                origin = str(repo.remotes.origin.url)
+        except Exception:
+            pass
+        if not origin:
+            origin = self.config["GIT_ORIGIN_URL"] or "https://github.com/ChernegaVitaliy/TeleSender"
+        if origin.startswith("git@github.com:"):
+            origin = "https://github.com/" + origin.split(":", 1)[1]
+        if origin.endswith(".git"):
+            origin = origin[:-4]
         await utils.answer(
             message,
-            self.strings["source"].format(self.config["GIT_ORIGIN_URL"]),
+            self.strings["source"].format(origin),
         )
 
     async def client_ready(self):

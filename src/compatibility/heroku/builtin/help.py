@@ -188,10 +188,17 @@ class Help(loader.Module):
         )
         inline_cmd = ""
         cmds = ""
-        if module.__doc__:
+
+        translator = getattr(self, "translator", None)
+        module_doc = (
+            translator.getkey(f"{module.__module__}._cls_doc")
+            if translator is not None
+            else None
+        ) or (inspect.getdoc(module) if module.__doc__ else None)
+        if module_doc:
             reply += (
                 "\n<i><tg-emoji emoji-id=5879813604068298387>ℹ️</tg-emoji> "
-                + utils.escape_html(inspect.getdoc(module))
+                + utils.escape_html(module_doc)
                 + "\n</i>"
             )
 
@@ -239,9 +246,17 @@ class Help(loader.Module):
                         else ""
                     ),
                     (
-                        utils.escape_html(inspect.getdoc(fun))
-                        if fun.__doc__
-                        else self.strings["undoc"]
+                        utils.escape_html(
+                            (
+                                translator.getkey(
+                                    f"{module.__module__}._cmd_doc_{name}"
+                                )
+                                if translator is not None
+                                else None
+                            )
+                            or (inspect.getdoc(fun) if fun.__doc__ else None)
+                            or self.strings["undoc"]
+                        )
                     ),
                 )
             )

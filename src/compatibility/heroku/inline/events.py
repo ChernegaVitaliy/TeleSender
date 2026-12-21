@@ -42,11 +42,7 @@ class Events(InlineUnit):
                 return
 
         for mod in self._allmodules.modules:
-            if (
-                not hasattr(mod, "bot_watcher")
-                or wrapped_message.text == "/start"
-                and mod.__class__.__name__ != "InlineStuff"
-            ):
+            if not hasattr(mod, "bot_watcher") or wrapped_message.text == "/start":
                 continue
 
             try:

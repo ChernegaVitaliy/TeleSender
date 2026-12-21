@@ -312,7 +312,7 @@ settings:
   aliases_cleared: "<tg-emoji emoji-id=5197474765387864959>👍</tg-emoji> <b>4ll 4l14535 r3m0v3d</b>."
   no_alias: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>4l145</b> <code>{}</code> <b>d035 n07 3x157</b>"
   db_cleared: "<tg-emoji emoji-id=5197474765387864959>👍</tg-emoji> <b>DB cl34r3d</b>"
-  heroku: "{} <b>{}.{}.{}</b> <i>{}</i>\n\n<tg-emoji emoji-id=5289608677244811430>📁</tg-emoji> <b>Telegram TL:</b> <i>{}</i>\n\n<tg-emoji emoji-id=5228879218363872764>⌨</tg-emoji> <b>D3v: TeleSender compat</b>"
+  heroku: "{} <b>{}</b> <i>{}</i>\n\n<tg-emoji emoji-id=5289608677244811430>📁</tg-emoji> <b>Telegram TL:</b> <i>{}</i>\n\n<tg-emoji emoji-id=5228879218363872764>⌨</tg-emoji> <b>D3v: TeleSender compat</b>"
   rich_heroku_message: '<figure><img src="{banner_url}"/></figure><h1>{platform} Userbot</h1><table bordered><tr><th>C0mp0n3nt</th><th>Curr3nt r3l3453</th></tr><tr><td><b>V3r510n</b></td><td><code>{version}</code></td></tr><tr><td><b>Bu1ld</b></td><td>{build}</td></tr><tr><td><b>Telegram TL</b></td><td><code>{htl_version}</code></td></tr><tr><td><b>API l4y3r</b></td><td><code>{layer}</code></td></tr><tr><td><b>Curr3nt u53r</b></td><td><code>{current_user}</code></td></tr><tr><td><b>Compat layer</b></td><td>Heroku modules for TeleSender</td></tr></table>'
   confirm_cleardb: "⚠️ <b>R u 5ur3, 7h47 u w4n7 2 cl34r DB?</b>"
   cleardb_confirm: "🗑 Cl34r DB"
@@ -397,21 +397,6 @@ heroku_config:
   _cls_doc: "1n73r4c71v3 c0nf1gur470r 4 TeleSender Us3rb07"
   _cfg_emoji: "Ch4ng3 3m0j1 wh3n 0p3n1ng c0nf1g"
 
-inline_stuff:
-  name: "1nl1n3S7uff"
-  bot_username_invalid: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Sp3c1f13d b07 u53rn4m3 15 1nv4l1d. 17 mu57 3nd w17h</b> <code>bot</code> <b>& c0n741n 47 l3457 4 symb0l5</b>"
-  token_invalid: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Sp3c1f13d b07 70k3n 15 1nv4l1d. 17 mu57 c0n741n 8-10 numb3r5, </b><code>:</code> <b>& 34-36 symb0l5</b>"
-  bot_username_occupied: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>7h15 u53rn4m3 15 4lr34dy 0ccup13d</b>"
-  bot_updated: "<tg-emoji emoji-id=6318792204118656433>🎉</tg-emoji> <b>C0nf1g 5ucc355fully s4v3d. R3574r7 u53rb07 2 4pply ch4ng35</b>"
-  this_is_heroku: "{} <b>TeleSender (Heroku compat): {}</b>"
-  support_chat_caption: "Supp0r7 ch47"
-  profile_cmd: "ℹ️ Us3rb07 M41n 1nf0\n\n<blockquote>• Pr3f1x: {prefix}\n• RAM U54g3: {ram_usage} MB\n• CPU U54g3: {cpu_usage}%\n• H0571ng: {host}</blockquote>"
-  restart: "🔄 Ur TeleSender 15 b31ng r3574r73d.."
-  prefix_reset: "🔀 Pr3f1x r3537!"
-  _cmd_doc_ch_heroku_bot: "<username> - Ch4ng3 ur TeleSender 1nl1n3 b07 u53rn4m3"
-  _cls_doc: "Pr0v1d35 supp0r7 4 1nl1n3 57uff"
-
-  _cmd_doc_ch_bot_token: <70k3n> - Ch4ng3 1nl1n3 b07 70k3n
 test:
   name: "T3573r"
   set_loglevel: "<tg-emoji emoji-id=5355133243773435190>🚫</tg-emoji> <b>Plz sp3c1fy v3rb0517y 45 4n 1n73g3r 0r 57r1ng</b>"

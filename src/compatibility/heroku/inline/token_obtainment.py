@@ -43,23 +43,20 @@ class TokenObtainment(InlineUnit):
             logger.debug("<< %s", r.raw_text)
 
             if "cannot create new bots" in r.raw_text.lower() or "20" in r.raw_text:
-                prefix = self._client.loader.get_prefix()
-
                 text = (
                     "<b>🚫 @BotFather won't create an inline bot for this"
                     " account because of spamban or has exceeded the 20-bot limit</b>.\n\n"
                     "You can still enable inline features with an existing"
                     " bot:\n\n"
-                    "• <b>You already own a bot</b> - attach it:"
-                    f" <code>{prefix}ch_heroku_bot &lt;username&gt;</code>"
-                    f" (or paste its token: <code>{prefix}ch_bot_token"
-                    " &lt;token&gt;</code>).\n\n"
+                    "• <b>You already own a bot</b> - get its token with"
+                    " @BotFather <code>/token</code>, set <code>BOT_TOKEN</code>"
+                    " and <code>BOT_USERNAME</code> in <code>.env</code>,"
+                    " then restart TeleSender.\n\n"
                     "• <b>You don't</b> - create a bot on another account"
                     " via @BotFather, then transfer it to this account"
                     " (@BotFather > <code>/mybots</code> > the bot >"
-                    " <b>Transfer Ownership</b>) and run"
-                    f" <code>{prefix}ch_heroku_bot &lt;username&gt;</code>"
-                    " here."
+                    " <b>Transfer Ownership</b>), put its token and username"
+                    " into <code>.env</code> and restart TeleSender."
                 )
 
                 try:
