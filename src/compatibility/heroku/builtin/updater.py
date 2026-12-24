@@ -65,6 +65,7 @@ class UpdaterMod(loader.Module):
 
     def __init__(self):
         self._notified = None
+        self._full_restart_task = None
         self._last_emfile_warning = 0.0
         self._last_git_fetch = 0.0
         self._git_fetch_backoff_until = 0.0
@@ -489,7 +490,7 @@ class UpdaterMod(loader.Module):
             self.strings["restarting_caption"].format(
                 utils.get_platform_emoji()
                 if self._client.heroku_me.premium
-                else "Heroku"
+                else "TeleSender"
             ),
         )
 
@@ -688,6 +689,11 @@ class UpdaterMod(loader.Module):
             except Exception:
                 logger.exception("Failed to complete update!")
 
+            if self.get("restart_ts") is not None:
+                self._full_restart_task = asyncio.create_task(
+                    self._finish_full_restart()
+                )
+
         try:
             await self._add_folder()
         except Exception:
@@ -838,6 +844,20 @@ class UpdaterMod(loader.Module):
             text=self.inline.sanitise_text(msg),
         )
 
+    async def _finish_full_restart(self) -> None:
+        """Finalize the restart once all modules have completed ``client_ready``."""
+        await asyncio.sleep(2)
+
+        secure_boot = bool(self._db.get(loader.__name__, "secure_boot", False))
+        try:
+            await self.full_restart_complete(secure_boot=secure_boot)
+        except Exception:
+            logger.exception("Failed to complete full restart!")
+        finally:
+            if secure_boot:
+                self._db.set(loader.__name__, "secure_boot", False)
+                self.allmodules.secure_boot = False
+
     async def full_restart_complete(self, secure_boot: bool = False):
         start = self.get("restart_ts")
 
@@ -942,7 +962,7 @@ class UpdaterMod(loader.Module):
             text=self.strings["stop_ub_confirm"].format(
                 utils.get_platform_emoji()
                 if self.client.heroku_me.premium
-                else "Heroku"
+                else "TeleSender"
             ),
             reply_markup=[
                 [
