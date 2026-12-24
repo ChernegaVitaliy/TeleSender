@@ -13,10 +13,11 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Install Git, curl and certificates.
 # cloudflared binary for the optional HTTPS tunnel.
 RUN set -eux; \
     apt-get update; \
-    apt-get install -y --no-install-recommends ca-certificates curl; \
+    apt-get install -y --no-install-recommends ca-certificates curl git; \
     arch="$(dpkg --print-architecture)"; \
     case "$arch" in \
         amd64) binary=cloudflared-linux-amd64 ;; \
