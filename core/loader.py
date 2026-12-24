@@ -100,9 +100,51 @@ class PluginLoader:
                     updated_at TEXT DEFAULT CURRENT_TIMESTAMP
                 )
             """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS plugin_state (
+                    name TEXT PRIMARY KEY,
+                    unloaded INTEGER NOT NULL DEFAULT 1,
+                    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
             self.db.conn.commit()
         except Exception as e:
-            self.logger.warning(f"Failed to create plugin_config table: {e}")
+            self.logger.warning(f"Failed to create plugin tables: {e}")
+
+    def _get_unloaded_plugins(self) -> set:
+        """Returns plugin names that were explicitly unloaded by the user."""
+        if not self.db:
+            return set()
+
+        try:
+            cursor = self.db.cursor
+            cursor.execute("SELECT name FROM plugin_state WHERE unloaded = 1")
+            return {row[0] for row in cursor.fetchall()}
+        except Exception as e:
+            self.logger.warning(f"Failed to read plugin state: {e}")
+            return set()
+
+    def _set_plugin_unloaded(self, plugin_name: str, unloaded: bool):
+        """Persists whether a plugin stays unloaded across restarts."""
+        if not self.db or not self._is_safe_plugin_name(plugin_name):
+            return
+
+        try:
+            cursor = self.db.cursor
+            if unloaded:
+                cursor.execute(
+                    "INSERT OR REPLACE INTO plugin_state "
+                    "(name, unloaded, updated_at) VALUES (?, 1, CURRENT_TIMESTAMP)",
+                    (plugin_name,),
+                )
+            else:
+                cursor.execute(
+                    "DELETE FROM plugin_state WHERE name = ?",
+                    (plugin_name,),
+                )
+            self.db.conn.commit()
+        except Exception as e:
+            self.logger.warning(f"Failed to save plugin state: {e}")
     
     def set_client(self, client):
         """Sets the TelegramClient"""
@@ -463,6 +505,7 @@ class PluginLoader:
                 version=manifest['version']
             ))
             self.logger.info(f"    ID: {manifest['id']}")
+            self._set_plugin_unloaded(plugin_name, False)
             return True
             
         except Exception as e:
@@ -563,6 +606,7 @@ class PluginLoader:
                 "messages.plugins_unloaded_success",
                 name=plugin_name
             ))
+            self._set_plugin_unloaded(plugin_name, True)
             return True
             
         except Exception as e:
@@ -600,9 +644,12 @@ class PluginLoader:
             Number of loaded plugins
         """
         plugins = self.find_plugins()
+        unloaded = self._get_unloaded_plugins()
         loaded = 0
-        
+
         for plugin_name in plugins:
+            if plugin_name in unloaded:
+                continue
             if await self.load_plugin(plugin_name):
                 loaded += 1
         

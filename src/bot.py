@@ -60,8 +60,8 @@ class Bot:
         await self.task_service.stop_task(tid)
 
     async def stop_all(self):
-        """Stops all running background workers and inline bot."""
-        await self.task_service.stop_all()
+        """Stops all running background workers and inline bot on shutdown."""
+        await self.task_service.stop_all(persist=False)
         if getattr(self.container, "heroku", None):
             await self.container.heroku.stop()
         if self.inline:

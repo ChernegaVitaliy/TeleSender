@@ -288,8 +288,9 @@ class TaskService:
         if tid in self.running and self.running[tid]:
             return True
 
-        for task in self.db.get_active():
+        for task in self.db.get_active(task_id=tid):
             if task[0] == tid:
+                self.db.set_active(tid, True)
                 self.running[tid] = True
                 chats = None
                 if len(task) > 10 and task[10]:
@@ -329,8 +330,8 @@ class TaskService:
         log.error(err_msg)
         return False
 
-    async def stop_task(self, tid: int):
-        """Stops a running task and waits until the worker actually exits."""
+    async def stop_task(self, tid: int, persist: bool = True):
+        """Stops a running task, optionally keeping it stopped after restart."""
         if tid in self.running:
             self.running[tid] = False
             self._last_send_time.pop(tid, None)
@@ -344,8 +345,15 @@ class TaskService:
             self.running.pop(tid, None)
             log.info(f"Task #{tid} stopped")
 
-    async def stop_all(self):
+        if persist:
+            self.db.set_active(tid, False)
+
+    async def stop_all(self, persist: bool = True):
         """Stops all running tasks and waits until every worker exits."""
+        if persist:
+            for task in self.db.get_active():
+                self.db.set_active(task[0], False)
+
         running_ids = list(self.running.keys())
         for tid in running_ids:
             self.running[tid] = False
