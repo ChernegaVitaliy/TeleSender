@@ -13,7 +13,6 @@ venv/
 *.session
 *.session-journal
 data/
-modules/
 *.log
 
 # Git and editors

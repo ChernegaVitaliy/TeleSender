@@ -34,6 +34,7 @@ COPY src ./src
 COPY core ./core
 COPY languages ./languages
 COPY assets ./assets
+COPY modules ./modules
 
 # Runtime state (Telegram sessions, SQLite DB, logs, plugins, gallery).
 RUN mkdir -p /app/data /app/plugins /app/gallery \
