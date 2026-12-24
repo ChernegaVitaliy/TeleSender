@@ -441,12 +441,12 @@ test:
 
 updater:
   source: "<tg-emoji emoji-id=5208634061085492935>📖</tg-emoji> <b>Сурсы (код) тут:</b> <a href='{}'>тык</a>"
-  restarting_caption: "<tg-emoji emoji-id=5208622108191506906>🕗</tg-emoji> <b>Твоя {} ребутается...</b>"
+  restarting_caption: "<tg-emoji emoji-id=5208622108191506906>🕗</tg-emoji> <b>Твой {} ребутается...</b>"
   downloading: "<tg-emoji emoji-id=5208622108191506906>🕗</tg-emoji> <b>Качаю обнову...</b>"
   installing: "<tg-emoji emoji-id=5208622108191506906>🕗</tg-emoji> <b>Ставлю обнову...</b>"
   success: "<tg-emoji emoji-id=5208661316947955396>⏱</tg-emoji> <b>Ребут успешный! {}</b>\n<i>Модули еще грузятся...</i>\n<i>Заняло {} сек</i>"
   full_success: "<tg-emoji emoji-id=6028215594707324419>👍</tg-emoji> <b>Фулл загрузка! {}</b>\n<i>Всего заняло {} сек.</i>"
-  ub_stop: "Твоя {emoji} стопнулась!"
+  ub_stop: "Твой {emoji} стопнулся!"
   full_fail: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Юзербот фулл загрузился, но что-то пошло не так! {}</b>\n<i>Ребут занял {} сек\n{} модулей не загрузилось</i>"
   secure_boot_complete: "<tg-emoji emoji-id=5472308992514464048>🔐</tg-emoji> <b>Сейф бут все! {}</b>\n<i>Заняло {} сек</i>"
   secure_boot_fail: "<tg-emoji emoji-id=5472308992514464048>🔐</tg-emoji> <b>Сейф бут все, но что-то пошло не так! {}</b>\n<i>Заняло {} сек\n{} модулей не загрузилось</i>"
