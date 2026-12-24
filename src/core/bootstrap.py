@@ -7,12 +7,14 @@ from datetime import datetime
 from telethon import events
 
 from src.config.config import config
+from src.core import runtime_state
 from src.core.service_container import ServiceContainer
 from src.handlers.command_handler import CommandHandler
 from src.handlers.plugin_handler import PluginHandler
 from src.inline.manager import InlineManager
 from src.services.database_service import Colors, print_color
 from src.services.logger import log
+from src.services.task_restart_state import consume_stopped_tasks
 from src.services.translator import lang
 
 
@@ -22,6 +24,7 @@ class Bootstrap:
     def __init__(self, container: ServiceContainer, bot):
         self.container = container
         self.bot = bot
+        runtime_state.current_bot = bot
         self.client = container.client
         self.command_handler = CommandHandler(bot)
         self.plugin_handler = PluginHandler(bot)
@@ -128,9 +131,17 @@ class Bootstrap:
             if not handled:
                 await self.plugin_handler.handle_watchers(event)
 
-        # Start active background tasks
+        # Start active background tasks, except ones stopped right before an
+        # explicit .restart (one-shot snapshot, does not deactivate them).
+        stopped_for_restart = consume_stopped_tasks(self.bot)
         active_tasks = self.container.database.get_active()
         for task in active_tasks:
+            if task[0] in stopped_for_restart:
+                continue
             await self.container.task_service.start_task(task[0])
 
-        log.info(f"Bot startup complete: {loaded} plugin(s), {len(active_tasks)} active task(s)")
+        log.info(
+            f"Bot startup complete: {loaded} plugin(s), "
+            f"{len(active_tasks)} active task(s), "
+            f"{len(stopped_for_restart)} kept stopped after restart"
+        )

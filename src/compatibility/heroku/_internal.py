@@ -324,6 +324,16 @@ def get_startup_callback() -> Callable:
                 with contextlib.suppress(Exception):
                     stream.flush()
 
+        try:
+            from src.core.runtime_state import current_bot
+            from src.services.task_restart_state import snapshot_stopped_tasks
+
+            snapshot_stopped_tasks(current_bot)
+        except Exception:
+            logging.getLogger(__name__).exception(
+                "Failed to snapshot stopped tasks before restart"
+            )
+
         os.execv(sys.executable, argv)
 
     return _restart
