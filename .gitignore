@@ -16,8 +16,8 @@ data/**
 
 plugins/*/
 !plugins/internal/
-modules/
-modules/**
+modules/*
+!modules/.gitkeep
 
 gallery/
 gallery/**
