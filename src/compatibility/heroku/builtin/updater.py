@@ -941,10 +941,15 @@ class UpdaterMod(loader.Module):
         await self.restart_common(call)
 
     async def ubstop_func(self, call: Message | InlineCall):
-        await utils.answer(
-            call,
-            self.strings["ub_stop"].format(emoji=utils.get_platform_emoji()),
-        )
+        template = self.strings["ub_stop"]
+        emoji = utils.get_platform_emoji()
+        try:
+            text = template.format(emoji=emoji)
+        except (KeyError, IndexError):
+            # Some langpacks (e.g. ua.yml) use a positional {} placeholder.
+            text = template.format(emoji)
+
+        await utils.answer(call, text)
 
         exit()
 
