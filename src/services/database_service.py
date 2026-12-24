@@ -338,29 +338,15 @@ class DatabaseService:
         }
 
     @_synchronized
-    def get_active(self, task_id: Optional[int] = None) -> List[Tuple]:
-        """Retrieves active tasks, optionally limited to a single task ID.
-
-        ``task_id`` returns the row even if it is currently inactive so that
-        starting a previously stopped task can reactivate it.
-        """
-        if task_id is not None:
-            self.cursor.execute(
-                """
-                SELECT id, chat_id, message, media_path, media_type, interval_sec,
-                       is_once, once_time, message_index, messages_list, chats_list
-                FROM tasks WHERE id = ?
-                """,
-                (task_id,),
-            )
-        else:
-            self.cursor.execute(
-                """
-                SELECT id, chat_id, message, media_path, media_type, interval_sec,
-                       is_once, once_time, message_index, messages_list, chats_list
-                FROM tasks WHERE is_active = 1
-                """
-            )
+    def get_active(self) -> List[Tuple]:
+        """Retrieves all active tasks."""
+        self.cursor.execute(
+            """
+            SELECT id, chat_id, message, media_path, media_type, interval_sec,
+                   is_once, once_time, message_index, messages_list, chats_list
+            FROM tasks WHERE is_active = 1
+            """
+        )
         tasks = self.cursor.fetchall()
         result = []
         for t in tasks:
