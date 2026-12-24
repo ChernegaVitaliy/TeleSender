@@ -487,11 +487,7 @@ class UpdaterMod(loader.Module):
 
         msg_obj = await utils.answer(
             msg_obj,
-            self.strings["restarting_caption"].format(
-                utils.get_platform_emoji()
-                if self._client.heroku_me.premium
-                else "TeleSender"
-            ),
+            self.strings["restarting_caption"].format("TeleSender"),
         )
 
         await self.process_restart_message(msg_obj)
@@ -942,12 +938,11 @@ class UpdaterMod(loader.Module):
 
     async def ubstop_func(self, call: Message | InlineCall):
         template = self.strings["ub_stop"]
-        emoji = utils.get_platform_emoji()
         try:
-            text = template.format(emoji=emoji)
+            text = template.format(emoji="TeleSender")
         except (KeyError, IndexError):
             # Some langpacks (e.g. ua.yml) use a positional {} placeholder.
-            text = template.format(emoji)
+            text = template.format("TeleSender")
 
         await utils.answer(call, text)
 
@@ -964,11 +959,7 @@ class UpdaterMod(loader.Module):
 
         await self.inline.form(
             message=message,
-            text=self.strings["stop_ub_confirm"].format(
-                utils.get_platform_emoji()
-                if self.client.heroku_me.premium
-                else "TeleSender"
-            ),
+            text=self.strings["stop_ub_confirm"].format("TeleSender"),
             reply_markup=[
                 [
                     {
