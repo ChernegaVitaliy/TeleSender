@@ -310,7 +310,7 @@ en_keys = "`qwertyuiop[]asdfghjkl;'zxcvbnm,./~@#$%^&QWERTYUIOP{}ASDFGHJKL:\"|ZXC
 BASE_DIR = (
     "/data"
     if "DOCKER" in os.environ
-    else os.path.normpath(os.path.join(utils.get_base_dir(), ".."))
+    else os.path.normpath(utils.get_base_dir())
 )
 
 LOADED_MODULES_DIR = os.path.join(BASE_DIR, "loaded_modules")

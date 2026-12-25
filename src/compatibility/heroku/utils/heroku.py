@@ -25,10 +25,10 @@ def get_version_raw() -> str:
 
 def get_base_dir() -> str:
     """
-    Get directory of this file
-    :return: Directory of this file
+    Get the userbot working directory.
+    :return: Project working directory
     """
-    return get_dir(__file__)
+    return os.getcwd()
 
 
 def get_dir(mod: str) -> str:
@@ -37,7 +37,7 @@ def get_dir(mod: str) -> str:
     :param mod: Module's `__file__` to get directory of
     :return: Directory of given module
     """
-    return os.getcwd() + "/heroku"
+    return os.path.abspath(os.path.dirname(os.path.abspath(mod)))
 
 
 version = get_version_raw
