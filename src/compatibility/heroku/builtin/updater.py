@@ -946,7 +946,21 @@ class UpdaterMod(loader.Module):
 
         await utils.answer(call, text)
 
-        exit()
+        # Restore terminal before hard exit: the interactive console keeps stdin
+        # in raw mode (ECHO/ICANON/ISIG disabled). os._exit() is required because
+        # this runs inside an asyncio task, where sys.exit()/exit() would only
+        # stop the task and leave the process (and raw terminal) hanging.
+        try:
+            import sys
+            import termios
+
+            fd = sys.stdin.fileno()
+            attrs = termios.tcgetattr(fd)
+            attrs[3] |= termios.ECHO | termios.ICANON | termios.IEXTEN | termios.ISIG
+            termios.tcsetattr(fd, termios.TCSADRAIN, attrs)
+        except Exception:
+            pass
+        os._exit(0)
 
     @loader.command()
     async def ubstop(self, message: Message):
