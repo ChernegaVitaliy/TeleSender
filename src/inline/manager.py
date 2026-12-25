@@ -132,9 +132,9 @@ class InlineManager:
             try:
                 obtainer = TokenObtainer(self._client)
                 await obtainer.ensure_login_widget_domain(self.bot_username)
-                # Menu button is set via Bot API below. Calling /setmenubutton here would
-                # send the web URL into BotFather *before* Main Mini App creation, which
-                # breaks the required Enable Mini App -> URL -> back-navigation sequence.
+                # Menu button is set via Bot API below. BotFather /setminiapp handles
+                # Main Mini App creation/editing directly, so no extra /setmenubutton
+                # conversation is needed here.
                 await obtainer.ensure_mini_app_splash_screen(self.bot_username)
             except Exception as e:
                 logger.warning("Could not configure Telegram Login Widget/Mini App in BotFather: %s", e)

@@ -359,11 +359,11 @@ class TokenObtainer:
             return False
 
     async def ensure_mini_app_splash_screen(self, bot_username: Optional[str] = None) -> bool:
-        """Best-effort: configure Main Mini App and splash screen via BotFather /mybots UI flow.
+        """Configure Main Mini App and splash screen via BotFather direct commands.
 
-        Navigates: /mybots -> bot -> Bot Settings -> Configure Mini App (enable/set URL if prompted)
-        -> Configure Splash Screen, uploads SVG as file, then sends colors (#121212).
-        Button labels/click flow may vary; failures are logged and do not raise.
+        Flow: /setminiapp -> select bot -> send HTTPS URL; then (for a new bot)
+        /setminiappsplashscreen -> select bot -> send SVG file -> 2 color messages.
+        All BotFather messages are deleted after the flow finishes.
         """
         bot_username = (bot_username or getattr(config, "bot_username", "") or "").strip()
         bot_name = bot_username.lstrip("@")
@@ -373,9 +373,7 @@ class TokenObtainer:
 
         web_url = (getattr(config, "web_url", "") or "").rstrip("/")
         icon_path = self._miniapp_loading_icon_path()
-
-        # Defer all deletions until the whole flow finishes. Deleting a message too early
-        # removes the inline keyboard we may still need to click on the next step.
+        main_app_already_created = self._get_main_mini_app_owner() == bot_name
         pending_delete = []
 
         async def _defer_delete(*messages):
@@ -383,19 +381,7 @@ class TokenObtainer:
                 if msg is not None and msg not in pending_delete:
                     pending_delete.append(msg)
 
-        # Persistent marker: create the Main Mini App only once, for the bot that was
-        # just created. On later starts we go straight to "Edit Mini App URL".
-        mini_app_owner = self._get_main_mini_app_owner()
-        main_app_already_created = mini_app_owner == bot_name
-        logger.info(
-            "BotFather: Main Mini App marker owner=%s current=%s already_created=%s",
-            mini_app_owner or "-",
-            bot_name,
-            main_app_already_created,
-        )
-
         async def _recent_incoming(limit=20):
-            """Recent messages from BotFather (skip our own outgoing ones)."""
             try:
                 msgs = await self._client.get_messages(_BOTFATHER, limit=limit)
                 return [m for m in (msgs or []) if m and not getattr(m, "out", False)]
@@ -406,7 +392,7 @@ class TokenObtainer:
             try:
                 return await conv.get_response(timeout=timeout)
             except Exception:
-                # Fallback: BotFather may edit a message instead of sending a new one.
+                # BotFather may edit its previous message instead of sending a new one.
                 try:
                     await asyncio.sleep(0.1)
                     incoming = await _recent_incoming(5)
@@ -416,59 +402,7 @@ class TokenObtainer:
                     pass
                 return None
 
-        async def _after_click(conv, timeout=1):
-            await asyncio.sleep(0.15)
-            return await _get_response(conv, timeout=timeout)
-
-        async def _click_button(msg, texts, exclude=()):
-            """Click a button on the freshest message that actually has matching buttons."""
-            candidates = []
-            if msg:
-                candidates.append(msg)
-            try:
-                fresh = await self._client.get_messages(_BOTFATHER, ids=getattr(msg, "id", 0))
-                if fresh:
-                    candidates.insert(0, fresh)
-            except Exception:
-                pass
-            candidates.extend(await _recent_incoming(5))
-
-            seen = set()
-            ordered = []
-            for c in candidates:
-                cid = getattr(c, "id", None)
-                if cid is not None:
-                    if cid in seen:
-                        continue
-                    seen.add(cid)
-                ordered.append(c)
-
-            for candidate in ordered:
-                if not candidate:
-                    continue
-                for text in texts:
-                    try:
-                        await candidate.click(text=text)
-                        return True, candidate
-                    except Exception:
-                        continue
-                try:
-                    for row in (getattr(candidate, "buttons", None) or []):
-                        for btn in (row or []):
-                            label = (getattr(btn, "text", "") or "")
-                            low = label.lower()
-                            if any(ex.lower() in low for ex in exclude):
-                                continue
-                            for text in texts:
-                                if text.lower() in low:
-                                    await btn.click()
-                                    return True, candidate
-                except Exception:
-                    pass
-            return False, msg
-
         async def _refreshed(msg):
-            """Re-fetch a message that BotFather may have edited in place."""
             if not msg:
                 return None
             try:
@@ -477,11 +411,10 @@ class TokenObtainer:
                     return fresh
             except Exception:
                 pass
-            return msg
+            return None
 
-        async def _after_button_click(conv, clicked_msg, timeout=0.4):
-            """Handle both new BotFather replies and edited-in-place messages."""
-            await asyncio.sleep(0.1)
+        async def _after_click(conv, clicked_msg, timeout=0.5):
+            await asyncio.sleep(0.15)
             try:
                 resp = await conv.get_response(timeout=timeout)
                 if resp and (getattr(resp, "buttons", None) or (getattr(resp, "raw_text", "") or "")):
@@ -494,47 +427,22 @@ class TokenObtainer:
             incoming = await _recent_incoming(3)
             return incoming[0] if incoming else clicked_msg
 
-        def _is_mini_app_url_prompt(msg):
-            raw = (getattr(msg, "raw_text", "") or "").lower().replace("’", "'")
-            return (
-                "send me the mini app url" in raw
-                or ("mini app url" in raw and "send" in raw)
-                or "use /empty to disable mini app" in raw
-            )
+        async def _click_button(msg, texts, exclude=()):
+            candidates = []
+            if msg:
+                candidates.append(msg)
+            refreshed = await _refreshed(msg)
+            if refreshed:
+                candidates.insert(0, refreshed)
+            candidates.extend(await _recent_incoming(5))
 
-        def _is_splash_prompt(msg):
-            raw = (getattr(msg, "raw_text", "") or "").lower().replace("’", "'")
-            return (
-                "set up the splash screen" in raw
-                or ("splash screen" in raw and "svg" in raw)
-                or "send an svg file" in raw
-            )
-
-        async def _wait_for_prompt(clicked_msg, predicate, attempts=6):
-            """Find an exact BotFather prompt by scanning chat, without consuming messages.
-
-            conversation.get_response() eats messages from its internal buffer, so using it
-            here was the reason the URL/splash prompts were being skipped. get_messages()
-            is non-destructive; we scan recent BotFather replies until the prompt appears.
-            """
-            min_id = getattr(clicked_msg, "id", 0) or 0
-            latest = clicked_msg
-            for _ in range(attempts):
-                incoming = await _recent_incoming(20)
-                if incoming:
-                    latest = incoming[0]
-                for msg in incoming:
-                    mid = getattr(msg, "id", 0) or 0
-                    if mid >= min_id and predicate(msg):
-                        return msg
-                await asyncio.sleep(0.15)
-            return latest
-
-        async def _click_button_current(msg, texts, exclude=()):
-            """Click only on the current/refreshed message - never on stale BotFather buttons."""
-            for candidate in (await _refreshed(msg), msg):
-                if not candidate:
-                    continue
+            seen = set()
+            for candidate in candidates:
+                cid = getattr(candidate, "id", None)
+                if cid is not None:
+                    if cid in seen:
+                        continue
+                    seen.add(cid)
                 for text in texts:
                     try:
                         await candidate.click(text=text)
@@ -556,35 +464,22 @@ class TokenObtainer:
                     pass
             return False, msg
 
-        async def _is_asking_for_url(msg):
-            raw = (getattr(msg, "raw_text", "") or "").lower() if msg else ""
-            if not raw:
-                return False
-            url_prompts = (
-                "send me the url",
-                "send me a url",
-                "send the url",
-                "enter the url",
-                "send a valid url",
-                "web app url",
-                "mini app url",
-                "send me the web app url",
-                "send me the link",
-                "send link",
-                "please send me a valid url",
-                "https is required",
-            )
-            return any(p in raw for p in url_prompts) or (
-                "url" in raw and any(x in raw for x in ("send", "enter", "edit", "change", "new", "please"))
-            )
+        async def _select_bot(conv, msg):
+            clicked, clicked_msg = await _click_button(msg, [f"@{bot_name}", bot_name])
+            if not clicked:
+                raw = (getattr(msg, "raw_text", "") or "").strip()
+                logger.warning("BotFather: could not select bot %s (response=%s)", bot_name, raw[:160])
+                return False, msg
+            await _defer_delete(clicked_msg)
+            return True, await _after_click(conv, clicked_msg)
 
-        async def _maybe_send_url(conv, msg):
-            if web_url.lower().startswith("https://") and await _is_asking_for_url(msg):
-                mu = await conv.send_message(web_url)
-                ru = await _after_click(conv)
-                await _defer_delete(mu, ru)
-                return ru
-            return msg
+        async def _cancel(conv):
+            try:
+                mc = await conv.send_message("/cancel")
+                rc = await _get_response(conv, timeout=1)
+                await _defer_delete(mc, rc)
+            except Exception:
+                pass
 
         try:
             try:
@@ -593,220 +488,57 @@ class TokenObtainer:
                 pass
 
             async with self._client.conversation(_BOTFATHER, timeout=45, exclusive=False) as conv:
-                m = await conv.send_message("/mybots")
+                # 1. Create or edit the Main Mini App URL via /setminiapp.
+                await _cancel(conv)
+                m = await conv.send_message("/setminiapp")
                 msg = await _get_response(conv)
-                await _defer_delete(m)
-
-                # Select bot
-                clicked, msg = await _click_button(msg, [f"@{bot_name}", bot_name])
-                if not clicked:
-                    await _defer_delete(msg)
-                    logger.warning("BotFather /mybots: could not find bot button for %s", bot_name)
-                    try:
-                        mc = await conv.send_message("/cancel")
-                        rc = await _get_response(conv, timeout=1)
-                        await _defer_delete(mc, rc)
-                    except Exception:
-                        pass
+                await _defer_delete(m, msg)
+                ok, msg = await _select_bot(conv, msg)
+                if not ok:
                     return False
-                await _defer_delete(msg)
-                msg = await _after_button_click(conv, msg)
 
-                # Bot Settings
-                clicked, msg = await _click_button(msg, ["Bot Settings"])
-                if not clicked:
-                    await _defer_delete(msg)
-                    logger.warning("BotFather: 'Bot Settings' button not found for %s (msg=%s)", bot_name, (getattr(msg, 'raw_text', '') or '')[:120])
-                    return False
-                await _defer_delete(msg)
-                msg = await _after_button_click(conv, msg)
-
-                # Configure Mini App (Main Mini App)
-                clicked, msg = await _click_button(msg, ["Configure Mini App", "Mini App"])
-                if not clicked:
-                    await _defer_delete(msg)
-                    logger.warning("BotFather: 'Configure Mini App' not found for %s (msg=%s)", bot_name, (getattr(msg, 'raw_text', '') or '')[:120])
-                    return False
-                await _defer_delete(msg)
-                msg = await _after_button_click(conv, msg)
-
-                # Configure Main Mini App URL — strictly deterministic, no blind waiting:
-                #   first start / fresh bot  -> "Enable Mini App" -> URL -> splash setup
-                #   already created (marker) -> "Edit Mini App URL" -> URL -> FINISH
-                # If neither button is found, abort BEFORE any splash assets are sent.
-                edit_labels = [
-                    "Edit Mini App URL",
-                    "Edit Web App URL",
-                    "Edit URL",
-                    "Edit link",
-                    "Change URL",
-                    "Set Web App URL",
-                    "Configure Web App URL",
-                ]
-                enable_labels = [
-                    "Enable Mini App",
-                    "Create Mini App",
-                    "Create Main Mini App",
-                    "Configure Main Mini App",
-                    "Add Mini App",
-                    "Set up Mini App",
-                    "Enable",
-                    "Create",
-                ]
-
-                path = None
-                if main_app_already_created:
-                    # App exists -> do NOT try to create it again. Only edit the URL.
-                    logger.info("BotFather: Main Mini App already created for %s, using Edit Mini App URL only", bot_name)
-                    edit_clicked, msg = await _click_button(msg, edit_labels)
-                    if edit_clicked:
-                        path = "edit"
+                if web_url.lower().startswith("https://"):
+                    mu = await conv.send_message(web_url)
+                    ru = await _after_click(conv, mu)
+                    await _defer_delete(mu, ru)
+                    logger.info("BotFather: /setminiapp URL sent for %s: %s", bot_name, web_url)
                 else:
-                    # First start: creation button must be on the current screen.
-                    setup_clicked, msg = await _click_button_current(msg, enable_labels)
-                    if setup_clicked:
-                        path = "enable"
-                    else:
-                        # Marker missing but BotFather shows Edit -> app exists anyway.
-                        edit_clicked, msg = await _click_button(msg, edit_labels)
-                        if edit_clicked:
-                            path = "edit"
+                    logger.warning("Skipping /setminiapp URL: web_url is not HTTPS (%s)", web_url)
 
-                if path is None:
-                    btn_labels = []
-                    try:
-                        for candidate in await _recent_incoming(20):
-                            for row in (getattr(candidate, "buttons", None) or []):
-                                for btn in (row or []):
-                                    btn_labels.append(getattr(btn, "text", ""))
-                    except Exception:
-                        pass
-                    logger.warning("BotFather: neither Edit Mini App URL nor Enable Mini App found (buttons=%s msg=%s)", btn_labels, (getattr(msg, 'raw_text', '') or '')[:120] if msg else '')
-                    try:
-                        mexit = await conv.send_message("/cancel")
-                        rexit = await _get_response(conv, timeout=1)
-                        await _defer_delete(mexit, rexit)
-                    except Exception:
-                        pass
-                    return False
-
-                await _defer_delete(msg)
-                # Consume BotFather's exact URL prompt before sending the link:
-                # "Send me the Mini App URL that will be opened by tapping the 'Open App' button."
-                msg = await _wait_for_prompt(msg, _is_mini_app_url_prompt)
-                await _defer_delete(msg)
-                if not _is_mini_app_url_prompt(msg):
-                    logger.warning("BotFather: Mini App URL prompt not detected (msg=%s); sending URL anyway", (getattr(msg, 'raw_text', '') or '')[:120])
-
-                if not web_url.lower().startswith("https://"):
-                    logger.warning("BotFather: web_url is not HTTPS, cannot set Mini App URL: %s", web_url)
-                    return False
-
-                mu = await conv.send_message(web_url)
-                msg = await _after_click(conv, timeout=0.4)
-                await _defer_delete(mu, msg)
-                logger.info("BotFather: %s Mini App URL sent: %s", path, web_url)
-
-                # Existing app: only update the URL and stop here (no splash reconfiguration).
-                if path == "edit":
-                    self._mark_main_mini_app_created(bot_name)
-                    logger.info("BotFather: existing Mini App URL updated, finishing")
+                # 2. Configure the splash screen via /setminiappsplashscreen (once per bot).
+                if main_app_already_created:
+                    logger.info("BotFather: splash screen already configured for %s", bot_name)
                     return True
 
-                # Fresh app: « Back to Bot -> Bot Settings -> Configure Mini App
-                # -> Configure Splash Screen. Only after that send SVG + 2 messages.
-                reached_splash = False
-                for _ in range(5):
-                    # 1. "« Back to Bot" (never "Back to Bot List"). No need to type « manually.
-                    clicked, msg = await _click_button(
-                        msg,
-                        ["« Back to Bot", "Back to Bot"],
-                        exclude=["Back to Bot List"],
-                    )
-                    if not clicked:
-                        clicked, msg = await _click_button(
-                            msg,
-                            ["Back to Settings", "« Back", "Back"],
-                            exclude=["Back to Bot List"],
-                        )
-                    if clicked:
-                        await _defer_delete(msg)
-                        msg = await _after_button_click(conv, msg, timeout=0.4)
-
-                    # 2. Bot Settings
-                    clicked, msg = await _click_button(msg, ["Bot Settings"])
-                    if clicked:
-                        await _defer_delete(msg)
-                        msg = await _after_button_click(conv, msg, timeout=0.4)
-
-                    # 3. Configure Mini App
-                    clicked, msg = await _click_button(msg, ["Configure Mini App", "Mini App"])
-                    if clicked:
-                        await _defer_delete(msg)
-                        msg = await _after_button_click(conv, msg, timeout=0.4)
-
-                    # 4. Configure Splash Screen
-                    clicked, msg = await _click_button(msg, ["Configure Splash Screen", "Splash Screen"])
-                    if clicked:
-                        await _defer_delete(msg)
-                        # Consume BotFather's exact splash prompt before uploading the SVG:
-                        # "Let's set up the splash screen. First, send an SVG file ..."
-                        msg = await _wait_for_prompt(msg, _is_splash_prompt)
-                        await _defer_delete(msg)
-                        if not _is_splash_prompt(msg):
-                            logger.warning("BotFather: splash prompt not detected (msg=%s); uploading icon anyway", (getattr(msg, 'raw_text', '') or '')[:120])
-                        reached_splash = True
-                        break
-
-                if not reached_splash:
-                    btn_labels = []
-                    try:
-                        for candidate in await _recent_incoming(20):
-                            for row in (getattr(candidate, "buttons", None) or []):
-                                for btn in (row or []):
-                                    btn_labels.append(getattr(btn, "text", ""))
-                    except Exception:
-                        pass
-                    logger.warning("BotFather: could not reach Configure Splash Screen (buttons=%s msg=%s)", btn_labels, (getattr(msg, 'raw_text', '') or '')[:120] if msg else '')
-                    try:
-                        mexit = await conv.send_message("/cancel")
-                        rexit = await _get_response(conv, timeout=1)
-                        await _defer_delete(mexit, rexit)
-                    except Exception:
-                        pass
+                await _cancel(conv)
+                m = await conv.send_message("/setminiappsplashscreen")
+                msg = await _get_response(conv)
+                await _defer_delete(m, msg)
+                ok, msg = await _select_bot(conv, msg)
+                if not ok:
                     return False
 
-                # Upload SVG icon as file for splash screen
-                if icon_path and os.path.exists(icon_path):
-                    mfile = await conv.send_file(icon_path, force_document=True)
-                    rfile = await _after_click(conv)
-                    await _defer_delete(mfile, rfile)
-                else:
-                    await _defer_delete(msg)
+                if not icon_path or not os.path.exists(icon_path):
                     logger.warning("Mini App splash icon not found: %s", icon_path)
                     return False
 
-                # Send color values as requested (#121212 #121212, then #121212 #121212)
+                mfile = await conv.send_file(icon_path, force_document=True)
+                rfile = await _after_click(conv, mfile)
+                await _defer_delete(mfile, rfile)
+
+                # Two color messages: light and dark theme pairs.
                 for pair in ("#121212 #121212", "#121212 #121212"):
                     mc = await conv.send_message(pair)
-                    rc = await _after_click(conv)
+                    rc = await _after_click(conv, mc)
                     await _defer_delete(mc, rc)
 
-                try:
-                    mexit = await conv.send_message("/cancel")
-                    rexit = await _get_response(conv, timeout=1)
-                    await _defer_delete(mexit, rexit)
-                except Exception:
-                    pass
-
                 self._mark_main_mini_app_created(bot_name)
-                logger.info("Main Mini App/splash screen configured via BotFather for %s", bot_name)
+                logger.info("Main Mini App splash screen configured via BotFather for %s", bot_name)
                 return True
         except Exception as e:
             logger.warning("Failed to configure Main Mini App/splash screen via BotFather: %s", e)
             return False
         finally:
-            # Only clean up BotFather messages after the whole setup is done.
             if pending_delete:
                 await self._safe_delete(*pending_delete)
 
