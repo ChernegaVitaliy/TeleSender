@@ -114,18 +114,6 @@ class InlineManager:
             # Start TTL cleanup task
             self.form_manager.start_cleanup_loop(interval=60.0)
 
-            # Wake up the bot by sending /start from the user client.
-            # Telegram requires a user to write to the bot first before it
-            # can respond — this "priming" message activates the bot session.
-            # Done after all subsystems are initialized so the bot is ready.
-            try:
-                await asyncio.sleep(1.0)
-                wake_msg = await self._client.send_message(self.bot_username, "/start")
-                await asyncio.sleep(1.0)
-                await self._client.delete_messages(self.bot_username, wake_msg)
-            except Exception as e:
-                logger.debug("Could not send wake-up /start to bot: %s", e)
-
             # Ensure Telegram Login Widget domain and Mini App settings are configured
             # in BotFather on every restart (domain for Login Widget, menu button,
             # Main Mini App configuration and splash screen).
@@ -150,6 +138,19 @@ class InlineManager:
                 logger.debug("Could not set chat menu button: %s", e)
 
             self._ready = True
+
+            # Wake up the bot by sending /start from the user client, last of all.
+            # Telegram requires a user to write to the bot first before it can
+            # respond — this "priming" message activates the bot session once
+            # BotFather setup, menu button and all subsystems are ready.
+            try:
+                await asyncio.sleep(1.0)
+                wake_msg = await self._client.send_message(self.bot_username, "/start")
+                await asyncio.sleep(1.0)
+                await self._client.delete_messages(self.bot_username, wake_msg)
+            except Exception as e:
+                logger.debug("Could not send wake-up /start to bot: %s", e)
+
             return True
 
         except Exception as e:

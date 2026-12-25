@@ -363,7 +363,8 @@ class TokenObtainer:
 
         Flow: /setminiapp -> select bot -> send HTTPS URL; then (for a new bot)
         /setminiappsplashscreen -> select bot -> send SVG file -> 2 color messages.
-        All BotFather messages are deleted after the flow finishes.
+        Every message is deleted right after its step completes (including the
+        outgoing '@botname' messages produced by clicking bot selection buttons).
         """
         bot_username = (bot_username or getattr(config, "bot_username", "") or "").strip()
         bot_name = bot_username.lstrip("@")
@@ -374,12 +375,18 @@ class TokenObtainer:
         web_url = (getattr(config, "web_url", "") or "").rstrip("/")
         icon_path = self._miniapp_loading_icon_path()
         main_app_already_created = self._get_main_mini_app_owner() == bot_name
-        pending_delete = []
 
-        async def _defer_delete(*messages):
-            for msg in messages:
-                if msg is not None and msg not in pending_delete:
-                    pending_delete.append(msg)
+        # Messages produced during this flow are deleted immediately after each
+        # step; the final sweep catches any late BotFather reply.
+        try:
+            recent = await self._client.get_messages(_BOTFATHER, limit=30) or []
+            start_id = max((getattr(m, "id", 0) or 0) for m in recent if m)
+        except Exception:
+            start_id = 0
+
+        async def _delete(*messages):
+            if messages:
+                await self._safe_delete(*messages)
 
         async def _recent_incoming(limit=20):
             try:
@@ -387,6 +394,21 @@ class TokenObtainer:
                 return [m for m in (msgs or []) if m and not getattr(m, "out", False)]
             except Exception:
                 return []
+
+        async def _delete_click_messages():
+            """Remove outgoing '@botname' messages created by clicking inline bot buttons."""
+            try:
+                msgs = await self._client.get_messages(_BOTFATHER, limit=15)
+                outgoing = [
+                    m for m in (msgs or [])
+                    if m
+                    and getattr(m, "out", False)
+                    and (getattr(m, "raw_text", "") or "").strip().lstrip("@").lower() == bot_name.lower()
+                ]
+                if outgoing:
+                    await self._safe_delete(*outgoing)
+            except Exception:
+                pass
 
         async def _get_response(conv, timeout=1):
             try:
@@ -470,14 +492,18 @@ class TokenObtainer:
                 raw = (getattr(msg, "raw_text", "") or "").strip()
                 logger.warning("BotFather: could not select bot %s (response=%s)", bot_name, raw[:160])
                 return False, msg
-            await _defer_delete(clicked_msg)
-            return True, await _after_click(conv, clicked_msg)
+            prompt = await _after_click(conv, clicked_msg)
+            # Delete the button message, the previous prompt and the outgoing
+            # '@botname' click message immediately after the click succeeded.
+            await _delete(clicked_msg, msg)
+            await _delete_click_messages()
+            return True, prompt
 
         async def _cancel(conv):
             try:
                 mc = await conv.send_message("/cancel")
                 rc = await _get_response(conv, timeout=1)
-                await _defer_delete(mc, rc)
+                await _delete(mc, rc)
             except Exception:
                 pass
 
@@ -492,15 +518,16 @@ class TokenObtainer:
                 await _cancel(conv)
                 m = await conv.send_message("/setminiapp")
                 msg = await _get_response(conv)
-                await _defer_delete(m, msg)
-                ok, msg = await _select_bot(conv, msg)
+                await _delete(m, msg)
+                ok, prompt = await _select_bot(conv, msg)
                 if not ok:
                     return False
+                await _delete(prompt)
 
                 if web_url.lower().startswith("https://"):
                     mu = await conv.send_message(web_url)
                     ru = await _after_click(conv, mu)
-                    await _defer_delete(mu, ru)
+                    await _delete(mu, ru)
                     logger.info("BotFather: /setminiapp URL sent for %s: %s", bot_name, web_url)
                 else:
                     logger.warning("Skipping /setminiapp URL: web_url is not HTTPS (%s)", web_url)
@@ -513,10 +540,11 @@ class TokenObtainer:
                 await _cancel(conv)
                 m = await conv.send_message("/setminiappsplashscreen")
                 msg = await _get_response(conv)
-                await _defer_delete(m, msg)
-                ok, msg = await _select_bot(conv, msg)
+                await _delete(m, msg)
+                ok, prompt = await _select_bot(conv, msg)
                 if not ok:
                     return False
+                await _delete(prompt)
 
                 if not icon_path or not os.path.exists(icon_path):
                     logger.warning("Mini App splash icon not found: %s", icon_path)
@@ -524,13 +552,13 @@ class TokenObtainer:
 
                 mfile = await conv.send_file(icon_path, force_document=True)
                 rfile = await _after_click(conv, mfile)
-                await _defer_delete(mfile, rfile)
+                await _delete(mfile, rfile)
 
                 # Two color messages: light and dark theme pairs.
                 for pair in ("#121212 #121212", "#121212 #121212"):
                     mc = await conv.send_message(pair)
                     rc = await _after_click(conv, mc)
-                    await _defer_delete(mc, rc)
+                    await _delete(mc, rc)
 
                 self._mark_main_mini_app_created(bot_name)
                 logger.info("Main Mini App splash screen configured via BotFather for %s", bot_name)
@@ -539,8 +567,26 @@ class TokenObtainer:
             logger.warning("Failed to configure Main Mini App/splash screen via BotFather: %s", e)
             return False
         finally:
-            if pending_delete:
-                await self._safe_delete(*pending_delete)
+            # Catch any BotFather prompt or outgoing '@botname' click message that
+            # arrived after its step completed, so none of them stay in the chat.
+            try:
+                await asyncio.sleep(0.2)
+                msgs = await self._client.get_messages(_BOTFATHER, limit=30) or []
+                leftovers = [
+                    m for m in msgs
+                    if m
+                    and (
+                        (getattr(m, "id", 0) or 0) > start_id
+                        or (
+                            getattr(m, "out", False)
+                            and (getattr(m, "raw_text", "") or "").strip().lstrip("@").lower() == bot_name.lower()
+                        )
+                    )
+                ]
+                if leftovers:
+                    await self._safe_delete(*leftovers)
+            except Exception:
+                pass
 
     async def _safe_delete(self, *messages) -> None:
         """Safely delete messages from @BotFather chat."""
