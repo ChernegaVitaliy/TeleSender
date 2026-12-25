@@ -94,6 +94,12 @@ The web interface is available at `http://127.0.0.1:8000` when `WEB_ENABLED=true
 
 ### Docker
 
+The container runs as the non-root user `telesender` with UID/GID `1000`. Before the first run, give it ownership of the mounted directories (otherwise you may get permission errors when writing logs, the database, sessions or plugins):
+
+```bash
+sudo chown -R 1000:1000 data plugins languages gallery
+```
+
 The first run needs a TTY for the Telegram login:
 
 ```bash
@@ -107,7 +113,7 @@ Later runs:
 docker compose up -d
 ```
 
-The web interface is available on port `8000`. The container runs as a non-root user with UID `1000`, so the mounted directories (`data`, `plugins` and the gallery directory) must be writable by that user.
+The web interface is available on port `8000`. If the host user has a different UID/GID, replace `1000:1000` in the `chown` command with your own IDs (`id -u` and `id -g`) or run the container with `user: "0:0"` in `docker-compose.yml`.
 
 To view logs:
 
