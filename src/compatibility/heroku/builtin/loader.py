@@ -166,6 +166,9 @@ class LoaderMod(loader.Module):
             *requirements,
         ]
 
+        def _error_text(out: bytes, err: bytes) -> str:
+            return (err or out or b"").decode("utf-8", errors="replace").strip()
+
         utils.ensure_child_watcher()
         try:
             proc = await asyncio.create_subprocess_exec(
@@ -174,13 +177,33 @@ class LoaderMod(loader.Module):
                 stderr=asyncio.subprocess.PIPE,
             )
             out, err = await proc.communicate()
-        except Exception:
+            if (
+                requirements
+                and proc.returncode != 0
+                and "externally-managed-environment" in _error_text(out, err).lower()
+            ):
+                cmd.insert(-len(requirements), "--break-system-packages")
+                proc = await asyncio.create_subprocess_exec(
+                    *cmd,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE,
+                )
+                out, err = await proc.communicate()
+        except Exception as e:
+            loader.LAST_PIP_ERROR = str(e)
             return False
 
         if proc.returncode != 0:
+            loader.LAST_PIP_ERROR = _error_text(out, err)[-500:] or f"pip exited with code {proc.returncode}"
+            logger.warning(
+                "Failed to install requirements %s: %s",
+                requirements,
+                loader.LAST_PIP_ERROR,
+            )
             return False
 
-        _ = (out, err)
+        loader.LAST_PIP_ERROR = ""
+        loader.ensure_user_site_on_path()
         return True
 
     async def install_packages(self, packages: list) -> bool:
@@ -666,15 +689,19 @@ class LoaderMod(loader.Module):
             missing = getattr(exc, "name", None)
             if not missing:
                 raise
-            requirement = loader.IMPORT_PIP_ALIASES.get(missing.lower(), missing)
+            top_level = missing.split(".")[0]
+            requirement = loader.IMPORT_PIP_ALIASES.get(top_level.lower(), top_level)
             logger.debug(
                 "Module %s needs %s, installing it", module_name, requirement
             )
             if not await self.install_requirements([requirement]):
+                detail = getattr(loader, "LAST_PIP_ERROR", "")
+                if detail:
+                    raise RuntimeError(
+                        f"{exc} (failed to install {requirement}: {detail[:300]})"
+                    ) from exc
                 raise
-            import importlib
-
-            importlib.invalidate_caches()
+            loader.ensure_user_site_on_path()
             instance = await self.allmodules.register_module(
                 _spec(), module_name, origin=origin, save_fs=True
             )

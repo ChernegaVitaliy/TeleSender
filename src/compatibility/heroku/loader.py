@@ -158,9 +158,42 @@ IMPORT_PIP_ALIASES = {
     "pil": "Pillow",
     "telethon": "Heroku-TL-New",
     "markdown_it": "markdown-it-py",
+    "yaml": "PyYAML",
+    "bs4": "beautifulsoup4",
+    "cv2": "opencv-python-headless",
+    "dotenv": "python-dotenv",
+    "dateutil": "python-dateutil",
+    "crypto": "pycryptodome",
+    "pptx": "python-pptx",
+    "docx": "python-docx",
+    "openpyxl": "openpyxl",
+    "gtts": "gTTS",
+    "edge_tts": "edge-tts",
+    "chess": "chess",
 }
 
 USER_INSTALL = "PIP_TARGET" not in os.environ and "VIRTUAL_ENV" not in os.environ
+LAST_PIP_ERROR = ""
+
+
+def ensure_user_site_on_path() -> None:
+    """Make ``pip --user`` installs importable in the running process.
+
+    Python only adds the user site directory to ``sys.path`` at startup when it
+    already exists. When a module installs its first dependency via ``pip
+    --user``, that directory is created afterwards and stays invisible until
+    restart, causing ``ModuleNotFoundError`` even though pip succeeded.
+    """
+    if USER_INSTALL:
+        try:
+            import site
+
+            user_site = site.getusersitepackages()
+            if user_site and os.path.isdir(user_site) and user_site not in sys.path:
+                sys.path.insert(0, user_site)
+        except Exception:
+            pass
+    importlib.invalidate_caches()
 
 native_import = builtins.__import__
 _IMPORT_DEPTH = contextvars.ContextVar("_IMPORT_DEPTH", default=0)
@@ -756,8 +789,9 @@ class Modules:
                         )
                     )
 
-                    exc_name = (getattr(e, "name", None) or "").lower()
-                    alias = IMPORT_PIP_ALIASES.get(exc_name, getattr(e, "name", None) or "")
+                    missing = getattr(e, "name", None) or ""
+                    top_level = missing.split(".")[0]
+                    alias = IMPORT_PIP_ALIASES.get(top_level.lower(), top_level)
                     if alias:
                         requirements.append(alias)
 
@@ -769,7 +803,7 @@ class Modules:
                         requirements
                     )
 
-                    importlib.invalidate_caches()
+                    ensure_user_site_on_path()
 
                     if not result:
                         raise

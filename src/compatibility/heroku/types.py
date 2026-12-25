@@ -489,7 +489,12 @@ class Module:
         """
 
         from . import utils  # Avoiding circular import
-        from .loader import USER_INSTALL, VALID_PIP_PACKAGES
+        from .loader import (
+            IMPORT_PIP_ALIASES,
+            USER_INSTALL,
+            VALID_PIP_PACKAGES,
+            ensure_user_site_on_path,
+        )
         from .translations import Strings
 
         def _raise(e: Exception):
@@ -553,7 +558,8 @@ class Module:
                     "No valid pip packages specified in code, attemping"
                     " installation from error"
                 )
-                requirements = [e.name]
+                missing = (e.name or "").split(".")[0]
+                requirements = [IMPORT_PIP_ALIASES.get(missing.lower(), missing)] if missing else []
 
             logger.debug("Installing requirements: %s", requirements)
 
@@ -579,7 +585,7 @@ class Module:
             if rc != 0:
                 _raise(e)
 
-            importlib.invalidate_caches()
+            ensure_user_site_on_path()
 
             kwargs = utils.get_kwargs()
             kwargs["_did_requirements"] = True

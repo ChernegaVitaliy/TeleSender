@@ -952,6 +952,58 @@ class TestRuntime(CompatTestCase):
                 self.assertFalse(await loader_mod.install_requirements(["missing"]))
                 self.assertFalse(await loader_mod.install_packages(["missing"]))
 
+    async def test_lm_imports_dependency_installed_into_user_site(self):
+        from src.compatibility import heroku as heroku_pkg
+
+        compat = await self.start()
+        loader_mod = next(
+            m for m in compat.modules.modules if m.__class__.__name__ == "LoaderMod"
+        )
+        dep = "heroku_user_site_dependency"
+        sys.modules.pop(dep, None)
+
+        with tempfile.TemporaryDirectory() as user_site:
+            source = textwrap.dedent(
+                f'''
+                import {dep}
+                from heroku import loader
+
+                class UserSiteMod(loader.Module):
+                    strings = {{"name": "UserSite"}}
+
+                    @loader.command()
+                    async def usersitecmd(self, message):
+                        pass
+                '''
+            )
+
+            class FakeProc:
+                returncode = 0
+
+                async def communicate(self):
+                    return (b"", b"")
+
+            async def fake_exec(*args, **kwargs):
+                (Path(user_site) / f"{dep}.py").write_text("", encoding="utf-8")
+                return FakeProc()
+
+            try:
+                with (
+                    mock.patch("site.getusersitepackages", return_value=user_site),
+                    mock.patch.object(heroku_pkg.loader, "USER_INSTALL", True),
+                    mock.patch("asyncio.create_subprocess_exec", side_effect=fake_exec),
+                ):
+                    message = FakeMessage(".lm", client=compat.client)
+                    message._reply = FakeReply(text=source)
+                    await loader_mod.lmcmd(message)
+
+                self.assertIn("UserSiteMod", compat.list_modules())
+                self.assertIn("usersite", compat.modules.commands)
+            finally:
+                sys.modules.pop(dep, None)
+                if user_site in sys.path:
+                    sys.path.remove(user_site)
+
     async def test_load_module_installs_requirements_and_updates_db(self):
         compat = await self.start()
         loader_mod = next(
