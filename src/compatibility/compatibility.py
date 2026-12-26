@@ -110,7 +110,6 @@ def _install_import_hooks() -> None:
 
 def _ensure_heroku_importable():
     install_optional_shims()
-    os.environ.setdefault("HEROKU_NO_GIT", "1")
     _install_import_hooks()
 
     compat_dir = str(_COMPAT_DIR)

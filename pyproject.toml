@@ -24,6 +24,7 @@ dependencies = [
     "aiohttp-jinja2>=1.6.0",
     "python-dotenv>=1.0.0",
     "chardet>=3.0.2",
+    "GitPython>=3.1.0",
 ]
 
 [project.optional-dependencies]
