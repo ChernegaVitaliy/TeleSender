@@ -256,7 +256,7 @@ class UpdaterMod(loader.Module):
                 try:
                     async with aiohttp.ClientSession() as session:
                         r = await session.get(
-                            url=f"https://api.github.com/repos/TeleSender-userbot/TeleSender/contents/src/compatibility/heroku/version.py?ref={version.branch}",
+                            url=f"https://api.github.com/repos/ChernegaVitaliy/TeleSender/contents/src/compatibility/heroku/version.py?ref={version.branch}",
                             headers={"Accept": "application/vnd.github.v3.raw"},
                         )
                         text = await r.text()
@@ -280,7 +280,7 @@ class UpdaterMod(loader.Module):
                     text=self.strings["update_required"].format(
                         current[:6],
                         '<a href="{}/compare/{}...{}">{}</a>'.format(
-                            utils.get_remote_url() or "https://github.com/TeleSender-userbot/TeleSender",
+                            utils.get_remote_url() or "https://github.com/ChernegaVitaliy/TeleSender",
                             current[:12],
                             self._pending[:12],
                             self._pending[:6],
@@ -304,7 +304,7 @@ class UpdaterMod(loader.Module):
                         self._pending[:6],
                         changelog,
                         '<a href="{}/compare/{}...{}">{}</a>'.format(
-                            utils.get_remote_url() or "https://github.com/TeleSender-userbot/TeleSender",
+                            utils.get_remote_url() or "https://github.com/ChernegaVitaliy/TeleSender",
                             current[:12],
                             self._pending[:12],
                             "🔎 diff",

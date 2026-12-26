@@ -447,7 +447,7 @@ updater:
   btn_update: "🧭 Upd473"
   restart_confirm: "<tg-emoji emoji-id=5382187118216879236>❓</tg-emoji> <b>R u 5ur3 u w4n7 2 r3574r7?</b>"
   secure_boot_confirm: "<tg-emoji emoji-id=5382187118216879236>❓</tg-emoji> <b>R u 5ur3 u w4n7 2 r3574r7 1n s3cur3 b007 m0d3?</b>"
-  update_confirm: "<tg-emoji emoji-id=5382187118216879236>❓</tg-emoji> <b>R u 5ur3 u w4n7 2 upd473?\n\n<a href=\"https://github.com/Heroku-userbot/Heroku/commit/{}\">{}</a> ⤑ <a href=\"https://github.com/Heroku-userbot/Heroku/commit/{}\">{}</a></b>"
+  update_confirm: "<tg-emoji emoji-id=5382187118216879236>❓</tg-emoji> <b>R u 5ur3 u w4n7 2 upd473?\n\n<a href=\"https://github.com/ChernegaVitaliy/TeleSender/commit/{}\">{}</a> ⤑ <a href=\"https://github.com/ChernegaVitaliy/TeleSender/commit/{}\">{}</a></b>"
   no_update: "<tg-emoji emoji-id=5465496001856950230>🌟</tg-emoji> <b>U r 0n 7h3 l47357 v3r510n, pull upd4735 4nyw4y?</b>"
   cancel: "🚫 C4nc3l"
   stop_ub_confirm: "Y0ur {} w1ll b3 570pp3d, 4r3 y0u 5ur3?"

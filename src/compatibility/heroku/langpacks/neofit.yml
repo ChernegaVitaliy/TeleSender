@@ -448,7 +448,7 @@ updater:
   btn_update: "🧭 Update"
   restart_confirm: "<tg-emoji emoji-id=5382187118216879236>❓</tg-emoji> <b>Confirm reboot?</b>"
   secure_boot_confirm: "<tg-emoji emoji-id=5382187118216879236>❓</tg-emoji> <b>Boot Safe Mode?</b>"
-  update_confirm: "<tg-emoji emoji-id=5382187118216879236>❓</tg-emoji> <b>Diff found. Pull?\n\n<a href=\"https://github.com/Heroku-userbot/Heroku/commit/{}\">{}</a> ⤑ <a href=\"https://github.com/Heroku-userbot/Heroku/commit/{}\">{}</a></b>"
+  update_confirm: "<tg-emoji emoji-id=5382187118216879236>❓</tg-emoji> <b>Diff found. Pull?\n\n<a href=\"https://github.com/ChernegaVitaliy/TeleSender/commit/{}\">{}</a> ⤑ <a href=\"https://github.com/ChernegaVitaliy/TeleSender/commit/{}\">{}</a></b>"
   no_update: "<tg-emoji emoji-id=5465496001856950230>🌟</tg-emoji> <b>Up to date. git pull --force?</b>"
   cancel: "🚫 ^C"
   full_success: "<tg-emoji emoji-id=6028215594707324419>👍</tg-emoji> <b>Boot complete! {}</b>\n<i>Total Runtime: {}s</i>"

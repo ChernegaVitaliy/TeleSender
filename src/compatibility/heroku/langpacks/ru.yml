@@ -453,7 +453,7 @@ updater:
   btn_update: "🧭 Обновиться"
   restart_confirm: "<tg-emoji emoji-id=5382187118216879236>❓</tg-emoji> <b>Ты уверен, что хочешь перезагрузиться?</b>"
   secure_boot_confirm: "<tg-emoji emoji-id=5382187118216879236>❓</tg-emoji> <b>Ты уверен, что хочешь перезагрузиться в режиме безопасной загрузки?</b>"
-  update_confirm: "<tg-emoji emoji-id=5382187118216879236>❓</tg-emoji> <b>Ты уверен, что хочешь обновиться?\n\n<a href=\"https://github.com/Heroku-userbot/Heroku/commit/{}\">{}</a> ⤑ <a href=\"https://github.com/Heroku-userbot/Heroku/commit/{}\">{}</a></b>"
+  update_confirm: "<tg-emoji emoji-id=5382187118216879236>❓</tg-emoji> <b>Ты уверен, что хочешь обновиться?\n\n<a href=\"https://github.com/ChernegaVitaliy/TeleSender/commit/{}\">{}</a> ⤑ <a href=\"https://github.com/ChernegaVitaliy/TeleSender/commit/{}\">{}</a></b>"
   no_update: "<tg-emoji emoji-id=5465496001856950230>🌟</tg-emoji> <b>У тебя последняя версия. Обновиться принудительно?</b>"
   cancel: "🚫 Отмена"
   stop_ub_confirm: "Ваш {} будет остановлен, вы уверены?"

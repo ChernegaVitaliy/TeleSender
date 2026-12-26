@@ -425,7 +425,7 @@ class InlineManager(
         try:
             _folders = await self._client(GetDialogFiltersRequest())
             for folder in _folders.filters:
-                if getattr(folder, "title", None) == "Heroku":
+                if getattr(folder, "title", None) == "TeleSender":
                     if any(
                         [
                             isinstance(peer, InputPeerUser) and peer.user_id == self.bot_id
