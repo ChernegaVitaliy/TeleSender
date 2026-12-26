@@ -1423,15 +1423,20 @@ class Modules:
                 None,
             )
 
-            if pack_url and (
-                transations := await self.translator.load_module_translations(
-                    pack_url,
+            if pack_url:
+                mod.__pack_url__ = pack_url
+                mod.__pack_cache_path__ = (
                     MODULES_LANGPACKS_PATH
-                    / f"{self.client.tg_id}_{mod.__class__.__name__}.yml",
+                    / f"{self.client.tg_id}_{mod.__class__.__name__}.yml"
+                )
+
+                transations = await self.translator.load_module_translations(
+                    pack_url,
+                    mod.__pack_cache_path__,
                     cache_only=not from_dlmod,
                 )
-            ):
-                mod.strings.external_strings = transations
+                if isinstance(transations, dict) and transations:
+                    mod.strings.external_strings = transations
 
         for _, method in utils.iter_attrs(mod):
             if isinstance(method, InfiniteLoop):
@@ -1656,6 +1661,35 @@ class Modules:
 
         for module in self.modules:
             try:
+                pack_url = getattr(module, "__pack_url__", None)
+                if not pack_url and hasattr(module, "__source__"):
+                    pack_url = next(
+                        (
+                            line.replace(" ", "").split("#packurl:", maxsplit=1)[1]
+                            for line in module.__source__.splitlines()
+                            if line.replace(" ", "").startswith("#packurl:")
+                        ),
+                        None,
+                    )
+                    if pack_url:
+                        module.__pack_url__ = pack_url
+
+                if pack_url:
+                    cache_path = getattr(module, "__pack_cache_path__", None)
+                    if cache_path is None:
+                        cache_path = (
+                            MODULES_LANGPACKS_PATH
+                            / f"{self.client.tg_id}_{module.__class__.__name__}.yml"
+                        )
+                        module.__pack_cache_path__ = cache_path
+                    translations = await self.translator.load_module_translations(
+                        pack_url,
+                        cache_path,
+                        cache_only=True,
+                    )
+                    if translations:
+                        module.strings.external_strings = translations
+
                 module.config_complete(reload_dynamic_translate=True)
             except Exception as e:
                 logger.debug(
