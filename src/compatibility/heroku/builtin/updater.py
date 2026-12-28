@@ -11,13 +11,13 @@
 # 🔑 https://www.gnu.org/licenses/agpl-3.0.html
 
 
-import ast
 import asyncio
 import contextlib
 import errno
 import json
 import logging
 import os
+import re
 import subprocess
 import sys
 import time
@@ -256,17 +256,15 @@ class UpdaterMod(loader.Module):
                 try:
                     async with aiohttp.ClientSession() as session:
                         r = await session.get(
-                            url=f"https://api.github.com/repos/ChernegaVitaliy/TeleSender/contents/src/compatibility/heroku/version.py?ref={version.branch}",
+                            url=f"https://api.github.com/repos/ChernegaVitaliy/TeleSender/contents/pyproject.toml?ref={version.branch}",
                             headers={"Accept": "application/vnd.github.v3.raw"},
                         )
                         text = await r.text()
 
-                    new_version = ""
-                    for line in text.splitlines():
-                        if line.strip().startswith("__version__"):
-                            new_version = ast.literal_eval(line.split("=")[1])
+                    match = re.search(r'(?m)^version\s*=\s*"(\d+)', text)
+                    new_major = int(match.group(1)) if match else None
 
-                    if version.__version__[0] == new_version[0]:
+                    if new_major is not None and version.__version__[0] == new_major:
                         manual_update = False
                     else:
                         logger.info("Got a major update, updating manually")
