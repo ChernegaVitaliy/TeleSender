@@ -57,7 +57,7 @@ def _make_plugin(directory: Path, name: str, version: str = "1.0.0") -> Path:
 
 class TestPluginLayout(unittest.TestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory(dir="/tmp/opencode")
+        self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name) / "plugins"
         self.internal = self.root / "internal"
         self.external = self.root / "external"

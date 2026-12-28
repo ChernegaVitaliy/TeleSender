@@ -280,7 +280,7 @@ class TestSanitizers(unittest.TestCase):
 
 class TestBuildShare(unittest.TestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory(dir="/tmp/opencode")
+        self._tmp = tempfile.TemporaryDirectory()
         self.base = Path(self._tmp.name)
 
     def tearDown(self):
@@ -431,7 +431,7 @@ class FakeInstallService:
 
 class TestShareCommand(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory(dir="/tmp/opencode")
+        self._tmp = tempfile.TemporaryDirectory()
         self.base = Path(self._tmp.name)
         self.plugin_dir = _make_plugin_dir(self.base)
         self.bot = types.SimpleNamespace(
@@ -507,7 +507,7 @@ class TestShareCommand(unittest.IsolatedAsyncioTestCase):
 
 class TestPlugImportCommand(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory(dir="/tmp/opencode")
+        self._tmp = tempfile.TemporaryDirectory()
         self.base = Path(self._tmp.name)
         self.ext = self.base / "external"
         self.bot = types.SimpleNamespace(plugin_service=FakeInstallService(self.ext))
