@@ -1,5 +1,12 @@
 # TeleSender Changelog
 
+## 1.1.0
+**Heroku / Hikka compatibility**
+- Add a built-in compatibility layer that runs single-file Hikka and Heroku modules alongside native TeleSender plugins.
+- Support module installation and repositories with `.dlmod`, `.loadmod`, `.unloadmod`, `.addrepo`, `.delrepo` and `.hhelp`.
+- Provide inline forms, translations, settings, terminal and update handling for compatible modules.
+- Document module compatibility and licensing in the README.
+
 ## 1.0.1
 **Security**
 - Harden Git plugin source validation and fail closed on DNS resolution errors.

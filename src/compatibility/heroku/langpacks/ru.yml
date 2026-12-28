@@ -1,4 +1,4 @@
-heroku_security:
+telesender_security:
   owner_exists: "<tg-emoji emoji-id=\"5872988737826197458\">⛔</tg-emoji> <b>Нельзя добавить: <a href=\"tg://user?id={}\">{}</a> уже есть в списке овнеров.</b>"
   owner_prefix: "<tg-emoji emoji-id=5873204392429096339>⌨</tg-emoji> <b>Персональный префикс:</b> <code>{}</code>"
   owneradd_usage: "<tg-emoji emoji-id=5870609858520158157>ℹ</tg-emoji> <b>Использование:</b> <code>owneradd [пользователь или ответ] [-f] [-n] [-p префикс]...</code>"
@@ -95,12 +95,12 @@ heroku_security:
   _cmd_doc_sgroupadd: "<имя> [пользователь или ответ] - Добавить пользователя в группу безопасности"
   _cmd_doc_sgroupdel: "<имя> [пользователь или ответ] - Удалить пользователя из группы безопасности"
 
-  name: HerokuSecurity
+  name: TeleSenderSecurity
   cancel_btn: 🚫 Отмена
   confirm_btn: 👑 Подтвердить
   li: <tg-emoji emoji-id=4974307891025543730>▫️</tg-emoji> <b><a href="{}">{}</a></b>
   everyone: "🌍 Все (Inline)"
-heroku_settings:
+telesender_settings:
   watchers: "<tg-emoji emoji-id=5424885441100782420>👀</tg-emoji> <b>Смотрители:</b>\n\n<blockquote expandable><b>{}</b></blockquote>"
   mod404: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Смотритель {} не найден</b>"
   disabled: "<tg-emoji emoji-id=5424885441100782420>👀</tg-emoji> <b>Смотритель {} теперь <u>выключен</u></b>"
@@ -116,8 +116,6 @@ heroku_settings:
   btn_restart: "🔄 Перезагрузка"
   btn_update: "🧭 Обновление"
   close_menu: "😌 Закрыть меню"
-  suggest_subscribe: "✅ Предлагать подписку на канал"
-  do_not_suggest_subscribe: "🚫 Предлагать подписку на канал"
   private_not_allowed: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Эту команду нужно выполнять в чате</b>"
   _cls_doc: "Дополнительные настройки TeleSender"
   nonick_warning: "Внимание! Ты включил NoNick со стандартным префиксом! Тебя могут замьютить в чатах TeleSender. Измени префикс или отключи глобальный NoNick!"
@@ -158,7 +156,7 @@ heroku_settings:
   core_protection_removed: "🔓 <b>Защита ядра успешно удалена</b>"
   core_protection_enabled: "🔓 <b>Защита ядра успешно установлена</b>"
 
-  name: HerokuSettings
+  name: TeleSenderSettings
   no_args: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Аргументы не указаны</b>"
   invoke404: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Внутренний метод отладки</b> <code>{}</code> <b>не найден, поэтому его нельзя вызвать</b>"
   module404: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Модуль</b> <code>{}</code> <b>не найден</b>"
@@ -203,7 +201,7 @@ terminal:
   name: Terminal
   _cls_doc: Запуск shell-команд
   exec_error: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Ошибка выполнения:</b>\n<code>{}</code>"
-heroku_web:
+telesender_web:
   host_denied: "<tg-emoji emoji-id=6037254263187443802>💬</tg-emoji> Команды добавления сессий не доступны на вашем хостинге, свяжитесь с администрацией вашего хостинга."
   btn_yes: "🚸 Все равно подтвердить"
   btn_no: "🔻 Закрыть"
@@ -233,7 +231,7 @@ heroku_web:
   switch_failed: "🚫 <b>Ошибка переноса:</b> <code>{}</code>"
   _cmd_doc_switchacc: "Перенести юзербота на другой Telegram-аккаунт"
 
-  name: HerokuAccounts
+  name: TeleSenderAccounts
   _cls_doc: Управление аккаунтами через inline
   _cmd_doc_addacc: '[user/id/reply] - Добавить другой аккаунт через inline-вход'
   no_beta: "<tg-emoji emoji-id=5240241223632954241>🚫</tg-emoji><b> | Упс... у вас отсутствует бета версия,во избежание принудительного переключения на мастер ветку,требуется купить бета версию на аккаунт требующий привязки.</b>"
@@ -241,7 +239,7 @@ heroku_web:
   feedback_me: "Связаться со мной"
   get_beta: "Приобрести"
   close_addacc: "Закрыть"
-heroku_backup:
+telesender_backup:
   period: "⌚️ <b>Юнит «ALPHA»</b> создает регулярные резервные копии. Эти настройки можно изменить позже.\n\nПожалуйста, выберите периодичность резервного копирования\n\n<b>🚫 Таким образом невозможно восстановить модули скачанные с файлов командой .lm! Будьте осторожны и делайте .backupmods перед восстановлением.</b>"
   saved: "✅ Периодичность сохранена! Ее можно изменить с помощью <code>{prefix}set_backup_period</code>"
   saved_bot: "✅ Периодичность сохранена! Ее можно изменить с помощью {prefix}set_backup_period"
@@ -272,7 +270,7 @@ heroku_backup:
   _cmd_doc_backupall: "Создаёт общую резервную копию (модули + база)"
   _cmd_doc_restoreall: "Восстанавливает общую резервную копию (база + модули)"
 
-  name: HerokuBackup
+  name: TeleSenderBackup
 settings:
   choose_installation: "<tg-emoji emoji-id=5363805650327450240>🪐</tg-emoji> <b>Выберите вариант установки TeleSender:</b>"
   vds_install: "<tg-emoji emoji-id=5471952986970267163>💎</tg-emoji> Процесс установки на VDS выполняется одной командой:\n<pre><code class=\"language-shell\">sudo apt update &amp;&amp; sudo apt upgrade -y &amp;&amp; sudo apt install git python3-pip &amp;&amp; git clone https://github.com/Heroku-userbot/Heroku &amp;&amp; cd Heroku &amp;&amp; pip install -r requirements.txt &amp;&amp; python3 -m heroku</code></pre>\n<i>Примечание: Если у вас отсутствуют права sudo, исключите соответствующую часть команды.</i>"
@@ -353,7 +351,7 @@ settings:
   universal: "🌐 Универсальная"
   universal_install: "🌐 <b>Универсальный установщик</b> (Linux, WSL, UserLAnd): ставит всё нужное и запускает TeleSender одной командой:\n<pre><code class=\"language-bash\">curl -fsSL https://raw.githubusercontent.com/TeleSender-userbot/TeleSender/master/install.sh | bash</code></pre>\n<i>Та же команда при повторном запуске просто запустит установленный TeleSender. Для root добавь</i> <code>-s -- --root</code>"
 
-heroku_config:
+telesender_config:
   choose_core: "<tg-emoji emoji-id=5341715473882955310>⚙️</tg-emoji> <b>Выбери категорию</b>"
   configure: "<tg-emoji emoji-id=5341715473882955310>⚙️</tg-emoji> <b>Выбери модуль для настройки</b>"
   configure_lib: "📦 <b>Выбери библиотеку для настройки</b>"
@@ -396,7 +394,7 @@ heroku_config:
   _cmd_doc_config: "Настроить модули"
   _cmd_doc_fconfig: "<модуль> <настройка> <значение> - установить значение конфига для модуля"
 
-  name: HerokuConfig
+  name: TeleSenderConfig
   _cfg_emoji: "Менять эмодзи при открытии конфига"
 test:
   set_loglevel: "<tg-emoji emoji-id=5355133243773435190>🚫</tg-emoji> <b>Укажи уровень логов числом или строкой</b>"
@@ -484,8 +482,8 @@ updater:
   _cmd_doc_autoupdate: Переключить автообновления
   _cmd_doc_changelog: Показать changelog последнего крупного обновления
   _cmd_doc_ubstop: Остановить юзербота
-heroku_plugin_security:
-  name: "HikkaPluginSecurity"
+telesender_plugin_security:
+  name: "TeleSenderPluginSecurity"
   no_hash: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Нужно указать название модуля</b>"
   hash_not_found: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Модуль с таким названием не найден</b>"
   hash_not_found_suggest: "<tg-emoji emoji-id=5312383351217201533>⚠️</tg-emoji> <b>Совпадений нет. Ближайшее:</b> <code>{}</code>"
@@ -518,25 +516,6 @@ heroku_plugin_security:
   _cmd_doc_newsgroup: "<имя> - Создать новую группу безопасности"
   _cmd_doc_sgroupadd: "<имя> [пользователь или ответ] - Добавить пользователя в группу безопасности"
   _cmd_doc_sgroupdel: "<имя> [пользователь или ответ] - Удалить пользователя из группы безопасности"
-api_protection:
-  warning: "<tg-emoji emoji-id=5447644880824181073>⚠️</tg-emoji> <b>ВНИМАНИЕ!</b>\n\nАккаунт вышел за лимиты запросов, указанные в конфиге. С целью предотвращения флуда Telegram API, юзербот был <b>полностью заморожен</b> на {} секунд. Дополнительная информация прикреплена в файле ниже. \n\nРекомендуется обратиться за помощью в <code>{prefix}support</code> группу!\n\nЕсли ты считаешь, что это запланированное поведение юзербота, просто подожди, пока закончится таймер и в следующий раз, когда запланируешь выполнять такую ресурсозатратную операцию, используй <code>{prefix}suspend_api_protect</code> &lt;время в секундах&gt;"
-  args_invalid: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Неверные аргументы</b>"
-  suspended_for: "<tg-emoji emoji-id=5458450833857322148>👌</tg-emoji> <b>Защита API отключена на {} секунд</b>"
-  on: "<tg-emoji emoji-id=5458450833857322148>👌</tg-emoji> <b>Защита включена</b>"
-  off: "<tg-emoji emoji-id=5458450833857322148>👌</tg-emoji> <b>Защита отключена</b>"
-  u_sure: "<tg-emoji emoji-id=5312383351217201533><tg-emoji emoji-id=5447644880824181073>⚠️</tg-emoji></tg-emoji> <b>Ты уверен?</b>"
-  _cfg_time_sample: "Временной промежуток, по которому будет считаться количество запросов"
-  _cfg_threshold: "Порог запросов, при котором будет срабатывать защита"
-  _cfg_local_floodwait: "Заморозить юзербота на это количество секунд, если лимит запросов превышен"
-  _cfg_forbidden_methods: "Запретить выполнение указанных методов во всех внешних модулях"
-  btn_no: "🚫 Нет"
-  btn_yes: "✅ Да"
-  proxied_url: "🌐 Проксированная ссылка"
-  local_url: "🏠 Локальная ссылка"
-  _cmd_doc_api_fw_protection: "Включить/выключить защиту API"
-  _cmd_doc_suspend_api_protect: "<время в секундах> - Заморозить защиту API на N секунд"
-  name: APILimiter
-  _cls_doc: Помогает юзерботу не спамить Telegram API
 help:
   undoc: "<tg-emoji emoji-id=5469741319330996757>💫</tg-emoji> Нет описания"
   all_header: "<b>{} модулей доступно, {} скрыто:</b>"
@@ -561,7 +540,7 @@ help:
   rich_commands: "Команды"
 
   name: Help
-heroku_info:
+telesender_info:
   missing_placeholder: "<tg-emoji emoji-id=5210952531676504517>🚫</tg-emoji> Отсутствует плейсхолдер {placeholder}"
   info_message: "{}\n<blockquote>┌\n├  【<tg-emoji emoji-id=5883964170268840032>👤</tg-emoji>】 <b>𝙾𝚠𝚗𝚎𝚛</b>: {me}\n├  【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>𝚅𝚎𝚛𝚜𝚒𝚘𝚗</b>: {version}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5778335621491723621>📷</tg-emoji>】 <b>𝙿𝚛𝚎𝚏𝚒𝚡</b>: {prefix}⠀ ⠀ \n├  【<tg-emoji emoji-id=5843799474362652262>🔄</tg-emoji>】 <b>𝚄𝚙𝚝𝚒𝚖𝚎</b>: {uptime}\n├  【<tg-emoji emoji-id=5879770735999717115>👤</tg-emoji>】 <b>𝙱𝚛𝚊𝚗𝚌𝚑</b>: {branch}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5775887550262546277>❗️</tg-emoji>】 <b>𝙲𝙿𝚄</b>: {cpu_usage}\n├  【<tg-emoji emoji-id=5931409969613116639>🛡</tg-emoji>】 <b>𝚁𝙰𝙼</b>: {ram_usage}\n├  【<tg-emoji emoji-id=5931472654660800739>📊</tg-emoji>】 <b>𝙿𝚒𝚗𝚐</b>: {ping}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5926783847453692661>🛡</tg-emoji>】 <b>𝚄𝚙𝚍𝚊𝚝𝚎</b>: {upd}\n├  【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>𝙷𝚘𝚜𝚝</b>: {platform}\n├  【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>𝙾𝚂</b>: {os}\n├  【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>𝙿𝚢𝚝𝚑𝚘𝚗 𝚅𝚎𝚛𝚜𝚒𝚘𝚗</b>: {python_ver}\n└</blockquote>"
   rich_info_message: '<figure><img src="{banner_url}"/></figure><details><summary>Общее</summary><table><tr><th>Общее</th><th>Владелец</th></tr><tr><td>【<tg-emoji emoji-id=5883964170268840032>👤</tg-emoji>】 <b>Владелец</b></td><td>{me}</td></tr><tr><td>【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>Версия</b></td><td>{version}</td></tr><tr><td>【<tg-emoji emoji-id=5778335621491723621>📷</tg-emoji>】 <b>Префикс</b></td><td>{prefix}</td></tr><tr><td>【<tg-emoji emoji-id=5843799474362652262>🔄</tg-emoji>】 <b>Время работы</b></td><td>{uptime}</td></tr><tr><td>【<tg-emoji emoji-id=5879770735999717115>👤</tg-emoji>】 <b>Ветка</b></td><td>{branch}</td></tr></table></details><details><summary>Состояние</summary><table><tr><th>Состояние</th><th>Обновление</th></tr><tr><td>【<tg-emoji emoji-id=5926783847453692661>🛡</tg-emoji>】 <b>Обновление</b></td><td>{upd}</td></tr><tr><td>【<tg-emoji emoji-id=5775887550262546277>❗️</tg-emoji>】 <b>CPU</b></td><td>{cpu_usage}</td></tr><tr><td>【<tg-emoji emoji-id=5931409969613116639>🛡</tg-emoji>】 <b>RAM</b></td><td>{ram_usage}</td></tr><tr><td>【<tg-emoji emoji-id=5931472654660800739>📊</tg-emoji>】 <b>Пинг</b></td><td>{ping}</td></tr></table></details><details><summary>Окружение</summary><table><tr><th>Окружение</th><th>ОС</th></tr><tr><td>【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>Хост</b></td><td>{platform}</td></tr><tr><td>【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>ОС</b></td><td>{os}</td></tr><tr><td>【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>Python</b></td><td>{python_ver}</td></tr></table></details>'
@@ -589,7 +568,7 @@ heroku_info:
   _cmd_doc_info: "Отправляет информацию о боте"
   _cmd_doc_setinfo: "<текст> - Изменить текст в .info"
 
-  name: HerokuInfo
+  name: TeleSenderInfo
   _cls_doc: Показать информацию о юзерботе
   _cfg_quote_media: "Переключить превью медиа на цитату"
   _cfg_invert_media: "Инвертировать превью медиа"

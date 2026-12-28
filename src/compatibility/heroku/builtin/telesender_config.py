@@ -61,10 +61,10 @@ class _InlineFormDraft:
 
 
 @loader.tds
-class HerokuConfigMod(loader.Module):
-    """Interactive configurator for Heroku Userbot"""
+class TeleSenderConfigMod(loader.Module):
+    """Interactive configurator for TeleSender Userbot"""
 
-    strings = {"name": "HerokuConfig"}
+    strings = {"name": "TeleSenderConfig"}
 
     def __init__(self):
         self.config = loader.ModuleConfig(
@@ -1604,7 +1604,7 @@ class HerokuConfigMod(loader.Module):
         category: str,
         option: str,
     ) -> str | None:
-        if option in HerokuConfigMod._config_categories(instance).get(category, []):
+        if option in TeleSenderConfigMod._config_categories(instance).get(category, []):
             return option
 
         return None

@@ -1,10 +1,11 @@
 [project]
 name = "TeleSender"
-version = "1.0.1"
+version = "1.1.0"
 description = "Modular Telegram UserBot with plugins, task scheduler and web interface."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "LicenseRef-CSSM-Unlimited-2.0" }
+license = "LicenseRef-CSSM-Unlimited-2.0"
+license-files = ["LICENSE"]
 authors = [
     { name = "ChernegaVitaliy" }
 ]
@@ -42,5 +43,5 @@ py-modules = ["main"]
 include = ["src*", "core*"]
 
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=77.0.0"]
 build-backend = "setuptools.build_meta"

@@ -34,10 +34,10 @@ ALL_INVOKES = [
 
 
 @loader.tds
-class HerokuSettingsMod(loader.Module):
-    """Advanced settings for Heroku Userbot"""
+class TeleSenderSettingsMod(loader.Module):
+    """Advanced settings for TeleSender Userbot"""
 
-    strings = {"name": "HerokuSettings"}
+    strings = {"name": "TeleSenderSettings"}
 
     def get_watchers(self) -> tuple:
         return [
@@ -363,7 +363,7 @@ class HerokuSettingsMod(loader.Module):
                 self.strings["confirm_update"],
                 reply_markup=[
                     {
-                        "text": "🪂 Update",
+                        "text": self.strings["btn_update"],
                         "callback": self.inline__update,
                         "style": "primary",
                     },
@@ -376,7 +376,7 @@ class HerokuSettingsMod(loader.Module):
             )
             return
 
-        await call.answer("You userbot is being updated...", show_alert=True)
+        await call.answer("TeleSender is being updated...", show_alert=True)
         await call.delete()
         await self.invoke("hupdate", "-f", peer="me")
 
@@ -390,7 +390,7 @@ class HerokuSettingsMod(loader.Module):
                 self.strings["confirm_restart"],
                 reply_markup=[
                     {
-                        "text": "🔄 Restart",
+                        "text": self.strings["btn_restart"],
                         "callback": self.inline__restart,
                         "style": "primary",
                     },
@@ -399,7 +399,7 @@ class HerokuSettingsMod(loader.Module):
             )
             return
 
-        await call.answer("You userbot is being restarted...", show_alert=True)
+        await call.answer("TeleSender is being restarted...", show_alert=True)
         await call.delete()
         await self.invoke("restart", "-f", peer="me")
 
@@ -459,27 +459,6 @@ class HerokuSettingsMod(loader.Module):
                         "callback": self.inline__setting,
                         "args": (
                             "inlinelogs",
-                            True,
-                        ),
-                    }
-                ),
-            ],
-            [
-                (
-                    {
-                        "text": self.strings["suggest_subscribe"],
-                        "callback": self.inline__setting,
-                        "args": (
-                            "suggest_subscribe",
-                            False,
-                        ),
-                    }
-                    if self._db.get(main.__name__, "suggest_subscribe", True)
-                    else {
-                        "text": self.strings["do_not_suggest_subscribe"],
-                        "callback": self.inline__setting,
-                        "args": (
-                            "suggest_subscribe",
                             True,
                         ),
                     }

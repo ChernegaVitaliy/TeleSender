@@ -36,10 +36,10 @@ def _modules_dir() -> Path:
 
 
 @loader.tds
-class HerokuBackupMod(loader.Module):
+class TeleSenderBackupMod(loader.Module):
     """Handles database and modules backups"""
 
-    strings = {"name": "HerokuBackup"}
+    strings = {"name": "TeleSenderBackup"}
 
     async def _assert_backup_destination(self):
         if not await utils.is_private_asset_channel(
@@ -209,7 +209,7 @@ class HerokuBackupMod(loader.Module):
         except loader.StopLoop:
             raise
         except Exception:
-            logger.exception("HerokuBackup failed")
+            logger.exception("TeleSenderBackup failed")
             await asyncio.sleep(60)
 
     @loader.callback_handler()

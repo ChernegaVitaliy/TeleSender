@@ -1,4 +1,4 @@
-heroku_security:
+telesender_security:
   owner_prefix_invalid: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Jedes Präfix muss ein Zeichen außer s und ohne Leerzeichen sein; für längere Werte nicht standardmäßige Präfixe aktivieren.</b>"
   owneradd_usage: "<tg-emoji emoji-id=5870609858520158157>ℹ</tg-emoji> <b>Verwendung:</b> <code>owneradd [Benutzer oder Antwort] [-f] [-n] [-p Präfix]...</code>"
   owner_prefix: "<tg-emoji emoji-id=5873204392429096339>⌨</tg-emoji> <b>Persönlicher Präfix:</b> <code>{}</code>"
@@ -95,13 +95,13 @@ heroku_security:
   _cmd_doc_sgroupadd: "<Name> [Benutzer oder Antwort] - Benutzer zur Sicherheitsgruppe hinzufügen"
   _cmd_doc_sgroupdel: "<Name> [Benutzer oder Antwort] - Benutzer aus der Sicherheitsgruppe entfernen"
 
-  name: HerokuSecurity
+  name: TeleSenderSecurity
   cancel_btn: 🚫 Abbrechen
   confirm_btn: 👑 Bestätigen
   li: <tg-emoji emoji-id=4974307891025543730>▫️</tg-emoji> <b><a href="{}">{}</a></b>
   everyone: "🌍 Alle (Inline)"
 
-heroku_settings:
+telesender_settings:
   watchers: "<tg-emoji emoji-id=5424885441100782420>👀</tg-emoji> <b>Wächter:</b>\n\n<blockquote expandable><b>{}</b></blockquote>"
   mod404: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Wächter {} nicht gefunden</b>"
   disabled: "<tg-emoji emoji-id=5424885441100782420>👀</tg-emoji> <b>Wächter {} ist jetzt <u>deaktiviert</u></b>"
@@ -117,8 +117,6 @@ heroku_settings:
   btn_restart: "🔄 Neustart"
   btn_update: "🧭 Update"
   close_menu: "😌 Menü schließen"
-  suggest_subscribe: "✅ Abonnement für den Kanal vorschlagen"
-  do_not_suggest_subscribe: "🚫 Abonnement für den Kanal nicht vorschlagen"
   private_not_allowed: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Dieser Befehl muss im Chat ausgeführt werden</b>"
   _cls_doc: "Zusätzliche TeleSender-Einstellungen"
   nonick_warning: "Achtung! Du hast NoNick mit dem Standardpräfix aktiviert! Du könntest in TeleSender-Chats gemutet werden. Ändere das Präfix oder deaktiviere globales NoNick!"
@@ -159,7 +157,7 @@ heroku_settings:
   core_protection_removed: "🔓 <b>Kernschutz erfolgreich entfernt</b>"
   core_protection_enabled: "🔓 <b>Kernschutz erfolgreich installiert</b>"
 
-  name: HerokuSettings
+  name: TeleSenderSettings
   no_args: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Keine Argumente angegeben</b>"
   invoke404: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Interne Debug-Methode</b> <code>{}</code> <b>nicht gefunden, daher kann sie nicht aufgerufen werden</b>"
   module404: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Modul</b> <code>{}</code> <b>nicht gefunden</b>"
@@ -204,7 +202,7 @@ terminal:
   name: Terminal
   _cls_doc: Shell-Befehle ausführen
   exec_error: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Ausführungsfehler:</b>\n<code>{}</code>"
-heroku_web:
+telesender_web:
   host_denied: "<tg-emoji emoji-id=6037254263187443802>💬</tg-emoji> Befehle zum Hinzufügen von Sitzungen sind auf Ihrem Hosting nicht verfügbar, wenden Sie sich an die Verwaltung Ihres Hostings."
   btn_yes: "🚸 Trotzdem öffnen"
   btn_no: "🔻 Schließen"
@@ -234,7 +232,7 @@ heroku_web:
   switch_failed: "🚫 <b>Kontoübertragung fehlgeschlagen:</b> <code>{}</code>"
   _cmd_doc_switchacc: "Userbot auf ein anderes Telegram-Konto übertragen"
 
-  name: HerokuAccounts
+  name: TeleSenderAccounts
   _cls_doc: Inline-Kontoverwaltung
   _cmd_doc_addacc: '[user/id/reply] - Weiteres Konto über Inline-Login hinzufügen'
   no_beta: "<tg-emoji emoji-id=5240241223632954241>🚫</tg-emoji><b> | Ups... Sie haben keine Beta-Version. Um einen erzwungenen Wechsel zur Master-Version zu vermeiden, müssen Sie eine Beta-Version für ein Konto kaufen, das eine Verbindung erfordert.</b>"
@@ -242,7 +240,7 @@ heroku_web:
   feedback_me: "Kontaktieren Sie mich"
   get_beta: "Beta kaufen"
   close_addacc: "Schließen"
-heroku_backup:
+telesender_backup:
   period: "⌚️ <b>Die Unit «ALPHA»</b> erstellt regelmäßig Backups. Diese Einstellungen können später geändert werden.\n\nBitte wählen Sie die Backup-Häufigkeit\n\n<b>🚫 Es ist daher nicht möglich, Module, die mit dem Befehl .lm aus Dateien heruntergeladen wurden, wiederherzustellen! Seien Sie vorsichtig und führen Sie vor der Wiederherstellung .backupmods aus.</b>"
   saved: "✅ Die Periodizität ist gespeichert! Sie kann mit <code>{prefix}set_backup_period</code> geändert werden."
   saved_bot: "✅ Die Periodizität ist gespeichert! Sie kann mit {prefix}set_backup_period geändert werden."
@@ -273,7 +271,7 @@ heroku_backup:
   _cmd_doc_backupall: "Erstellt eine allgemeine Sicherungskopie (Module + Datenbank)"
   _cmd_doc_restoreall: "Stellt ein gemeinsames Backup wieder her (Basis + Module)"
 
-  name: HerokuBackup
+  name: TeleSenderBackup
 settings:
   choose_installation: "<tg-emoji emoji-id=5363805650327450240>🪐</tg-emoji> <b>Wählen Sie Ihre TeleSender-Installationsoption:</b>"
   vds_install: "<tg-emoji emoji-id=5471952986970267163>💎</tg-emoji> Der Installationsprozess auf einem VDS wird mit einem einzigen Befehl durchgeführt:\n<pre><code class=\"language-shell\">sudo apt update &amp;&amp; sudo apt upgrade -y &amp;&amp; sudo apt install git python3-pip &amp;&amp; git clone https://github.com/Heroku-userbot/Heroku &amp;&amp; cd Heroku &amp;&amp; pip install -r requirements.txt &amp;&amp; python3 -m heroku</code></pre>\n<i>Hinweis: Wenn Sie keine sudo-Rechte haben, lassen Sie den entsprechenden Teil des Befehls aus.</i>"
@@ -354,7 +352,7 @@ settings:
   universal: "🌐 Universell"
   universal_install: "🌐 <b>Universeller Installer</b> (Linux, WSL, UserLAnd): installiert alles Nötige und startet TeleSender mit einem Befehl:\n<pre><code class=\"language-bash\">curl -fsSL https://raw.githubusercontent.com/TeleSender-userbot/TeleSender/master/install.sh | bash</code></pre>\n<i>Derselbe Befehl startet beim erneuten Ausführen einfach den installierten TeleSender. Für root füge hinzu</i> <code>-s -- --root</code>"
 
-heroku_config:
+telesender_config:
   choose_core: "<tg-emoji emoji-id=5341715473882955310>⚙️</tg-emoji> <b>Wähle eine Kategorie</b>"
   configure: "<tg-emoji emoji-id=5341715473882955310>⚙️</tg-emoji> <b>Wähle ein Modul zur Konfiguration</b>"
   configure_lib: "📦 <b>Wähle eine Bibliothek zur Konfiguration</b>"
@@ -397,7 +395,7 @@ heroku_config:
   _cmd_doc_config: "Module konfigurieren"
   _cmd_doc_fconfig: "<Modul> <Einstellung> <Wert> - Setzt den Konfigurationswert für ein Modul"
 
-  name: HerokuConfig
+  name: TeleSenderConfig
   _cfg_emoji: "Emoji beim Öffnen der Konfiguration ändern"
 
 test:
@@ -486,26 +484,6 @@ updater:
   _cmd_doc_autoupdate: Automatische Updates umschalten
   _cmd_doc_changelog: Changelog des letzten großen Updates anzeigen
   _cmd_doc_ubstop: Userbot stoppen
-api_protection:
-  warning: "⚠️ <b>ACHTUNG!</b>\n\nDas Konto hat die in der Konfiguration angegebenen Anfrageratenlimits überschritten. Um Telegram API-Fluten zu vermeiden, wurde der Userbot <b>vollständig eingefroren</b> für {} Sekunden. Weitere Informationen befinden sich in der beigefügten Datei unten. \n\nEs wird empfohlen, die Hilfe der <code>{prefix}support</code> Gruppe in Anspruch zu nehmen!\n\nWenn du davon ausgehst, dass dies ein geplantes Verhalten des Userbots ist, warte einfach, bis der Timer abläuft, und beim nächsten Mal, wenn du eine ressourcenintensive Aufgabe planst, benutze <code>{prefix}suspend_api_protect</code> Zeit in Sekunden"
-  args_invalid: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Ungültige Argumente</b>"
-  suspended_for: "<tg-emoji emoji-id=5458450833857322148>👌</tg-emoji> <b>API-Schutz für {} Sekunden deaktiviert</b>"
-  on: "<tg-emoji emoji-id=5458450833857322148>👌</tg-emoji> <b>API-Schutz aktiviert</b>"
-  off: "<tg-emoji emoji-id=5458450833857322148>👌</tg-emoji> <b>API-Schutz deaktiviert</b>"
-  u_sure: "<tg-emoji emoji-id=5312383351217201533>⚠️</tg-emoji> <b>Bist du sicher?</b>"
-  _cfg_time_sample: "Der Zeitraum, über den die Anzahl der Anfragen gezählt wird"
-  _cfg_threshold: "Die Schwelle der Anfragen, bei deren Überschreiten der Schutz ausgelöst wird"
-  _cfg_local_floodwait: "Einfrieren des Userbots für diese Anzahl an Sekunden, wenn das Anfragelimit überschritten wird"
-  _cfg_forbidden_methods: "Verhindere die Ausführung der angegebenen Methoden in allen externen Modulen"
-  btn_no: "🚫 Nein"
-  btn_yes: "✅ Ja"
-  proxied_url: "🌐 Proxy-Link"
-  local_url: "🏠 Lokaler Link"
-  _cmd_doc_api_fw_protection: "Aktivieren/Deaktivieren des API-Schutzes"
-  _cmd_doc_suspend_api_protect: "<Zeit in Sekunden> - Friert den API-Schutz für N Sekunden ein"
-
-  name: APILimiter
-  _cls_doc: Hilft dem Userbot, Telegram API nicht zu spammen
 help:
   undoc: "🦥 Keine Beschreibung"
   all_header: "<b>{} Module verfügbar, {} verborgen:</b>"
@@ -530,7 +508,7 @@ help:
   rich_commands: "Befehle"
 
   name: Help
-heroku_info:
+telesender_info:
   missing_placeholder: "<tg-emoji emoji-id=5210952531676504517>🚫</tg-emoji> Platzhalter {placeholder} fehlt"
   info_message: "{}\n<blockquote>┌\n├  【<tg-emoji emoji-id=5883964170268840032>👤</tg-emoji>】 <b>𝙾𝚠𝚗𝚎𝚛</b>: {me}\n├  【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>𝚅𝚎𝚛𝚜𝚒𝚘𝚗</b>: {version}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5778335621491723621>📷</tg-emoji>】 <b>𝙿𝚛𝚎𝚏𝚒𝚡</b>: {prefix}⠀ ⠀ \n├  【<tg-emoji emoji-id=5843799474362652262>🔄</tg-emoji>】 <b>𝚄𝚙𝚝𝚒𝚖𝚎</b>: {uptime}\n├  【<tg-emoji emoji-id=5879770735999717115>👤</tg-emoji>】 <b>𝙱𝚛𝚊𝚗𝚌𝚑</b>: {branch}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5775887550262546277>❗️</tg-emoji>】 <b>𝙲𝙿𝚄</b>: {cpu_usage}\n├  【<tg-emoji emoji-id=5931409969613116639>🛡</tg-emoji>】 <b>𝚁𝙰𝙼</b>: {ram_usage}\n├  【<tg-emoji emoji-id=5931472654660800739>📊</tg-emoji>】 <b>𝙿𝚒𝚗𝚐</b>: {ping}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5926783847453692661>🛡</tg-emoji>】 <b>𝚄𝚙𝚍𝚊𝚝𝚎</b>: {upd}\n├  【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>𝙷𝚘𝚜𝚝</b>: {platform}\n├  【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>𝙾𝚂</b>: {os}\n├  【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>𝙿𝚢𝚝𝚑𝚘𝚗 𝚅𝚎𝚛𝚜𝚒𝚘𝚗</b>: {python_ver}\n└</blockquote>"
   rich_info_message: '<figure><img src="{banner_url}"/></figure><details><summary>Übersicht</summary><table><tr><th>Übersicht</th><th>Besitzer</th></tr><tr><td>【<tg-emoji emoji-id=5883964170268840032>👤</tg-emoji>】 <b>Besitzer</b></td><td>{me}</td></tr><tr><td>【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>Version</b></td><td>{version}</td></tr><tr><td>【<tg-emoji emoji-id=5778335621491723621>📷</tg-emoji>】 <b>Präfix</b></td><td>{prefix}</td></tr><tr><td>【<tg-emoji emoji-id=5843799474362652262>🔄</tg-emoji>】 <b>Laufzeit</b></td><td>{uptime}</td></tr><tr><td>【<tg-emoji emoji-id=5879770735999717115>👤</tg-emoji>】 <b>Branch</b></td><td>{branch}</td></tr></table></details><details><summary>Status</summary><table><tr><th>Status</th><th>Updates</th></tr><tr><td>【<tg-emoji emoji-id=5926783847453692661>🛡</tg-emoji>】 <b>Updates</b></td><td>{upd}</td></tr><tr><td>【<tg-emoji emoji-id=5775887550262546277>❗️</tg-emoji>】 <b>CPU</b></td><td>{cpu_usage}</td></tr><tr><td>【<tg-emoji emoji-id=5931409969613116639>🛡</tg-emoji>】 <b>RAM</b></td><td>{ram_usage}</td></tr><tr><td>【<tg-emoji emoji-id=5931472654660800739>📊</tg-emoji>】 <b>Ping</b></td><td>{ping}</td></tr></table></details><details><summary>Umgebung</summary><table><tr><th>Umgebung</th><th>Betriebssystem</th></tr><tr><td>【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>Host</b></td><td>{platform}</td></tr><tr><td>【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>Betriebssystem</b></td><td>{os}</td></tr><tr><td>【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>Python</b></td><td>{python_ver}</td></tr></table></details>'
@@ -558,7 +536,7 @@ heroku_info:
   _cmd_doc_info: "Sendet Informationen über den Bot"
   _cmd_doc_setinfo: "<Text> - Ändere den Text in .info"
 
-  name: HerokuInfo
+  name: TeleSenderInfo
   _cls_doc: Userbot-Informationen anzeigen
   show_preview_in_help: "Banner-Vorschau im Stil von # meta in der Hilfe [Modul] anzeigen?"
   _cfg_quote_media: "Vorschau-Medien als Zitat darstellen"
@@ -788,8 +766,8 @@ $inline:
   button403: "Sie können diesen Button nicht drücken!"
   keep_id: "⚠️ Löschen Sie die ID nicht! {}"
   no_query_results: "<tg-emoji emoji-id=5440660757194744323>‼️</tg-emoji> <b>Formular konnte nicht erstellt werden</b>\n\nMögliche Lösungen für den Fehler:\n\n1. Starten Sie TeleSender neu: <code>{prefix}restart</code>\n\n2. Aktivieren Sie den Inline-Modus für den Bot: gehen Sie zu @BotFather, senden Sie /mybots, klicken Sie auf Bot Settings -> Inline Mode -> On\n\n3. Erstellen Sie einen neuen Bot: senden Sie den Befehl <code>{prefix}ch_TeleSender_bot</code> <@botname>"
-heroku_plugin_security:
-  name: HikkaPluginSecurity
+telesender_plugin_security:
+  name: TeleSenderPluginSecurity
   _cls_doc: Sicherheitsausnahmen externer Module verwalten
   _cmd_doc_external: <module> - Vollzugriff des Moduls auf den Userbot sperren
   _cmd_doc_unexternal: <module> - Vollzugriff des Moduls auf den Userbot erlauben

@@ -1,30 +1,30 @@
-"""Basic Heroku compatibility info module."""
+"""Basic TeleSender compatibility info module."""
 
 from __future__ import annotations
 
 from .. import loader, utils
 
 
-class HerokuInfoMod(loader.Module):
-    """Info about loaded Heroku modules."""
+class TeleSenderInfoMod(loader.Module):
+    """Info about loaded TeleSender modules."""
 
     strings = {
-        "name": "HerokuInfo",
-        "list_title": "🧩 <b>Heroku modules ({count}):</b>",
-        "no_modules": "🧩 <b>No Heroku modules loaded.</b>",
+        "name": "TeleSenderInfo",
+        "list_title": "🧩 <b>TeleSender modules ({count}):</b>",
+        "no_modules": "🧩 <b>No TeleSender modules loaded.</b>",
     }
     strings_ru = {
-        "list_title": "🧩 <b>Heroku-модули ({count}):</b>",
-        "no_modules": "🧩 <b>Heroku-модули не загружены.</b>",
+        "list_title": "🧩 <b>TeleSender-модули ({count}):</b>",
+        "no_modules": "🧩 <b>TeleSender-модули не загружены.</b>",
     }
     strings_uk = {
-        "list_title": "🧩 <b>Heroku-модулі ({count}):</b>",
-        "no_modules": "🧩 <b>Heroku-модулі не завантажені.</b>",
+        "list_title": "🧩 <b>TeleSender-модулі ({count}):</b>",
+        "no_modules": "🧩 <b>TeleSender-модулі не завантажені.</b>",
     }
 
     @loader.command()
     async def hmods(self, message):
-        """List loaded Heroku modules"""
+        """List loaded TeleSender modules"""
         modules = []
         for mod in getattr(self.allmodules, "modules", []) or []:
             if mod is None:

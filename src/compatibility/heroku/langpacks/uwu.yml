@@ -1,4 +1,4 @@
-heroku_security:
+telesender_security:
   owner_prefix_invalid: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Each pwefix must be one chawactew without spaces, except s; enabwe nonstandawd pwefixes fow wongew vawues.</b>"
   owneradd_usage: "<tg-emoji emoji-id=5870609858520158157>ℹ</tg-emoji> <b>Usage:</b> <code>owneradd [usew ow wepwy] [-f] [-n] [-p pwefix]...</code>"
   owner_prefix: "<tg-emoji emoji-id=5873204392429096339>⌨</tg-emoji> <b>Pewsonaw pwefix:</b> <code>{}</code>"
@@ -100,7 +100,7 @@ heroku_security:
   _cmd_doc_sgroupadd: "<name> [user ow wepwy] - Add usew to secuwity gwoup"
   _cmd_doc_sgroupdel: "<name> [user ow wepwy] - Wemove usew fwom secuwity gwoup"
 
-heroku_settings:
+telesender_settings:
   name: "TeleSenderSettings"
   watchers: "<tg-emoji emoji-id=5424885441100782420>👀</tg-emoji> <b>Watchews:</b>\n\n<blockquote expandable><b>{}</b></blockquote>"
   no_args: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Nyo awguments specified</b>"
@@ -122,8 +122,6 @@ heroku_settings:
   btn_restart: "🔄 Westawt"
   btn_update: "🧭 Update"
   close_menu: "😌 Cwose menyu"
-  suggest_subscribe: "✅ Suggest subscwibe to channyew"
-  do_not_suggest_subscribe: "🚫 Suggest subscwibe to channyew"
   private_not_allowed: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Dis command must be executed in chat</b>"
   nonick_warning: "Wawning! You enyabwed NyoNick with defauwt pwefix! You may get muted in TeleSender chats. Change pwefix ow disabwe NyoNick! >~<"
   reply_required: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Wepwy to a message of usew, which nyeeds to be added to NyoNick</b>"
@@ -202,7 +200,7 @@ terminal:
   inline_hint_desc: "Stawt typing a command, senpai OwO"
 
   exec_error: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Execution ewwow:</b>\n<code>{}</code>"
-heroku_web:
+telesender_web:
   host_denied: "<tg-emoji emoji-id=6037254263187443802>💬</tg-emoji> Session addition commands awe nyot avaiwabwe on youw hosting, pwease contact youw hosting administwation."
   btn_yes: "🚸 Confiwm anyway"
   btn_no: "🔻 Cwose"
@@ -232,7 +230,7 @@ heroku_web:
   switch_failed: "🚫 <b>Switch account faiwed:</b> <code>{}</code>"
   _cmd_doc_switchacc: "Twansfew usewbot to anothew Tewegwam account"
 
-  name: HerokuAccounts
+  name: TeleSenderAccounts
   _cls_doc: Inwine account management
   _cmd_doc_addacc: '[usew/id/wepwy] - Add anyothew account thwough inwine wogin'
   no_beta: "<tg-emoji emoji-id=5240241223632954241>🚫</tg-emoji><b> | UwU oops... u don't hav da beta vewsion! >w< To avoid fowced switching to mastew branch, u need to buy da beta vewsion fow an account dat wequiwes binding UwU</b>"
@@ -240,7 +238,7 @@ heroku_web:
   feedback_me: "Contact me OwO"
   get_beta: "Get beta UwU"
   close_addacc: "Close >w<"
-heroku_backup:
+telesender_backup:
   period: "⌚️ <b>Da unit «AWPHA»</b> cweates weguwaw backups. Dese settings can be changed watew.\n\nPwease sewect da backup fwequency\n\n<b>🚫 It is dus impossibwe to westowe moduwes downwoaded fwom fiwes with da .lm command! Be cawefuw and do .backupmods befowe westowing.</b>"
   saved: "✅ Da pewiodicity is saved! It can be changed with <code>{prefix}set_backup_period</code>"
   saved_bot: "✅ Da pewiodicity is saved! It can be changed with {prefix}set_backup_period"
@@ -271,7 +269,7 @@ heroku_backup:
   _cmd_doc_backupall: "Cweates a genyewaw backup copy (moduwes + database)"
   _cmd_doc_restoreall: "Westowes a common backup (base + moduwes)"
 
-  name: HerokuBackup
+  name: TeleSenderBackup
 settings:
   name: "Settings"
   vds: "💎 VDS"
@@ -351,7 +349,7 @@ settings:
   _cfg_keep_message_state: "Wemembew messages wid commands to teww a weaction fwom an edit. If disabwed, any update of a message wid weactions is ignyowed"
   universal: "🌐 Unyivewsaw"
   universal_install: "🌐 <b>Unyivewsaw instawwew</b> (Winyux, WSW, UsewWAnd): instawws evewything nyeeded and stawts TeleSender with one command UwU:\n<pre><code class=\"language-bash\">curl -fsSL https://raw.githubusercontent.com/TeleSender-userbot/TeleSender/master/install.sh | bash</code></pre>\n<i>The same command wun again wiww just stawt the instawwed TeleSender. Fow woot, add</i> <code>-s -- --root</code>"
-heroku_config:
+telesender_config:
   name: "TeleSenderConfig"
   choose_core: "<tg-emoji emoji-id=5341715473882955310>⚙️</tg-emoji> <b>Choose a categowy</b>"
   configure: "<tg-emoji emoji-id=5341715473882955310>⚙️</tg-emoji> <b>Choose a moduwe to configuwe</b>"
@@ -481,26 +479,6 @@ updater:
   _cmd_doc_autoupdate: Toggwe automatic updates
   _cmd_doc_changelog: Show changewog of the wast majow update
   _cmd_doc_ubstop: Stop youw usewbot
-api_protection:
-  name: "APIWimitew"
-  warning: "⚠️ <b>WAWNING!</b>\n\nYouw account exceeded da wimit of wequests, specified in config. In owdew to pwevent Tewegwam API Fwood, usewbot has been <b>fuwwy fwozen</b> fow {} seconds. Fuwdew info is pwovided in attached fiwe. \n\nIt is wecommended to get hewp in <code>{prefix}support</code> gwoup!\n\nIf you dink, dat it is an intended behaviow, den wait untiw usewbot gets unwocked and nyext time, when you wiww be going to pewfowm such an opewation, use <code>{prefix}suspend_api_protect</code> &lt;time in seconds&gt;"
-  args_invalid: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Invawid awguments</b>"
-  suspended_for: "<tg-emoji emoji-id=5458450833857322148>👌</tg-emoji> <b>API Fwood Pwotection is disabwed fow {} seconds</b>"
-  on: "<tg-emoji emoji-id=5458450833857322148>👌</tg-emoji> <b>Pwotection enyabwed</b>"
-  off: "<tg-emoji emoji-id=5458450833857322148>👌</tg-emoji> <b>Pwotection disabwed</b>"
-  u_sure: "<tg-emoji emoji-id=5312383351217201533>⚠️</tg-emoji> <b>Awe you suwe?</b>"
-  _cfg_time_sample: "Time sampwe dwough which da bot wiww count wequests"
-  _cfg_threshold: "Thweshowd of wequests to twiggew pwotection"
-  _cfg_local_floodwait: "Fweeze usewbot fow dis amount of time, if wequest wimit exceeds"
-  _cfg_forbidden_methods: "Fowbid specified medods fwom being executed dwoughout extewnaw moduwes"
-  btn_no: "🚫 Nyo"
-  btn_yes: "✅ Yes"
-  proxied_url: "🌐 Pwoxied UWW"
-  local_url: "🏠 Wocaw UWW"
-  _cmd_doc_api_fw_protection: "Toggwe API Watewimitew"
-  _cmd_doc_suspend_api_protect: "<time in seconds> - Suspend API Watewimitew fow n seconds"
-  _cls_doc: "Hewps usewbot avoid spamming Tewegwam API"
-
 help:
   name: "Hewp"
   undoc: "🦥 Nyo docs"
@@ -525,7 +503,7 @@ help:
   _cmd_doc_help: '[moduwe] - Show hewp fow moduwes and commands'
   _cmd_doc_helphide: <moduwe ...> - Hide ow show moduwes in hewp
   _cmd_doc_support: Show suppowt chat wink
-heroku_info:
+telesender_info:
   missing_placeholder: "<tg-emoji emoji-id=5210952531676504517>🚫</tg-emoji> Missing {placeholder} pwacehowdew"
   info_message: "{}\n<blockquote>┌\n├  【<tg-emoji emoji-id=5883964170268840032>👤</tg-emoji>】 <b>Ownew</b>: {me}\n├  【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>Vewsion</b>: {version}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5778335621491723621>📷</tg-emoji>】 <b>Pwefix</b>: {prefix}⠀ ⠀ \n├  【<tg-emoji emoji-id=5843799474362652262>🔄</tg-emoji>】 <b>Uptime</b>: {uptime}\n├  【<tg-emoji emoji-id=5879770735999717115>👤</tg-emoji>】 <b>Bwanch</b>: {branch}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5775887550262546277>❗️</tg-emoji>】 <b>CPU</b>: {cpu_usage}\n├  【<tg-emoji emoji-id=5931409969613116639>🛡</tg-emoji>】 <b>WAM</b>: {ram_usage}\n├  【<tg-emoji emoji-id=5931472654660800739>📊</tg-emoji>】 <b>Ping</b>: {ping}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5926783847453692661>🛡</tg-emoji>】 <b>Update</b>: {upd}\n├  【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>Host</b>: {platform}\n├  【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>OS</b>: {os}\n├  【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>Pydon Vewsion</b>: {python_ver}\n└</blockquote>"
   rich_info_message: '<figure><img src="{banner_url}"/></figure><details><summary>Ovewview</summary><table><tr><th>Ovewview</th><th>Ownew</th></tr><tr><td>【<tg-emoji emoji-id=5883964170268840032>👤</tg-emoji>】 <b>Ownew</b></td><td>{me}</td></tr><tr><td>【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>Vewsion</b></td><td>{version}</td></tr><tr><td>【<tg-emoji emoji-id=5778335621491723621>📷</tg-emoji>】 <b>Pwefix</b></td><td>{prefix}</td></tr><tr><td>【<tg-emoji emoji-id=5843799474362652262>🔄</tg-emoji>】 <b>Uptime</b></td><td>{uptime}</td></tr><tr><td>【<tg-emoji emoji-id=5879770735999717115>👤</tg-emoji>】 <b>Bwanch</b></td><td>{branch}</td></tr></table></details><details><summary>Status</summary><table><tr><th>Status</th><th>Updates</th></tr><tr><td>【<tg-emoji emoji-id=5926783847453692661>🛡</tg-emoji>】 <b>Updates</b></td><td>{upd}</td></tr><tr><td>【<tg-emoji emoji-id=5775887550262546277>❗️</tg-emoji>】 <b>CPU</b></td><td>{cpu_usage}</td></tr><tr><td>【<tg-emoji emoji-id=5931409969613116639>🛡</tg-emoji>】 <b>WAM</b></td><td>{ram_usage}</td></tr><tr><td>【<tg-emoji emoji-id=5931472654660800739>📊</tg-emoji>】 <b>Ping</b></td><td>{ping}</td></tr></table></details><details><summary>Envwionment</summary><table><tr><th>Envwionment</th><th>OS</th></tr><tr><td>【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>Host</b></td><td>{platform}</td></tr><tr><td>【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>OS</b></td><td>{os}</td></tr><tr><td>【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>Python</b></td><td>{python_ver}</td></tr></table></details>'
@@ -554,7 +532,7 @@ heroku_info:
   _ihandle_doc_info: "Send usewbot info"
   _cls_doc: "Show usewbot info"
 
-  name: HerokuInfo
+  name: TeleSenderInfo
   show_preview_in_help: "Show # meta bannyew wike pweview in hewp [moduwe] ?"
   _cfg_quote_media: "Switch pweview media to quote"
   _cfg_invert_media: "Switch pweview invewt media"
@@ -780,8 +758,8 @@ $inline:
   button403: "You awe nyot awwowed to pwess dis button! >w<"
   keep_id: "⚠️ Do nyot wemove ID! {}"
   no_query_results: "<tg-emoji emoji-id=5440660757194744323>‼️</tg-emoji> <b>Faiwed to cweate fowm UwU</b>\n\nPossibwe ways to fix the ewwow:\n\n1. Westawt TeleSender: <code>{prefix}restart</code>\n\n2. Enabwe inwine mode fow the bot: go to @BotFather, send /mybots, cwick Bot Settings -> Inwine Mode -> On\n\n3. Cweate a new bot: send the command <code>{prefix}ch_TeleSender_bot</code> <@botname>"
-heroku_plugin_security:
-  name: HikkaPluginSecurity
+telesender_plugin_security:
+  name: TeleSenderPluginSecurity
   _cls_doc: Manage extewnaw moduwe secuwity ovewwides
   _cmd_doc_external: <moduwe> - Deny fuww usewbot access fow moduwe
   _cmd_doc_unexternal: <moduwe> - Gwant fuww usewbot access fow moduwe

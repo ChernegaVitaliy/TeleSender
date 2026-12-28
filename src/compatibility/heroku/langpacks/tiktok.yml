@@ -1,4 +1,4 @@
-heroku_security:
+telesender_security:
   owner_prefix_invalid: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Каждый префикс — один символ без пробелов, кроме s. Хочешь длиннее — включай нестандартные префиксы.</b>"
   owneradd_usage: "<tg-emoji emoji-id=5870609858520158157>ℹ</tg-emoji> <b>Юзай так:</b> <code>owneradd [юзер или ответ] [-f] [-n] [-p префикс]...</code>"
   owner_prefix: "<tg-emoji emoji-id=5873204392429096339>⌨</tg-emoji> <b>Твой личный префикс:</b> <code>{}</code>"
@@ -95,13 +95,13 @@ heroku_security:
   _cmd_doc_sgroupadd: "<имя> [юзер/реплай] - Инвайтнуть в сквад"
   _cmd_doc_sgroupdel: "<имя> [юзер/реплай] - Кикнуть из сквада"
 
-  name: HerokuSecurity
+  name: TeleSenderSecurity
   cancel_btn: 🚫 Отмена
   confirm_btn: 👑 Подтвердить
   li: <tg-emoji emoji-id=4974307891025543730>▫️</tg-emoji> <b><a href="{}">{}</a></b>
   everyone: "🌍 Все подряд (Инлайн)"
 
-heroku_settings:
+telesender_settings:
   watchers: "<tg-emoji emoji-id=5424885441100782420>👀</tg-emoji> <b>Сталкеры (watchers):</b>\n\n<blockquote expandable><b>{}</b></blockquote>"
   mod404: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Сталкер {} потерялся</b>"
   disabled: "<tg-emoji emoji-id=5424885441100782420>👀</tg-emoji> <b>Сталкер {} пошел спать (OFF)</b>"
@@ -117,8 +117,6 @@ heroku_settings:
   btn_restart: "🔄 Ребут"
   btn_update: "🧭 Обнова"
   close_menu: "😌 Закрыть (ну нафиг)"
-  suggest_subscribe: "✅ Предлагать сабку на канал"
-  do_not_suggest_subscribe: "🚫 Не пиарить каналы"
   private_not_allowed: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>В чате пиши, а не тут</b>"
   _cls_doc: "Всякие настройки для гиков"
   nonick_warning: "Алярм! Ты врубил NoNick со стандартным префиксом! Тебя могут замутить в чатах TeleSender. Меняй префикс или оффай это!"
@@ -159,7 +157,7 @@ heroku_settings:
   core_protection_removed: "🔓 <b>Защиту снял, удачи не сломать юб</b>"
   core_protection_enabled: "🔓 <b>Защита вернулась, фух</b>"
 
-  name: HerokuSettings
+  name: TeleSenderSettings
   no_args: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Аргументы где?</b>"
   invoke404: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Дебаг-метод</b> <code>{}</code> <b>не нашёлся, так что вызвать не выйдет</b>"
   module404: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Модуль</b> <code>{}</code> <b>потерялся</b>"
@@ -204,7 +202,7 @@ terminal:
   name: Terminal
   _cls_doc: Запуск shell-команд
   exec_error: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Команда упала:</b>\n<code>{}</code>"
-heroku_web:
+telesender_web:
   host_denied: "<tg-emoji emoji-id=6037254263187443802>💬</tg-emoji> Хостинг не разрешает, сорян. Пиши админам хостинга."
   btn_yes: "🚸 Пофиг, давай"
   btn_no: "🔻 Не надо"
@@ -234,7 +232,7 @@ heroku_web:
   switch_failed: "🚫 <b>Перенос упал:</b> <code>{}</code>"
   _cmd_doc_switchacc: "Перенести юзербота на другой Telegram-аккаунт"
 
-  name: HerokuAccounts
+  name: TeleSenderAccounts
   _cls_doc: Inline-менеджер аккаунтов
   _cmd_doc_addacc: '[user/id/reply] - Добавить еще один акк через inline-вход'
   no_beta: "<tg-emoji emoji-id=5240241223632954241>🚫</tg-emoji><b> | Капец, нет беты. Чтоб не кинуло на мастер — купи бету на акк, который надо привязать.</b>"
@@ -242,7 +240,7 @@ heroku_web:
   feedback_me: "Пиши мне"
   get_beta: "Купить бету"
   close_addacc: "Закрыть"
-heroku_backup:
+telesender_backup:
   period: "⌚️ <b>Юнит «ALPHA»</b> делает бэкапы (сейвы). Можно настроить.\n\nВыбери как часто сейвиться\n\n<b>🚫 Модули из файлов (.lm) так не восстановятся! Делай .backupmods перед этим.</b>"
   saved: "✅ Запомнил! Поменять можно через <code>{prefix}set_backup_period</code>"
   saved_bot: "✅ Запомнил! Поменять можно через {prefix}set_backup_period"
@@ -273,7 +271,7 @@ heroku_backup:
   _cmd_doc_backupall: "Сделать общий бэкап (все вместе)"
   _cmd_doc_restoreall: "Накатить общий бэкап"
 
-  name: HerokuBackup
+  name: TeleSenderBackup
 settings:
   choose_installation: "<tg-emoji emoji-id=5363805650327450240>🪐</tg-emoji> <b>Где ставить будем?</b>"
   vds_install: "<tg-emoji emoji-id=5471952986970267163>💎</tg-emoji> На VDS одной командой:\n<pre><code class=\"language-shell\">sudo apt update &amp;&amp; sudo apt upgrade -y &amp;&amp; sudo apt install git python3-pip &amp;&amp; git clone https://github.com/Heroku-userbot/Heroku &amp;&amp; cd Heroku &amp;&amp; pip install -r requirements.txt &amp;&amp; python3 -m heroku</code></pre>\n<i>Если нет sudo, убери его из команды.</i>"
@@ -354,7 +352,7 @@ settings:
   universal: "🌐 Универсальная"
   universal_install: "🌐 <b>Универсальный установщик</b> (Linux, WSL, UserLAnd): ставит всё нужное и запускает TeleSender одной командой, без лишних движений:\n<pre><code class=\"language-bash\">curl -fsSL https://raw.githubusercontent.com/TeleSender-userbot/TeleSender/master/install.sh | bash</code></pre>\n<i>Запустишь ещё раз — просто поднимет уже установленный TeleSender. Нужен root — добавь</i> <code>-s -- --root</code>"
 
-heroku_config:
+telesender_config:
   choose_core: "<tg-emoji emoji-id=5341715473882955310>⚙️</tg-emoji> <b>Тыкай категорию</b>"
   configure: "<tg-emoji emoji-id=5341715473882955310>⚙️</tg-emoji> <b>Тыкай модуль</b>"
   configure_lib: "📦 <b>Тыкай либу</b>"
@@ -397,7 +395,7 @@ heroku_config:
   _cmd_doc_config: "Настроить модули"
   _cmd_doc_fconfig: "<модуль> <опция> <значение> - быстро поменять конфиг"
 
-  name: HerokuConfig
+  name: TeleSenderConfig
   _cfg_emoji: "Менять эмодзи при открытии конфига"
 
 test:
@@ -486,25 +484,6 @@ updater:
   _cmd_doc_autoupdate: Включить/выключить автоапдейты
   _cmd_doc_changelog: Показать changelog последнего большого апдейта
   _cmd_doc_ubstop: Остановить юзербота
-api_protection:
-  warning: "⚠️ <b>ЭЭЭ СТОПЭ!</b>\n\nТы превысил лимиты запросов. Чтоб телега не дала спамбан, юзербот <b>ушел в фриз</b> на {} секунд. Инфа в файле. \n\nИди в <code>{prefix}support</code> поплачь!\n\nЕсли так и надо, жди таймер, а потом юзай <code>{prefix}suspend_api_protect</code> &lt;секунды&gt;"
-  args_invalid: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Аргументы кривые</b>"
-  suspended_for: "<tg-emoji emoji-id=5458450833857322148>👌</tg-emoji> <b>Защита API оффнута на {} сек</b>"
-  on: "<tg-emoji emoji-id=5458450833857322148>👌</tg-emoji> <b>Защита ON</b>"
-  off: "<tg-emoji emoji-id=5458450833857322148>👌</tg-emoji> <b>Защита OFF</b>"
-  u_sure: "<tg-emoji emoji-id=5312383351217201533>⚠️</tg-emoji> <b>Ты уверен?</b>"
-  _cfg_time_sample: "Время, за которое считаем запросы"
-  _cfg_threshold: "Сколько запросов до бана"
-  _cfg_local_floodwait: "На сколько морозить юб при флуде"
-  _cfg_forbidden_methods: "Запретить эти методы во всех внешних модулях"
-  btn_no: "🚫 Не"
-  btn_yes: "✅ Да"
-  proxied_url: "🌐 Прокси ссылка"
-  local_url: "🏠 Локал ссылка"
-  _cmd_doc_api_fw_protection: "Вкл/выкл защиту API"
-  _cmd_doc_suspend_api_protect: "<секунды> - Заморозить защиту API на N сек"
-  name: APILimiter
-  _cls_doc: Следит, чтобы юзербот не долбил Telegram API
 help:
   undoc: "🦥 Хз че это"
   all_header: "<b>{} модов тут, {} в стелсе:</b>"
@@ -529,7 +508,7 @@ help:
   rich_commands: "Команды"
 
   name: Help
-heroku_info:
+telesender_info:
   missing_placeholder: "<tg-emoji emoji-id=5210952531676504517>🚫</tg-emoji> Плейсхолдер {placeholder} не найден"
   info_message: "{}\n<blockquote>┌\n├  【<tg-emoji emoji-id=5883964170268840032>👤</tg-emoji>】 <b>𝙾𝚠𝚗𝚎𝚛</b>: {me}\n├  【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>𝚅𝚎𝚛𝚜𝚒𝚘𝚗</b>: {version}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5778335621491723621>📷</tg-emoji>】 <b>𝙿𝚛𝚎𝚏𝚒𝚡</b>: {prefix}⠀ ⠀ \n├  【<tg-emoji emoji-id=5843799474362652262>🔄</tg-emoji>】 <b>𝚄𝚙𝚝𝚒𝚖𝚎</b>: {uptime}\n├  【<tg-emoji emoji-id=5879770735999717115>👤</tg-emoji>】 <b>𝙱𝚛𝚊𝚗𝚌𝚑</b>: {branch}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5775887550262546277>❗️</tg-emoji>】 <b>𝙲𝙿𝚄</b>: {cpu_usage}\n├  【<tg-emoji emoji-id=5931409969613116639>🛡</tg-emoji>】 <b>𝚁𝙰𝙼</b>: {ram_usage}\n├  【<tg-emoji emoji-id=5931472654660800739>📊</tg-emoji>】 <b>𝙿𝚒𝚗𝚐</b>: {ping}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5926783847453692661>🛡</tg-emoji>】 <b>𝚄𝚙𝚍𝚊𝚝𝚎</b>: {upd}\n├  【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>𝙷𝚘𝚜𝚝</b>: {platform}\n├  【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>𝙾𝚂</b>: {os}\n├  【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>𝙿𝚢𝚝𝚑𝚘𝚗 𝚅𝚎𝚛𝚜𝚒𝚘𝚗</b>: {python_ver}\n└</blockquote>"
   rich_info_message: '<figure><img src="{banner_url}"/></figure><details><summary>Основное</summary><table><tr><th>Основное</th><th>Владелец</th></tr><tr><td>【<tg-emoji emoji-id=5883964170268840032>👤</tg-emoji>】 <b>Владелец</b></td><td>{me}</td></tr><tr><td>【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>Версия</b></td><td>{version}</td></tr><tr><td>【<tg-emoji emoji-id=5778335621491723621>📷</tg-emoji>】 <b>Префикс</b></td><td>{prefix}</td></tr><tr><td>【<tg-emoji emoji-id=5843799474362652262>🔄</tg-emoji>】 <b>Время работы</b></td><td>{uptime}</td></tr><tr><td>【<tg-emoji emoji-id=5879770735999717115>👤</tg-emoji>】 <b>Ветка</b></td><td>{branch}</td></tr></table></details><details><summary>Статус</summary><table><tr><th>Статус</th><th>Обновление</th></tr><tr><td>【<tg-emoji emoji-id=5926783847453692661>🛡</tg-emoji>】 <b>Обновление</b></td><td>{upd}</td></tr><tr><td>【<tg-emoji emoji-id=5775887550262546277>❗️</tg-emoji>】 <b>CPU</b></td><td>{cpu_usage}</td></tr><tr><td>【<tg-emoji emoji-id=5931409969613116639>🛡</tg-emoji>】 <b>RAM</b></td><td>{ram_usage}</td></tr><tr><td>【<tg-emoji emoji-id=5931472654660800739>📊</tg-emoji>】 <b>Пинг</b></td><td>{ping}</td></tr></table></details><details><summary>Окружение</summary><table><tr><th>Окружение</th><th>ОС</th></tr><tr><td>【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>Хост</b></td><td>{platform}</td></tr><tr><td>【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>ОС</b></td><td>{os}</td></tr><tr><td>【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>Python</b></td><td>{python_ver}</td></tr></table></details>'
@@ -557,7 +536,7 @@ heroku_info:
   _cmd_doc_info: "Скинуть инфу"
   _cmd_doc_setinfo: "<текст> - Поменять текст в .info"
 
-  name: HerokuInfo
+  name: TeleSenderInfo
   _cls_doc: Показать инфу о юзерботе
   show_preview_in_help: "Показать # meta banner в превью help [module], еще посидим?"
   _cfg_quote_media: "Переключить превью медиа на цитату"
@@ -786,8 +765,8 @@ $inline:
   button403: "Не тыкай сюда!"
   keep_id: "⚠️ ID не трогай! {}"
   no_query_results: "<tg-emoji emoji-id=5440660757194744323>‼️</tg-emoji> <b>Не удалось создать форму</b>\n\nВозможные способы исправления ошибки:\n\n1. Перезагрузите TeleSender: <code>{prefix}restart</code>\n\n2. Включите inline-режим для бота: перейдите в @BotFather, отправьте /mybots, нажмите Bot Settings -> Inline Mode -> On\n\n3. Создайте нового бота: отправьте команду <code>{prefix}ch_TeleSender_bot</code> <@имя_бота>"
-heroku_plugin_security:
-  name: HikkaPluginSecurity
+telesender_plugin_security:
+  name: TeleSenderPluginSecurity
   _cls_doc: Рулит безопасностью внешних модулей
   _cmd_doc_external: <module> - Отрезать модулю полный доступ к юзерботу
   _cmd_doc_unexternal: <module> - Вернуть модулю полный доступ к юзерботу

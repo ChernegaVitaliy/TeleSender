@@ -211,11 +211,56 @@ class Database(dict):
             if re.search(r'"(legacy\.)(\S+\":)', db):
                 logging.warning("Converting db after update")
                 db = re.sub(r"(legacy\.)(\S+\":)", lambda m: "heroku." + m.group(2), db)
-            self._update_from_read(json.loads(db))
+            self._migrate_renamed_modules(json.loads(db))
         except json.decoder.JSONDecodeError:
             logger.warning("Database read failed! Creating new one...")
         except FileNotFoundError:
             logger.debug("Database file not found, creating new one...")
+
+    _RENAMED_MODULES = {
+        "HerokuBackupMod": "TeleSenderBackupMod",
+        "HerokuConfigMod": "TeleSenderConfigMod",
+        "HerokuInfoMod": "TeleSenderInfoMod",
+        "HerokuSecurityMod": "TeleSenderSecurityMod",
+        "HerokuSettingsMod": "TeleSenderSettingsMod",
+        "HerokuWebMod": "TeleSenderWebMod",
+        "HerokuBackup": "TeleSenderBackup",
+        "HerokuConfig": "TeleSenderConfig",
+        "HerokuInfo": "TeleSenderInfo",
+        "HerokuSecurity": "TeleSenderSecurity",
+        "HerokuSettings": "TeleSenderSettings",
+        "HerokuAccounts": "TeleSenderAccounts",
+        "heroku.modules.heroku_backup": "heroku.modules.telesender_backup",
+        "heroku.modules.heroku_config": "heroku.modules.telesender_config",
+        "heroku.modules.heroku_info": "heroku.modules.telesender_info",
+        "heroku.modules.heroku_security": "heroku.modules.telesender_security",
+        "heroku.modules.heroku_settings": "heroku.modules.telesender_settings",
+        "heroku.modules.heroku_web": "heroku.modules.telesender_web",
+    }
+
+    def _migrate_renamed_modules(self, items: dict) -> None:
+        """Carry over configs and disabled-module entries after module renames."""
+        for old, new in self._RENAMED_MODULES.items():
+            if old in items:
+                if new not in items:
+                    items[new] = items.pop(old)
+                else:
+                    del items[old]
+
+        core = items.get("heroku.main")
+        if isinstance(core, dict):
+            for key in ("disabled_modules", "disabled_watchers"):
+                value = core.get(key)
+                if isinstance(value, list):
+                    core[key] = [
+                        self._RENAMED_MODULES.get(item, item) for item in value
+                    ]
+                elif isinstance(value, dict):
+                    core[key] = {
+                        self._RENAMED_MODULES.get(k, k): v for k, v in value.items()
+                    }
+
+        self._update_from_read(items)
 
     def _update_from_read(self, items: dict) -> None:
         """Update DB from persisted storage without write-protection checks."""

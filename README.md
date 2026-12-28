@@ -15,7 +15,7 @@
 [![Docker](https://img.shields.io/badge/Docker-supported-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![License](https://img.shields.io/badge/License-CSSM%20UL%20v2.0-blue)](LICENSE)
 
-[Features](#features) · [Installation](#installation) · [Configuration](#configuration) · [Running the Project](#running-the-project) · [Usage](#usage) · [Plugins](#plugins) · [Contributing](#contributing)
+[Features](#features) · [Installation](#installation) · [Configuration](#configuration) · [Running the Project](#running-the-project) · [Usage](#usage) · [Plugins](#plugins) · [Heroku / Hikka Compatibility](#heroku--hikka-compatibility) · [Contributing](#contributing)
 
 ---
 
@@ -31,6 +31,7 @@ TeleSender is a modular Telegram userbot written in Python with async libraries.
 - **Message Rotation**: Cycle through several messages; one-time scheduled tasks are supported too.
 - **Media Support**: Photos, videos, documents, audio, stickers, GIFs, voice messages and video notes, with a local media gallery.
 - **Plugin System**: Load, unload, reload, install from Git, update and create plugins at runtime; plugins can add commands, loops, watchers and web pages.
+- **Heroku / Hikka Module Compatibility**: Built-in compatibility layer for single-file Heroku/Hikka modules (`.dlmod`, `.lm`, `.ulm`, `.hhelp`), kept separate from native TeleSender plugins.
 - **Web Interface**: Dashboard, task and plugin management, live logs and settings, with password login and optional Telegram 2FA.
 - **Cloudflared Tunnel**: Exposes the web interface over HTTPS and can keep the same public URL alive across bot restarts when `TUNNEL_KEEP_ALIVE=true`.
 - **Configuration Management**: Environment-based config via `python-dotenv`.
@@ -211,6 +212,15 @@ plugins/myplugin/
 
 Plugins can be created from the console menu or the web interface, installed with `.clone <git-url>` and updated with `.update <name>`. Newly created plugins are loaded automatically; a restart is only needed if the automatic load fails.
 
+## Heroku / Hikka Module Compatibility
+
+TeleSender includes a compatibility runtime for legacy single-file Heroku and Hikka modules (`@loader.tds` modules using `heroku`/`hikka` APIs):
+
+- `.dlmod` / `.dlm <link>` — download and install a module from a repository link or raw URL; `.loadmod` / `.lm <path>` loads a local file; `.unloadmod` / `.ulm <name>` unloads it.
+- `.addrepo` / `.delrepo` manage module repositories; `.hhelp` lists compatibility commands.
+- Downloaded modules live in `modules/heroku/` and their translations in `modules/heroku/langpacks/`. This directory is not mounted in `docker-compose.yml`, so downloaded modules are removed when the container is recreated.
+- Compatibility commands are separate from native TeleSender commands (`.help`, `.update`, `.plugins`, `.install`, …).
+
 ## Contributing
 
 Contributions are welcome and appreciated! Here's how you can contribute:
@@ -226,3 +236,5 @@ Please keep the existing code style and document any behaviour changes.
 ## License
 
 This project is licensed under the CSSM Unlimited License v2.0 (CSSM-ULv2). See the [LICENSE](LICENSE) file for details.
+
+The Heroku compatibility layer under `src/compatibility/heroku/` (including `builtin/`, `inline/`, `utils/` and core modules) contains code derived from Hikka and Heroku Userbot, which is licensed under the GNU AGPLv3; the original copyright and license notices are preserved in those files.

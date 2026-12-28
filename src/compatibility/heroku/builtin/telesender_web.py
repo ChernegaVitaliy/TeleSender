@@ -58,10 +58,10 @@ def _telesender_api():
 
 
 @loader.tds
-class HerokuWebMod(loader.Module):
+class TeleSenderWebMod(loader.Module):
     """Inline account management"""
 
-    strings = {"name": "HerokuAccounts"}
+    strings = {"name": "TeleSenderAccounts"}
 
     @loader.command()
     async def addacc(self, message: Message):

@@ -44,7 +44,7 @@ def _read_pyproject_version() -> tuple[int, ...] | None:
     return tuple(parts) if parts else None
 
 
-__version__ = _read_pyproject_version() or (1, 0, 1)
+__version__ = _read_pyproject_version() or (1, 1, 0)
 
 NO_GIT = os.environ.get("HEROKU_NO_GIT") == "1"
 if not NO_GIT:

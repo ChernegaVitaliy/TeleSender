@@ -72,7 +72,7 @@ class CustomTelegramClient:
         me=None,
         **kwargs,
     ):
-        # Real-client construction mode (used by Heroku modules like heroku_web
+        # Real-client construction mode (used by compat modules like telesender_web
         # that create temporary clients for account login flows).
         if api_id is not None or api_hash is not None:
             from telethon import TelegramClient

@@ -1,4 +1,4 @@
-heroku_security:
+telesender_security:
   owner_prefix_invalid: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>34ch pr3f1x: 0n3 ch4r, n0 wh1735p4c3, n07 s; 3n4bl3 n0n574nd4rd pr3f1x35 f0r l0ng3r v4lu35.</b>"
   owneradd_usage: "<tg-emoji emoji-id=5870609858520158157>ℹ</tg-emoji> <b>U54g3:</b> <code>owneradd [u53r 0r r3ply] [-f] [-n] [-p pr3f1x]...</code>"
   owner_prefix: "<tg-emoji emoji-id=5873204392429096339>⌨</tg-emoji> <b>P3r50n4l pr3f1x:</b> <code>{}</code>"
@@ -100,7 +100,7 @@ heroku_security:
   _cmd_doc_sgroupadd: "<name> [user/reply] - 4dd u53r 2 s3c gr0up"
   _cmd_doc_sgroupdel: "<name> [user/reply] - R3m0v3 u53r fr0m s3c gr0up"
 
-heroku_settings:
+telesender_settings:
   name: "TeleSenderS3771ng5"
   watchers: "<tg-emoji emoji-id=5424885441100782420>👀</tg-emoji> <b>W47ch3rz:</b>\n\n<blockquote expandable><b>{}</b></blockquote>"
   no_args: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>N0 4rg5 sp3c1f13d</b>"
@@ -122,8 +122,6 @@ heroku_settings:
   btn_restart: "🔄 R3574r7"
   btn_update: "🧭 Upd473"
   close_menu: "😌 Cl053 m3nu"
-  suggest_subscribe: "✅ Sugg357 5ub5cr1b3 2 ch4nn3l"
-  do_not_suggest_subscribe: "🚫 Sugg357 5ub5cr1b3 2 ch4nn3l"
   private_not_allowed: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>7h15 cmd mu57 b3 3x3cu73d 1n ch47</b>"
   nonick_warning: "W4rn1ng! U 3n4bl3d N0N1ck w/ d3f4ul7 pr3f1x! U m4y g37 mu73d 1n TeleSender ch475. Ch4ng3 pr3f1x 0r d154bl3 N0N1ck!"
   reply_required: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>R3ply 2 4 m5g 0f u53r, wh1ch n33d5 2 b3 4dd3d 2 N0N1ck</b>"
@@ -202,7 +200,7 @@ terminal:
   inline_hint_desc: "574r7 7yp1ng 4 c0mm4nd"
 
   exec_error: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>3x3cu710n 3rr0r:</b>\n<code>{}</code>"
-heroku_web:
+telesender_web:
   host_denied: "<tg-emoji emoji-id=6037254263187443802>💬</tg-emoji> S35510n 4dd1710n cmd5 r n07 4v41l4bl3 0n ur h0571ng, plz c0n74c7 ur h0571ng 4dm1n157r4710n."
   btn_yes: "🚸 C0nf1rm 4nyw4y"
   btn_no: "🔻 Cl053"
@@ -232,7 +230,7 @@ heroku_web:
   switch_failed: "🚫 <b>5w17ch 4cc0un7 f41l3d:</b> <code>{}</code>"
   _cmd_doc_switchacc: "7r4n5f3r u53rb07 70 4n07h3r 73l3gr4m 4cc0un7"
 
-  name: HerokuAccounts
+  name: TeleSenderAccounts
   _cls_doc: 1nl1n3 4cc0un7 m4n4g3m3n7
   _cmd_doc_addacc: '[u53r/1d/r3ply] - 4dd 4n07h3r 4cc0un7 7hr0ugh 1nl1n3 l0g1n'
   no_beta: "<tg-emoji emoji-id=5240241223632954241>🚫</tg-emoji><b> | 0ps... u d0n'7 hav37h3 b374 v3r510n! 70 4v01d f0rc3d 5w17ch1ng 2 7h3 4a573r br4nch, u n33d 2 buy 7h3 b374 v3r510n f0r 4n 4cc0un7 7h47 r3qu1r35 b1nd1ng</b>"
@@ -240,7 +238,7 @@ heroku_web:
   feedback_me: "C0n74c7 m3"
   get_beta: "G37 b374"
   close_addacc: "Cl053"
-heroku_backup:
+telesender_backup:
   period: "⌚️ <b>7h3 un17 «ALPHA»</b> cr34735 r3gul4r b4ckup5. 7h353 s3771ng5 c4n b3 ch4ng3d l473r.\n\nPlz s3l3c7 7h3 b4ckup fr3qu3ncy\n\n<b>🚫 17 15 7hu5 1mp0551bl3 2 r3570r3 m0d5 d0wnl04d3d fr0m f1l35 w17h .lm cmd! B3 c4r3ful & d0 .backupmods b4 r3570r1ng.</b>"
   saved: "✅ 7h3 p3r10d1c17y 15 s4v3d! 17 c4n b3 ch4ng3d w17h <code>{prefix}set_backup_period</code>"
   saved_bot: "✅ 7h3 p3r10d1c17y 15 s4v3d! 17 c4n b3 ch4ng3d w17h {prefix}set_backup_period"
@@ -271,7 +269,7 @@ heroku_backup:
   _cmd_doc_backupall: "Cr34735 4 g3n3r4l b4ckup c0py (m0d5 + DB)"
   _cmd_doc_restoreall: "R3570r35 4 c0mm0n b4ckup (b453 + m0d5)"
 
-  name: HerokuBackup
+  name: TeleSenderBackup
 settings:
   name: "S3771ng5"
   vds: "💎 VDS"
@@ -352,7 +350,7 @@ settings:
   universal: "🌐 Un1v3r54l"
   universal_install: "🌐 <b>Un1v3r54l 1n574ll3r</b> (L1nux, W5L, U53rL4nd): 1n574ll5 3v3ry7h1ng n33d3d 4nd 574r75 TeleSender w17h 0n3 c0mm4nd:\n<pre><code class=\"language-bash\">curl -fsSL https://raw.githubusercontent.com/TeleSender-userbot/TeleSender/master/install.sh | bash</code></pre>\n<i>7h3 54m3 c0mm4nd run 4g41n w1ll ju57 574r7 7h3 1n574ll3d TeleSender. F0r r007, 4dd</i> <code>-s -- --root</code>"
 
-heroku_config:
+telesender_config:
   name: "TeleSenderC0nf1g"
   choose_core: "<tg-emoji emoji-id=5341715473882955310>⚙️</tg-emoji> <b>Ch0053 4 c473g0ry</b>"
   configure: "<tg-emoji emoji-id=5341715473882955310>⚙️</tg-emoji> <b>Ch0053 4 m0d 2 c0nf1g</b>"
@@ -482,25 +480,6 @@ updater:
   _cmd_doc_autoupdate: 70ggl3 4u70m471c upd4735
   _cmd_doc_changelog: 5h0w ch4ng3l0g 0f 7h3 l457 m4j0r upd473
   _cmd_doc_ubstop: 570p y0ur u53rb07
-api_protection:
-  name: "4P1L1m173r"
-  warning: "⚠️ <b>W4RN1NG!</b>\n\nUr 4cc 3xc33d3d 7h3 l1m17 0f r3qu3575, sp3c1f13d 1n c0nf1g. 1n 0rd3r 2 pr3v3n7 T3l3gr4m 4P1 Fl00d, u53rb07 h45 b33n <b>fully fr0z3n</b> 4 {} s3c5. Fur7h3r 1nf0 15 pr0v1d3d 1n 4774ch3d f1l3. \n\n17 15 r3c0mm3nd3d 2 g37 h3lp 1n <code>{prefix}support</code> gr0up!\n\n1f u 7h1nk, 7h47 17 15 4n 1n73nd3d b3h4v10r, 7h3n w417 un71l u53rb07 g375 unl0ck3d & n3x7 71m3, wh3n u w1ll b3 g01ng 2 p3rf0rm such 4n 0p, u53 <code>{prefix}suspend_api_protect</code> &lt;time in seconds&gt;"
-  args_invalid: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>1nv4l1d 4rg5</b>"
-  suspended_for: "<tg-emoji emoji-id=5458450833857322148>👌</tg-emoji> <b>4P1 Fl00d Pr073c710n 15 d154bl3d 4 {} s3c5</b>"
-  on: "<tg-emoji emoji-id=5458450833857322148>👌</tg-emoji> <b>Pr073c710n 3n4bl3d</b>"
-  off: "<tg-emoji emoji-id=5458450833857322148>👌</tg-emoji> <b>Pr073c710n d154bl3d</b>"
-  u_sure: "<tg-emoji emoji-id=5312383351217201533>⚠️</tg-emoji> <b>R u 5ur3?</b>"
-  _cfg_time_sample: "71m3 s4mpl3 7hr0ugh wh1ch 7h3 b07 w1ll c0un7 r3qu3575"
-  _cfg_threshold: "7hr35h0ld 0f r3qu3575 2 7r1gg3r pr073c710n"
-  _cfg_local_floodwait: "Fr33z3 u53rb07 4 7h15 4m0un7 0f 71m3, 1f r3qu357 l1m17 3xc33d5"
-  _cfg_forbidden_methods: "F0rb1d sp3c1f13d m37h0d5 fr0m b31ng 3x3cu73d 7hr0ugh0u7 3x73rn4l m0dul35"
-  btn_no: "🚫 N0"
-  btn_yes: "✅ Y35"
-  proxied_url: "🌐 Pr0x13d URL"
-  local_url: "🏠 L0c4l URL"
-  _cmd_doc_api_fw_protection: "70ggl3 4P1 R473l1m173r"
-  _cmd_doc_suspend_api_protect: "<time in seconds> - Su5p3nd 4P1 R473l1m173r 4 n s3c5"
-  _cls_doc: "H3lp5 u53rb07 4v01d sp4mm1ng T3l3gr4m 4P1"
 help:
   name: "H3lp"
   undoc: "🦥 N0 d0c5"
@@ -525,7 +504,7 @@ help:
   _cmd_doc_help: '[m0dul3] - 5h0w h3lp f0r m0dul35 4nd c0mm4nd5'
   _cmd_doc_helphide: <m0dul3 ...> - h1d3 0r 5h0w m0dul35 1n h3lp
   _cmd_doc_support: 5h0w 5upp0r7 ch47 l1nk
-heroku_info:
+telesender_info:
   missing_placeholder: "<tg-emoji emoji-id=5210952531676504517>🚫</tg-emoji> M1551ng {placeholder} pl4c3h0ld3r"
   info_message: "{}\n<blockquote>┌\n├  【<tg-emoji emoji-id=5883964170268840032>👤</tg-emoji>】 <b>0wn3r</b>: {me}\n├  【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>V3r510n</b>: {version}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5778335621491723621>📷</tg-emoji>】 <b>Pr3f1x</b>: {prefix}⠀ ⠀ \n├  【<tg-emoji emoji-id=5843799474362652262>🔄</tg-emoji>】 <b>Up71m3</b>: {uptime}\n├  【<tg-emoji emoji-id=5879770735999717115>👤</tg-emoji>】 <b>Br4nch</b>: {branch}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5775887550262546277>❗️</tg-emoji>】 <b>CPU</b>: {cpu_usage}\n├  【<tg-emoji emoji-id=5931409969613116639>🛡</tg-emoji>】 <b>RAM</b>: {ram_usage}\n├  【<tg-emoji emoji-id=5931472654660800739>📊</tg-emoji>】 <b>P1ng</b>: {ping}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5926783847453692661>🛡</tg-emoji>】 <b>Upd473</b>: {upd}\n├  【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>H057</b>: {platform}\n├  【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>OS</b>: {os}\n├  【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>Py7h0n V3r</b>: {python_ver}\n└</blockquote>"
   rich_info_message: '<figure><img src="{banner_url}"/></figure><details><summary>0v3rv13w</summary><table><tr><th>0v3rv13w</th><th>0wn3r</th></tr><tr><td>【<tg-emoji emoji-id=5883964170268840032>👤</tg-emoji>】 <b>0wn3r</b></td><td>{me}</td></tr><tr><td>【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>V3r5i0n</b></td><td>{version}</td></tr><tr><td>【<tg-emoji emoji-id=5778335621491723621>📷</tg-emoji>】 <b>Pr3f1x</b></td><td>{prefix}</td></tr><tr><td>【<tg-emoji emoji-id=5843799474362652262>🔄</tg-emoji>】 <b>Upt1m3</b></td><td>{uptime}</td></tr><tr><td>【<tg-emoji emoji-id=5879770735999717115>👤</tg-emoji>】 <b>Br4nch</b></td><td>{branch}</td></tr></table></details><details><summary>5747u5</summary><table><tr><th>5747u5</th><th>Upd4t35</th></tr><tr><td>【<tg-emoji emoji-id=5926783847453692661>🛡</tg-emoji>】 <b>Upd4t35</b></td><td>{upd}</td></tr><tr><td>【<tg-emoji emoji-id=5775887550262546277>❗️</tg-emoji>】 <b>CPU</b></td><td>{cpu_usage}</td></tr><tr><td>【<tg-emoji emoji-id=5931409969613116639>🛡</tg-emoji>】 <b>RAM</b></td><td>{ram_usage}</td></tr><tr><td>【<tg-emoji emoji-id=5931472654660800739>📊</tg-emoji>】 <b>P1ng</b></td><td>{ping}</td></tr></table></details><details><summary>3nv1r0nm3n7</summary><table><tr><th>3nv1r0nm3n7</th><th>05</th></tr><tr><td>【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>H057</b></td><td>{platform}</td></tr><tr><td>【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>05</b></td><td>{os}</td></tr><tr><td>【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>Py7h0n</b></td><td>{python_ver}</td></tr></table></details>'
@@ -554,7 +533,7 @@ heroku_info:
   _ihandle_doc_info: "S3nd u53rb07 1nf0"
   _cls_doc: "Sh0w u53rb07 1nf0"
 
-  name: HerokuInfo
+  name: TeleSenderInfo
   show_preview_in_help: "5h0w # m374 b4nn3r l1k3 pr3v13w 1n h3lp [m0dul3] ?"
   _cfg_quote_media: "5w17ch pr3v13w m3d14 70 qu073"
   _cfg_invert_media: "5w17ch pr3v13w 1nv3r7 m3d14"
@@ -779,8 +758,8 @@ $inline:
   button403: "U r n07 4ll0w3d 2 pr355 7h15 bu770n!"
   keep_id: "⚠️ D0 n07 r3m0v3 ID! {}"
   no_query_results: "<tg-emoji emoji-id=5440660757194744323>‼️</tg-emoji> <b>F41L3D 70 CR34T3 F0RM</b>\n\nP0551BL3 W4Y5 70 F1X 7H3 3RR0R:\n\n1. R3574RT TeleSender: <code>{prefix}restart</code>\n\n2. 3N4BL3 1NL1N3 M0D3 F0R 7H3 B07: G0 70 @B07F47H3R, 53ND /MYB075, CL1CK B07 53771N65 -> 1NL1N3 M0D3 -> 0N\n\n3. CR34T3 4 N3W B07: 53ND 7H3 C0MM4ND <code>{prefix}ch_TeleSender_bot</code> <@B07N4M3>"
-heroku_plugin_security:
-  name: HikkaPluginSecurity
+telesender_plugin_security:
+  name: TeleSenderPluginSecurity
   _cls_doc: M4n4g3 3x73rn4l m0dul3 53cur17y 0v3rr1d35
   _cmd_doc_external: <m0dul3> - D3ny full u53rb07 4cc355 f0r m0dul3
   _cmd_doc_unexternal: <m0dul3> - Gr4n7 full u53rb07 4cc355 f0r m0dul3
