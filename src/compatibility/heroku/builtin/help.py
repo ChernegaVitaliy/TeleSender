@@ -29,7 +29,19 @@ logger = logging.getLogger(__name__)
 class Help(loader.Module):
     """Shows help for modules and commands"""
 
-    strings = {"name": "Help"}
+    strings = {
+        "name": "Help",
+        "hmods_title": "🧩 <b>TeleSender modules ({count}):</b>",
+        "hmods_no_modules": "🧩 <b>No TeleSender modules loaded.</b>",
+    }
+    strings_ru = {
+        "hmods_title": "🧩 <b>TeleSender-модули ({count}):</b>",
+        "hmods_no_modules": "🧩 <b>TeleSender-модули не загружены.</b>",
+    }
+    strings_uk = {
+        "hmods_title": "🧩 <b>TeleSender-модулі ({count}):</b>",
+        "hmods_no_modules": "🧩 <b>TeleSender-модулі не завантажені.</b>",
+    }
 
     def __init__(self):
         self.config = loader.ModuleConfig(
@@ -587,6 +599,37 @@ class Help(loader.Module):
                     file=banner,
                     invert_media=self.config["invert_media"],
                 )
+
+    @loader.command(
+        ru_doc="| Список загруженных модулей TeleSender",
+        ua_doc="| Список завантажених модулів TeleSender",
+        de_doc="| Liste der geladenen TeleSender-Module",
+    )
+    async def hmods(self, message: Message):
+        """| List loaded TeleSender modules"""
+        modules = []
+        for mod in getattr(self.allmodules, "modules", []) or []:
+            if mod is None:
+                continue
+            name = mod.__class__.__name__
+            try:
+                display = mod.strings["name"]
+            except Exception:
+                display = name
+            modules.append(
+                f"• <b>{utils.escape_html(str(display))}</b> (<code>{utils.escape_html(name)}</code>)"
+            )
+
+        if not modules:
+            await utils.answer(message, self.strings["hmods_no_modules"])
+            return
+
+        text = (
+            self.strings["hmods_title"].format(count=len(modules))
+            + "\n"
+            + "\n".join(modules)
+        )
+        await utils.answer(message, text)
 
     @loader.command(
         ru_doc="| Ссылка на чат помощи",

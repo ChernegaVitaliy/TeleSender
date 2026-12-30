@@ -202,32 +202,6 @@ class UpdaterMod(loader.Module):
             return ""
 
     @loader.loop(interval=60, autostart=True)
-    async def poller_announcement(self):
-        async with aiohttp.ClientSession() as session:
-            try:
-                url = "https://api.github.com/repos/TeleSender-userbot/assets/contents/announcment.txt"
-                r = await session.get(
-                    url,
-                    timeout=aiohttp.ClientTimeout(total=10),
-                    headers={"Accept": "application/vnd.github.v3.raw"},
-                )
-
-                match r.status:
-                    case 200:
-                        announcement = (await r.text()).strip()
-                        previous = self.get("announcement", "")
-                        if announcement and announcement != previous:
-                            await self.inline.bot.send_message(
-                                self.tg_id,
-                                self.strings["announcement"].format(announcement),
-                            )
-                            self.set("announcement", announcement)
-                    case _:
-                        pass
-            except Exception:
-                pass
-
-    @loader.loop(interval=60, autostart=True)
     async def poller(self):
         if NO_GIT:
             return

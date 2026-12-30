@@ -144,7 +144,9 @@ def get_ram_usage() -> float:
     """Returns current process tree memory usage in MB"""
     try:
         import psutil
-
+    except Exception:
+        return 0
+    try:
         current_process = psutil.Process(os.getpid())
         mem = current_process.memory_info()[0] / 2.0**20
         for child in current_process.children(recursive=True):
@@ -197,7 +199,10 @@ def get_cpu_usage():
     Get CPU usage percentage using system-wide metrics
     Falls back to psutil.cpu_percent() to avoid /proc/stat permission issues
     """
-    import psutil
+    try:
+        import psutil
+    except Exception:
+        return "N/A"
 
     try:
         cpu_percent = psutil.cpu_percent(interval=0.1)
@@ -207,9 +212,9 @@ def get_cpu_usage():
             cpu_percent = psutil.cpu_percent(interval=0)
             return f"{cpu_percent:.2f}" if cpu_percent != 0 else "0.00"
         except Exception:
-            return "0.00"
+            return "N/A"
     except Exception:
-        return "0.00"
+        return "N/A"
 
 
 init_ts = time.perf_counter()

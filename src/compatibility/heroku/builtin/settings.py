@@ -10,13 +10,11 @@
 # You can redistribute it and/or modify it under the terms of the GNU AGPLv3
 # 🔑 https://www.gnu.org/licenses/agpl-3.0.html
 
-import getpass
 import re
 
-import herokutl
 from herokutl.tl.types import Message, User
 
-from .. import loader, main, utils, version
+from .. import loader, main, utils
 from ..inline.types import InlineCall
 
 
@@ -81,40 +79,6 @@ class CoreMod(loader.Module):
         module = self.allmodules.get_classname(module)
         return f"{str(chatid)}.{module}" if module else chatid
 
-    @loader.command(
-        ru_doc="Інформація про TeleSender (Heroku compat)",
-        en_doc="Information about TeleSender (Heroku compat)",
-        ua_doc="Інформація про TeleSender (Heroku compat)",
-        de_doc="Informationen über TeleSender (Heroku compat)",
-    )
-    async def herokucmd(self, message: Message):
-
-        branch_text = ""
-        is_stable = version.branch in ("main", "master")
-        if not is_stable and version.branch == "beta":
-            branch_text = self.strings["happy_beta"].format(version.branch)
-        elif not is_stable:
-            branch_text = self.strings["unstable"].format(version.branch)
-
-        project_version = ".".join(map(str, utils.get_project_version()))
-        build = utils.get_commit_url()
-        layer = f"{herokutl.__version__} #{herokutl.tl.alltlobjects.LAYER}"
-
-        brand_emoji = '<tg-emoji emoji-id="5271889106765393957">📨</tg-emoji>'
-        brand = f"{brand_emoji} <b>TeleSender</b>"
-
-        text = (
-            f"{brand} <b>{utils.escape_html(project_version)}</b> <i>{build}</i>\n\n"
-            f"<tg-emoji emoji-id=5289608677244811430>📁</tg-emoji> <b>Telegram TL:</b> <i>{utils.escape_html(layer)}</i>\n\n"
-            f"<tg-emoji emoji-id=5228879218363872764>⌨</tg-emoji> <b>TeleSender compat</b>"
-            f"{branch_text}"
-        )
-
-        await utils.answer(
-            message,
-            text,
-            reply_to=getattr(message, "reply_to_msg_id", None),
-        )
 
     @loader.command()
     async def blacklist(self, message: Message):

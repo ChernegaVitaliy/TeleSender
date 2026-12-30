@@ -272,15 +272,6 @@ telesender_backup:
   name: TeleSenderBackup
 settings:
   name: "Settings"
-  vds: "💎 VDS"
-  wsl: "💻 WSW"
-  userland: "🐧 UsewWAnd"
-  hikkahost: "🌼 HikkaHost"
-  choose_installation: "<tg-emoji emoji-id=5363805650327450240>🪐</tg-emoji> <b>Choose youw TeleSender instawwation option:</b>"
-  vds_install: "<tg-emoji emoji-id=5471952986970267163>💎</tg-emoji> Da instawwation pwocess on a VDS is donye with a singwe command:\n<pre><code class=\"language-shell\">sudo apt update &amp;&amp; sudo apt upgrade -y &amp;&amp; sudo apt install git python3-pip &amp;&amp; git clone https://github.com/Heroku-userbot/Heroku &amp;&amp; cd Heroku &amp;&amp; pip install -r requirements.txt &amp;&amp; python3 -m heroku</code></pre>\n<i>Nyote: If you do nyot have sudo pwiviweges, omit da cowwesponding pawt of da command.</i>"
-  wsl_install: "<b>Downwoad WSW.</b> To do dis, open PowewSheww as administwatow and type <code>wsl --install -d Ubuntu-22.04</code> \n⚠️ <i>To instaww WSW, you nyeed Windows 10 buiwd 2004 ow Windows 11 of any vewsion and a PC with viwtuawization suppowt. Fow instawwation on eawwiew vewsions of da OS, wefew to</i> <a href=\"https://learn.microsoft.com/ru-ru/windows/wsl/install-manual\">dis page</a>\n\n⬜️ <b>Westawt youw PC and waunch da Ubuntu 22.04.x appwication</b> \n\n⬜️ <b>Paste da command into it (WMB):</b> <code>curl -Ss https://bootstrap.pypa.io/get-pip.py | python3</code> \n⚠️ <i>If yewwow wawnings appeaw, type</i> <code>export PATH=\"/home/username/.local/bin:$PATH\"</code> <i>wepwacing /home/username/.local/bin with da pad mentioned in da message</i>\n\n⬜️ <b>Paste da command (WMB):</b> \n<pre><code class=\"language-bash\">clear &amp;&amp; git clone https://github.com/Heroku-userbot/Heroku &amp;&amp; cd Heroku &amp;&amp; pip install -r requirements.txt &amp;&amp; python3 -m heroku</code></pre>\n🔗 <b>Whewe to get API_ID and API_HASH?</b>: <a href=\"https://youtu.be/DcqDA249Lhg?t=24\">Video</a>"
-  userland_install: "<b>Instaww UsewWAnd fwom dis</b> <a href=\"https://play.google.com/store/apps/details?id=tech.ula\">wink</a>\n\n<b>Open it, sewect Ubuntu —&gt; Minimaw —&gt; Tewminyaw</b>\n\n<b>Wait fow da distwibution to instaww, you can pouw some tea 🍵</b>\n\n<b>Aftew successfuw instawwation, a tewminyaw wiww open in fwont of you, type dewe:</b>\n<pre><code class=\"language-bash\">sudo apt update &amp;&amp; sudo apt upgrade -y &amp;&amp; sudo apt install python3 git python3-pip -y &amp;&amp; git clone https://github.com/Heroku-userbot/Heroku &amp;&amp; cd Heroku &amp;&amp; sudo pip install -r requirements.txt &amp;&amp; python3 -m heroku</code></pre>\n\n<b>At da end of da instawwation, a wink wiww appeaw, fowwow it and entew youw account detaiws to wogin.\n\nVoiwà! You have instawwed Heroku on UsewWAnd.</b>"
-  hikkahost_install: "<b>🌘 How to instaww TeleSender on HikkaHost?</b>\n\n1. Go to @hikkahost_bot\n2. Sewect \"Instaww\"\n3. Sewect \"🪐 TeleSender\"\n\nAnd continyue with da instawwation.\n\n<b>Aftew dat, you wiww weceive a wink, open it and wog into youw account.</b>"
   too_many_args: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Too many awgs >w<</b>"
   blacklisted: "<tg-emoji emoji-id=5197474765387864959>👍</tg-emoji> <b>Chat {} bwackwisted fwom usewbot</b>"
   unblacklisted: "<tg-emoji emoji-id=5197474765387864959>👍</tg-emoji> <b>Chat {} unbwackwisted fwom usewbot</b>"
@@ -347,8 +338,6 @@ settings:
   mod404: <tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Watchew {} nyot found</b>
   _cfg_alias_emoji: "just emoji in .awiases"
   _cfg_keep_message_state: "Wemembew messages wid commands to teww a weaction fwom an edit. If disabwed, any update of a message wid weactions is ignyowed"
-  universal: "🌐 Unyivewsaw"
-  universal_install: "🌐 <b>Unyivewsaw instawwew</b> (Winyux, WSW, UsewWAnd): instawws evewything nyeeded and stawts TeleSender with one command UwU:\n<pre><code class=\"language-bash\">curl -fsSL https://raw.githubusercontent.com/TeleSender-userbot/TeleSender/master/install.sh | bash</code></pre>\n<i>The same command wun again wiww just stawt the instawwed TeleSender. Fow woot, add</i> <code>-s -- --root</code>"
 telesender_config:
   name: "TeleSenderConfig"
   choose_core: "<tg-emoji emoji-id=5341715473882955310>⚙️</tg-emoji> <b>Choose a categowy</b>"
@@ -404,7 +393,7 @@ test:
   ping_emoji: "Emoji dat appeaws when ping does nyot incwease signyificantwy"
   _cfg_rich_mode: "Show ping as a Wich message."
   back: "↩️ Back"
-  banner_url: "Image fow youw ping, fow exampwe: https://raw.githubusercontent.com/TeleSender-userbot/assets/refs/heads/main/ping_cmd.jpg"
+  banner_url: "Image fow youw ping, fow exampwe: https://raw.githubusercontent.com/ChernegaVitaliy/TeleSender/main/assets/logo.png"
   logs_caption: "<tg-emoji emoji-id=5350594756126721186>🪐</tg-emoji> <b>TeleSender wogs with vewbosity</b> <code>{}</code>\n\n<tg-emoji emoji-id=5228879218363872764>⚪️</tg-emoji> <b>Vewsion: {}.{}.{}</b>{}"
   suspend_invalid_time: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Invawid time to suspend</b>"
   suspended: "<tg-emoji emoji-id=5452023368054216810>🥶</tg-emoji> <b>Bot suspended fow {}</b>"
@@ -504,6 +493,10 @@ help:
   _cmd_doc_helphide: <moduwe ...> - Hide ow show moduwes in hewp
   _cmd_doc_support: Show suppowt chat wink
 telesender_info:
+  _cmd_doc_heroku: "Information about TeleSender"
+  happy_beta: "\n\n<tg-emoji emoji-id=5465188915990255885>🌟</tg-emoji> <b>You are a happy owner of the <code>{}</code> version!</b>"
+  unstable: "\n\n<tg-emoji emoji-id=5355133243773435190>❕</tg-emoji> <b>You are using an unstable branch</b> <code>{}</code><b>!</b>"
+
   missing_placeholder: "<tg-emoji emoji-id=5210952531676504517>🚫</tg-emoji> Missing {placeholder} pwacehowdew"
   info_message: "{}\n<blockquote>┌\n├  【<tg-emoji emoji-id=5883964170268840032>👤</tg-emoji>】 <b>Ownew</b>: {me}\n├  【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>Vewsion</b>: {version}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5778335621491723621>📷</tg-emoji>】 <b>Pwefix</b>: {prefix}⠀ ⠀ \n├  【<tg-emoji emoji-id=5843799474362652262>🔄</tg-emoji>】 <b>Uptime</b>: {uptime}\n├  【<tg-emoji emoji-id=5879770735999717115>👤</tg-emoji>】 <b>Bwanch</b>: {branch}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5775887550262546277>❗️</tg-emoji>】 <b>CPU</b>: {cpu_usage}\n├  【<tg-emoji emoji-id=5931409969613116639>🛡</tg-emoji>】 <b>WAM</b>: {ram_usage}\n├  【<tg-emoji emoji-id=5931472654660800739>📊</tg-emoji>】 <b>Ping</b>: {ping}\n└</blockquote>\n<blockquote>┌\n├  【<tg-emoji emoji-id=5926783847453692661>🛡</tg-emoji>】 <b>Update</b>: {upd}\n├  【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>Host</b>: {platform}\n├  【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>OS</b>: {os}\n├  【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>Pydon Vewsion</b>: {python_ver}\n└</blockquote>"
   rich_info_message: '<figure><img src="{banner_url}"/></figure><details><summary>Ovewview</summary><table><tr><th>Ovewview</th><th>Ownew</th></tr><tr><td>【<tg-emoji emoji-id=5883964170268840032>👤</tg-emoji>】 <b>Ownew</b></td><td>{me}</td></tr><tr><td>【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>Vewsion</b></td><td>{version}</td></tr><tr><td>【<tg-emoji emoji-id=5778335621491723621>📷</tg-emoji>】 <b>Pwefix</b></td><td>{prefix}</td></tr><tr><td>【<tg-emoji emoji-id=5843799474362652262>🔄</tg-emoji>】 <b>Uptime</b></td><td>{uptime}</td></tr><tr><td>【<tg-emoji emoji-id=5879770735999717115>👤</tg-emoji>】 <b>Bwanch</b></td><td>{branch}</td></tr></table></details><details><summary>Status</summary><table><tr><th>Status</th><th>Updates</th></tr><tr><td>【<tg-emoji emoji-id=5926783847453692661>🛡</tg-emoji>】 <b>Updates</b></td><td>{upd}</td></tr><tr><td>【<tg-emoji emoji-id=5775887550262546277>❗️</tg-emoji>】 <b>CPU</b></td><td>{cpu_usage}</td></tr><tr><td>【<tg-emoji emoji-id=5931409969613116639>🛡</tg-emoji>】 <b>WAM</b></td><td>{ram_usage}</td></tr><tr><td>【<tg-emoji emoji-id=5931472654660800739>📊</tg-emoji>】 <b>Ping</b></td><td>{ping}</td></tr></table></details><details><summary>Envwionment</summary><table><tr><th>Envwionment</th><th>OS</th></tr><tr><td>【<tg-emoji emoji-id=5931415565955503486>🤖</tg-emoji>】 <b>Host</b></td><td>{platform}</td></tr><tr><td>【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>OS</b></td><td>{os}</td></tr><tr><td>【<tg-emoji emoji-id=5819078828017849357>🤖</tg-emoji>】 <b>Python</b></td><td>{python_ver}</td></tr></table></details>'
