@@ -792,6 +792,114 @@ class TestRuntime(CompatTestCase):
         self.assertNotIn("DownloadedMod", compat.list_modules())
         self.assertNotIn("downloaded", compat.modules.commands)
 
+    async def test_ml_sends_module_as_file(self):
+        compat = await self.start()
+        loader_mod = next(
+            m for m in compat.modules.modules if m.__class__.__name__ == "LoaderMod"
+        )
+
+        empty = FakeMessage(".ml", client=compat.client)
+        await loader_mod.mlcmd(empty)
+        self.assertIn("specify arguments", empty.edits[-1])
+
+        message = FakeMessage(".ml DemoMod", client=compat.client)
+        await loader_mod.mlcmd(message)
+        file = message.last_edit_kwargs["file"]
+        self.assertEqual(file.name, "Demo.py")
+        self.assertIn("class DemoMod(loader.Module)", file.read().decode("utf-8"))
+        self.assertIn("File of", message.edits[-1])
+        self.assertIn(".lm", message.edits[-1])
+
+        fuzzy = FakeMessage(".ml DemMo", client=compat.client)
+        await loader_mod.mlcmd(fuzzy)
+        self.assertEqual(fuzzy.last_edit_kwargs["file"].name, "Demo.py")
+        self.assertIn("No exact match", fuzzy.edits[-1])
+
+        restricted = FakeMessage(".ml LoaderRestrictor", client=compat.client)
+        await loader_mod.mlcmd(restricted)
+        self.assertIn("cannot be exported", restricted.edits[-1])
+        self.assertNotIn("file", restricted.last_edit_kwargs)
+
+    async def test_ml_shows_install_link_for_url_loaded_module(self):
+        compat = await self.start()
+        loader_mod = next(
+            m for m in compat.modules.modules if m.__class__.__name__ == "LoaderMod"
+        )
+        source = textwrap.dedent(
+            '''
+            from heroku import loader
+
+            class FromUrlMod(loader.Module):
+                strings = {"name": "FromUrl"}
+            '''
+        )
+        url = "https://example.com/modules/from_url.py"
+        with mock.patch.dict(
+            loader_mod.load_module.__func__.__globals__,
+            {"fetch_text": lambda *a, **k: source},
+        ):
+            message = FakeMessage(f".dlmod {url}", client=compat.client)
+            await loader_mod.dlmodcmd(message)
+            self.assertIn("FromUrlMod", compat.list_modules())
+
+        exported = FakeMessage(".ml FromUrlMod", client=compat.client)
+        await loader_mod.mlcmd(exported)
+        self.assertIn(f".dlm {url}", exported.edits[-1])
+        self.assertEqual(
+            compat.db.get("LoaderMod", "loaded_modules", {}).get("FromUrlMod"),
+            url,
+        )
+        # Simulate a restart: startup must not wipe the saved download URL.
+        loader_mod.update_modules_in_db()
+        self.assertEqual(
+            compat.db.get("LoaderMod", "loaded_modules", {}).get("FromUrlMod"),
+            url,
+        )
+
+    async def test_loader_restrictor_blocks_module_installs(self):
+        from src.compatibility.heroku.builtin.loader import MODULE_LOADING_FAILED
+
+        compat = await self.start()
+        loader_mod = next(
+            m for m in compat.modules.modules if m.__class__.__name__ == "LoaderMod"
+        )
+        inline = loader_mod.inline
+        previous_complete = inline.init_complete
+        inline.init_complete = True
+        inline.bot_username = "TeleSenderBot"
+        try:
+            source = textwrap.dedent(
+                '''
+                from heroku import loader
+
+                class GatedMod(loader.Module):
+                    strings = {"name": "Gated"}
+                '''
+            )
+
+            for cmd in ("dlmodcmd", "loadmodcmd"):
+                message = FakeMessage(f".{cmd}", client=compat.client)
+                message._reply = FakeReply(text=source)
+                await getattr(loader_mod, cmd)(message)
+                self.assertIn("complete the test", message.edits[-1])
+            self.assertNotIn("GatedMod", compat.list_modules())
+
+            message = FakeMessage(".dlmod", client=compat.client)
+            self.assertEqual(
+                await loader_mod.download_and_install("anything", message),
+                MODULE_LOADING_FAILED,
+            )
+            self.assertIn("complete the test", message.edits[-1])
+
+            compat.db.set("LoaderRestrictor", "passed", True)
+
+            message = FakeMessage(".dlmod", client=compat.client)
+            message._reply = FakeReply(text=source)
+            await loader_mod.dlmodcmd(message)
+            self.assertIn("GatedMod", compat.list_modules())
+        finally:
+            inline.init_complete = previous_complete
+
     async def test_lm_supports_common_module_shapes(self):
         compat = await self.start()
         loader_mod = next(

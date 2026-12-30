@@ -1,4 +1,4 @@
-"""``.dlmod`` / ``.loadmod`` / ``.unloadmod`` / repo management commands.
+"""``.dlmod`` / ``.loadmod`` / ``.ml`` / ``.unloadmod`` / repo management commands.
 
 These commands operate on the *Heroku* module registry only.  TeleSender's own
 plugin loader is never touched.
@@ -7,6 +7,9 @@ plugin loader is never touched.
 from __future__ import annotations
 
 import asyncio
+import difflib
+import inspect
+import io
 import logging
 import os
 import re
@@ -90,15 +93,51 @@ class LoaderMod(loader.Module):
         self.fully_loaded = True
         self.update_modules_in_db()
 
+    async def _check_pass(self, message) -> bool:
+        """Block third-party module installs until LoaderRestrictor is passed."""
+        if self._db.get("LoaderRestrictor", "passed", False):
+            return False
+
+        inline = getattr(self, "inline", None)
+        if not getattr(inline, "init_complete", False):
+            # Do not soft-lock installs when the inline bot is unavailable.
+            return False
+
+        await utils.answer(
+            message,
+            self.strings["verify_required"].format(inline.bot_username),
+        )
+        return True
+
     def update_modules_in_db(self):
         """Persist the mapping of loaded modules to their origins."""
-        self.set(
-            "loaded_modules",
+        previous = self.get("loaded_modules", {})
+        known_urls = (
             {
-                module.__class__.__name__: getattr(module, "__origin__", "<core>")
-                for module in self.allmodules.modules
-            },
+                name: origin
+                for name, origin in previous.items()
+                if isinstance(origin, str)
+                and origin.startswith(("http://", "https://"))
+            }
+            if isinstance(previous, dict)
+            else {}
         )
+        origins = {}
+        for module in self.allmodules.modules:
+            name = module.__class__.__name__
+            origin = getattr(module, "__origin__", "<core>")
+            if isinstance(origin, str) and origin.startswith(("http://", "https://")):
+                known_urls[name] = origin
+            origins[name] = known_urls.get(name, origin)
+        self.set("loaded_modules", origins)
+
+    def _remember_origin(self, class_name: str, url: str) -> None:
+        """Keep the download URL so ``.ml`` can show the install command."""
+        loaded = self.get("loaded_modules", {})
+        if not isinstance(loaded, dict):
+            loaded = {}
+        loaded[class_name] = url
+        self.set("loaded_modules", loaded)
 
     def _modules_dir(self) -> Path:
         return Path(getattr(loader, "LOADED_MODULES_DIR", "modules/heroku"))
@@ -414,6 +453,9 @@ class LoaderMod(loader.Module):
 
         Returns :data:`MODULE_LOADING_SUCCESS` or :data:`MODULE_LOADING_FAILED`.
         """
+        if await self._check_pass(message):
+            return MODULE_LOADING_FAILED
+
         try:
             module_name = (module_name or "").strip()
             blob_link = False
@@ -728,6 +770,9 @@ class LoaderMod(loader.Module):
         await self._dlmod(message)
 
     async def _dlmod(self, message):
+        if await self._check_pass(message):
+            return
+
         raw = utils.get_args_raw(message)
         name_hint = None
         match = re.search(r"(?:^|\s)-n\s+(\S+)", raw)
@@ -743,6 +788,8 @@ class LoaderMod(loader.Module):
                 "<string>",
                 install_deps=True,
             )
+            if raw.startswith(("http://", "https://")):
+                self._remember_origin(instance.__class__.__name__, raw)
             await utils.answer(
                 message,
                 f"✅ Loaded <b>{utils.escape_html(instance.__class__.__name__)}</b>",
@@ -766,6 +813,9 @@ class LoaderMod(loader.Module):
         await self._loadmod(message)
 
     async def _loadmod(self, message):
+        if await self._check_pass(message):
+            return
+
         try:
             raw = utils.get_args_raw(message).strip()
             source, suggested = await self._read_source(message, raw)
@@ -780,6 +830,8 @@ class LoaderMod(loader.Module):
             instance = await self._load_source(
                 message, source, suggested, origin, install_deps=True
             )
+            if raw.startswith(("http://", "https://")):
+                self._remember_origin(instance.__class__.__name__, raw)
             await utils.answer(
                 message,
                 f"✅ Loaded <b>{utils.escape_html(instance.__class__.__name__)}</b>",
@@ -789,6 +841,100 @@ class LoaderMod(loader.Module):
                 message,
                 f"❌ <b>Failed to load module:</b> {utils.escape_html(str(exc))}",
             )
+
+    @loader.command()
+    @loader.owner
+    async def mlcmd(self, message):
+        """<module> - Send module as a file"""
+        args = utils.get_args_raw(message).strip()
+        if not args:
+            await utils.answer(
+                message,
+                self.strings["args"].format(
+                    prefix=utils.escape_html(self.get_prefix())
+                ),
+            )
+            return
+
+        await utils.answer(message, self.strings["ml_load_module"])
+
+        modules = [
+            (module, str(module.strings("name")), module.__class__.__name__)
+            for module in self.allmodules.modules
+            if module is not None
+        ]
+
+        exact = True
+        match = next(
+            (
+                entry
+                for entry in modules
+                if args.lower() in {entry[1].lower(), entry[2].lower()}
+            ),
+            None,
+        )
+        if match is None:
+            match = next(
+                reversed(
+                    sorted(
+                        modules,
+                        key=lambda entry: difflib.SequenceMatcher(
+                            None, args.lower(), entry[1].lower()
+                        ).ratio(),
+                    )
+                ),
+                None,
+            )
+            exact = False
+
+        if match is None:
+            await utils.answer(message, self.strings["404"])
+            return
+
+        module, class_name, _ = match
+        source = getattr(module, "__source__", None)
+        if source is None:
+            sys_module = inspect.getmodule(module)
+            source = getattr(getattr(sys_module, "__loader__", None), "data", None)
+        if isinstance(source, str):
+            module_data = source.encode("utf-8")
+        elif isinstance(source, (bytes, bytearray)):
+            module_data = bytes(source)
+        else:
+            await utils.answer(message, self.strings["404"])
+            return
+
+        module_doc = module_data.decode("utf-8", errors="ignore")
+        if any(
+            line.replace(" ", "").lower() == "#scope:no_ml"
+            for line in module_doc.splitlines()
+        ):
+            await utils.answer(
+                message,
+                self.strings["no_ml"].format(utils.escape_html(class_name)),
+            )
+            return
+
+        link = getattr(module, "__origin__", "<core>")
+        if not utils.check_url(link):
+            loaded = self.get("loaded_modules", {})
+            if isinstance(loaded, dict):
+                link = loaded.get(module.__class__.__name__, link)
+        not_exact = "" if exact else self.strings["not_exact"]
+        text = self.strings[
+            "link" if utils.check_url(link) else "file"
+        ].format(
+            class_name=utils.escape_html(class_name),
+            url=utils.escape_html(link),
+            not_exact=not_exact,
+            prefix=utils.escape_html(self.get_prefix()),
+        )
+
+        file = io.BytesIO(module_data)
+        file.name = f"{self._clean_name(class_name)}.py"
+        file.seek(0)
+
+        await utils.answer(message, text, file=file)
 
     @loader.command()
     @loader.owner
