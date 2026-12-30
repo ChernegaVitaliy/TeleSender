@@ -32,9 +32,6 @@ dependencies = [
 test = [
     "aiohttp-jinja2>=1.6.0",
 ]
-system = [
-    "psutil>=6.0.0",
-]
 
 [project.scripts]
 TeleSender = "main:main"

@@ -7,6 +7,8 @@
 import contextlib
 import logging
 import os
+import shutil
+import sys
 import time
 from datetime import timedelta
 
@@ -140,20 +142,99 @@ def formatted_uptime() -> str:
     return time_formatted
 
 
+def _read_proc_rss_bytes(pid: int) -> int:
+    # /proc/<pid>/statm: size resident shared ... in pages
+    try:
+        with open(f"/proc/{pid}/statm", "r", encoding="utf-8") as f:
+            parts = f.read().split()
+        if len(parts) >= 2:
+            return int(parts[1]) * os.sysconf("SC_PAGE_SIZE")
+    except Exception:
+        pass
+    try:
+        with open(f"/proc/{pid}/status", "r", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("VmRSS:"):
+                    return int(line.split()[1]) * 1024
+    except Exception:
+        pass
+    return 0
+
+
+def _proc_children(pid: int) -> list[int]:
+    children = []
+    try:
+        for name in os.listdir("/proc"):
+            if not name.isdigit():
+                continue
+            try:
+                with open(f"/proc/{name}/stat", "r", encoding="utf-8") as f:
+                    stat = f.read()
+                # comm may contain spaces/parens; ppid is field 4 after ") "
+                rparen = stat.rfind(") ")
+                if rparen == -1:
+                    continue
+                rest = stat[rparen + 2 :].split()
+                ppid = int(rest[1])
+            except Exception:
+                continue
+            if ppid == pid:
+                children.append(int(name))
+    except Exception:
+        pass
+    return children
+
+
+def _process_tree_pids(root_pid: int) -> list[int]:
+    seen = set()
+    stack = [root_pid]
+    result = []
+    while stack:
+        pid = stack.pop()
+        if pid in seen:
+            continue
+        seen.add(pid)
+        result.append(pid)
+        stack.extend(_proc_children(pid))
+    return result
+
+
 def get_ram_usage() -> float:
     """Returns current process tree memory usage in MB"""
     try:
-        import psutil
+        total = 0
+        for pid in _process_tree_pids(os.getpid()):
+            total += _read_proc_rss_bytes(pid)
+        if total:
+            return round(total / (1024 * 1024), 1)
     except Exception:
-        return 0
+        pass
+    # Fallback for non-/proc platforms
     try:
-        current_process = psutil.Process(os.getpid())
-        mem = current_process.memory_info()[0] / 2.0**20
-        for child in current_process.children(recursive=True):
-            mem += child.memory_info()[0] / 2.0**20
-        return round(mem, 1)
+        import resource
+
+        rss_kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        # Linux reports KB, macOS reports bytes
+        if sys.platform == "darwin":
+            return round(rss_kb / (1024 * 1024), 1)
+        return round(rss_kb / 1024, 1)
     except Exception:
         return 0
+
+
+def _read_proc_meminfo() -> dict[str, int]:
+    """Read /proc/meminfo values in kB."""
+    info = {}
+    try:
+        with open("/proc/meminfo", "r", encoding="utf-8") as f:
+            for line in f:
+                key, _, rest = line.partition(":")
+                parts = rest.split()
+                if parts and parts[0].isdigit():
+                    info[key.strip()] = int(parts[0])
+    except Exception:
+        pass
+    return info
 
 
 def get_ram_usage_system() -> dict:
@@ -161,17 +242,19 @@ def get_ram_usage_system() -> dict:
     Get system-wide RAM usage information
     :return: Dictionary with used, total in MB and percent
     """
-    try:
-        import psutil
-
-        vm = psutil.virtual_memory()
+    mem = _read_proc_meminfo()
+    total = mem.get("MemTotal")
+    available = mem.get("MemAvailable")
+    if total:
+        if available is None:
+            available = mem.get("MemFree", 0) + mem.get("Buffers", 0) + mem.get("Cached", 0)
+        used = max(total - available, 0)
         return {
-            "percent": round(vm.percent, 1),
-            "used": round(vm.used / 1024 / 1024),
-            "total": round(vm.total / 1024 / 1024),
+            "percent": round(used * 100.0 / total, 1),
+            "used": round(used / 1024),
+            "total": round(total / 1024),
         }
-    except Exception:
-        return {"error": "Failed to get RAM usage"}
+    return {"error": "Failed to get RAM usage"}
 
 
 def get_swap_usage() -> dict:
@@ -179,42 +262,57 @@ def get_swap_usage() -> dict:
     Get swap usage information
     :return: Dictionary with used, total in MB and percent, or error string
     """
-    try:
-        import psutil
-
-        swap = psutil.swap_memory()
-        if swap.total == 0:
-            return {"error": "Swap is not configured on this system"}
-        return {
-            "percent": round(swap.percent, 1),
-            "used": round(swap.used / 1024 / 1024),
-            "total": round(swap.total / 1024 / 1024),
-        }
-    except Exception:
+    mem = _read_proc_meminfo()
+    total = mem.get("SwapTotal")
+    free = mem.get("SwapFree")
+    if total is None or free is None:
         return {"error": "Failed to get swap usage"}
+    if total == 0:
+        return {"error": "Swap is not configured on this system"}
+    used = total - free
+    return {
+        "percent": round(used * 100.0 / total, 1),
+        "used": round(used / 1024),
+        "total": round(total / 1024),
+    }
+
+
+def _read_proc_cpu_total() -> tuple[int, int] | None:
+    try:
+        with open("/proc/stat", "r", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("cpu "):
+                    parts = [int(x) for x in line.split()[1:]]
+                    idle = parts[3] + (parts[4] if len(parts) > 4 else 0)
+                    total = sum(parts)
+                    return total, idle
+    except Exception:
+        pass
+    return None
 
 
 def get_cpu_usage():
     """
-    Get CPU usage percentage using system-wide metrics
-    Falls back to psutil.cpu_percent() to avoid /proc/stat permission issues
+    Get CPU usage percentage using /proc/stat.
     """
+    first = _read_proc_cpu_total()
+    if first is None:
+        return "N/A"
     try:
-        import psutil
+        time.sleep(0.1)
     except Exception:
         return "N/A"
-
-    try:
-        cpu_percent = psutil.cpu_percent(interval=0.1)
-        return f"{cpu_percent:.2f}"
-    except PermissionError:
-        try:
-            cpu_percent = psutil.cpu_percent(interval=0)
-            return f"{cpu_percent:.2f}" if cpu_percent != 0 else "0.00"
-        except Exception:
-            return "N/A"
-    except Exception:
+    second = _read_proc_cpu_total()
+    if second is None:
         return "N/A"
+    total_delta = second[0] - first[0]
+    idle_delta = second[1] - first[1]
+    if total_delta <= 0:
+        return "0.00"
+    usage = (total_delta - idle_delta) * 100.0 / total_delta
+    if usage < 0:
+        usage = 0.0
+    return f"{usage:.2f}"
 
 
 init_ts = time.perf_counter()
@@ -242,14 +340,12 @@ def get_disk_usage() -> dict:
     :return: Dictionary with total, used, free in GB
     """
     try:
-        import psutil
-
-        disk = psutil.disk_usage("/")
+        disk = shutil.disk_usage("/")
         return {
             "total": round(disk.total / (1024**3), 2),
             "used": round(disk.used / (1024**3), 2),
             "free": round(disk.free / (1024**3), 2),
-            "percent": disk.percent,
+            "percent": round(disk.used * 100.0 / disk.total, 1) if disk.total else 0,
         }
     except Exception:
         return {"total": 0, "used": 0, "free": 0, "percent": 0}

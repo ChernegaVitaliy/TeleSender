@@ -52,18 +52,35 @@ def is_port_open(host: str, port: int) -> bool:
 
 def get_network_interfaces() -> dict[str, str]:
     """
-    Get network interfaces and their IP addresses
+    Get network interfaces and their IP addresses (stdlib /proc, no psutil).
     :return: Dictionary of interface: IP
     """
-    import psutil
+    import fcntl
+    import struct
 
+    interfaces: dict[str, str] = {}
     try:
-        interfaces = {}
-        for name, addrs in psutil.net_if_addrs().items():
-            for addr in addrs:
-                if addr.family == socket.AF_INET:
-                    interfaces[name] = addr.address
-                    break
-        return interfaces
+        with open("/proc/net/dev", "r", encoding="utf-8") as f:
+            names = [
+                line.split(":", 1)[0].strip()
+                for line in f.readlines()[2:]
+                if ":" in line
+            ]
     except Exception:
         return {}
+
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        for name in names:
+            try:
+                packed = fcntl.ioctl(
+                    sock.fileno(),
+                    0x8915,  # SIOCGIFADDR
+                    struct.pack("256s", name.encode("utf-8")[:15]),
+                )
+                interfaces[name] = socket.inet_ntoa(packed[20:24])
+            except Exception:
+                continue
+    finally:
+        sock.close()
+    return interfaces

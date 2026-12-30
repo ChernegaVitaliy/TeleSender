@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import getpass
+import os
 import platform as lib_platform
 import re
 import time
@@ -57,23 +58,11 @@ class TeleSenderInfoMod(loader.Module):
             pass
         return self.strings.get("non_detectable", "N/A")
 
-    def _get_ram_usage(self):
-        try:
-            import psutil
-
-            process = psutil.Process()
-            memory = process.memory_info().rss
-            for child in process.children(recursive=True):
-                try:
-                    memory += child.memory_info().rss
-                except psutil.NoSuchProcess:
-                    pass
-            return f"{memory / 1024 / 1024:.2f} MB"
-        except Exception:
-            ram = utils.get_ram_usage()
-            if ram:
-                return f"{ram} MB"
-            return "N/A"
+    def _get_ram_usage(self) -> str:
+        ram = utils.get_ram_usage()
+        if ram:
+            return f"{ram:.2f} MB"
+        return "N/A"
 
     def _get_cpu_usage(self) -> str:
         value = utils.get_cpu_usage()
@@ -82,15 +71,10 @@ class TeleSenderInfoMod(loader.Module):
         return str(value)
 
     def _get_cpu_info(self) -> str:
-        try:
-            import psutil
-
-            return (
-                f"{psutil.cpu_count(logical=False)} ({psutil.cpu_count()}) core(-s); "
-                f"{psutil.cpu_percent()}% total"
-            )
-        except Exception:
+        cores = os.cpu_count()
+        if not cores:
             return "N/A"
+        return f"{cores} core(-s); {utils.get_cpu_usage()}% total"
 
     def _get_update_status(self):
         try:
