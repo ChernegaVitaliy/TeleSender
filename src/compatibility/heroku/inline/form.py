@@ -426,6 +426,7 @@ class Form(InlineUnit):
         return msg
 
     async def _form_inline_handler(self: "InlineManager", inline_query):
+        logger.debug("Form inline query: %r", inline_query.query)
         try:
             query = inline_query.query.split()[0]
         except IndexError:

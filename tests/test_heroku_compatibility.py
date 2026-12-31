@@ -186,6 +186,10 @@ class FakeClient:
         self.sent = []
         self.edited = []
         self.deleted = []
+        self.messages = []
+
+    async def get_messages(self, *args, **kwargs):
+        return self.messages
 
     async def get_me(self):
         return FakeMe(self.user_id)
@@ -1462,6 +1466,97 @@ class TestRuntime(CompatTestCase):
         finally:
             await compat.stop()
         self.assertEqual(host_inline.matchers, [])
+
+    async def test_inline_query_arbitration_for_input_buttons(self):
+        bot_client = FakeBotClient()
+        client = FakeClient()
+        host_inline = FakeHostInline(bot_client)
+        compat = self.HerokuCompatibility(
+            client,
+            base_path=self.base_path,
+            modules_dir=self.modules_dir,
+            allowed_users=[123],
+            owner_id=123,
+            inline_manager=host_inline,
+        )
+        await compat.start()
+        try:
+            matcher = host_inline.matchers[0]
+            # Emulate a form with an input button whose switch_query token is not
+            # a registered inline handler and not a unit id.
+            token = "AbC123token"
+            compat.modules.inline._units["some-form"] = {
+                "type": "form",
+                "chat": 123,
+                "message_id": 42,
+                "buttons": [
+                    [
+                        {
+                            "text": "Enter",
+                            "input": "Phone",
+                            "_switch_query": token,
+                            "handler": lambda *a, **k: None,
+                        }
+                    ]
+                ],
+            }
+            self.assertTrue(matcher(token))
+            self.assertFalse(matcher("unknown-token"))
+
+            # Simulate Telegram chosen-inline result with a string msg_id.
+            from herokutl.tl.types import UpdateBotInlineSend
+
+            real = UpdateBotInlineSend(
+                id=10,
+                user_id=123,
+                query=f"{token} 12345",
+                msg_id="INLINE_MSG_ID_STRING",
+                geo=None,
+            )
+            captured = {}
+
+            async def handler(call, value, *a, **k):
+                captured["value"] = value
+                captured["msg_id"] = call.inline_message_id
+                captured["unit_id"] = call.unit_id
+
+            compat.modules.inline._units["some-form"]["buttons"][0][0][
+                "handler"
+            ] = handler
+            await compat.modules.inline._chosen_inline_handler(real)
+            self.assertEqual(captured.get("value"), "12345")
+            self.assertEqual(captured.get("msg_id"), "INLINE_MSG_ID_STRING")
+            self.assertEqual(captured.get("unit_id"), "some-form")
+            # The old form message is replaced by the edited inline message, so
+            # the stale copy in chat must be deleted.
+            self.assertEqual(client.deleted[-1][0], (123, [42]))
+
+            # Telegram sends msg_id=None for results chosen via
+            # switch_inline_query_current_chat. Then the placeholder remains as
+            # a regular chat message and must be deleted explicitly.
+            client.deleted.clear()
+            client.messages = [
+                types.SimpleNamespace(
+                    id=99,
+                    raw_text=(
+                        "🔄 Transferring value to userbot...\n"
+                        "This message will be deleted automatically"
+                    ),
+                ),
+                types.SimpleNamespace(id=100, raw_text="Код надіслано"),
+            ]
+            real_no_msg_id = UpdateBotInlineSend(
+                id=11,
+                user_id=123,
+                query=f"{token} 67890",
+                msg_id=None,
+                geo=None,
+            )
+            await compat.modules.inline._chosen_inline_handler(real_no_msg_id)
+            self.assertEqual(captured.get("value"), "67890")
+            self.assertEqual(client.deleted[-1][0], (123, 99))
+        finally:
+            await compat.stop()
 
     async def test_callback_query_arbitration_for_heroku_units(self):
         bot_client = FakeBotClient()

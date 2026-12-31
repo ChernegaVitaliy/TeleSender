@@ -1,3 +1,4 @@
+import contextlib
 import logging
 import secrets
 import typing
@@ -253,14 +254,21 @@ class _CallbackMixin:
         self.sender_id = call.sender_id
         self.chat_id = call.chat_id
         self.message_id = call.message_id
-        self.inline_message_id = (
-            call.query.msg_id
-            if isinstance(
-                getattr(call.query, "msg_id", None),
-                (types.InputBotInlineMessageID, types.InputBotInlineMessageID64),
-            )
-            else None
-        )
+        msg_id = getattr(call.query, "msg_id", None)
+        if isinstance(msg_id, (bytes, bytearray)):
+            with contextlib.suppress(UnicodeDecodeError):
+                msg_id = msg_id.decode()
+        if isinstance(
+            msg_id,
+            (
+                types.InputBotInlineMessageID,
+                types.InputBotInlineMessageID64,
+                str,
+            ),
+        ) and msg_id:
+            self.inline_message_id = msg_id
+        else:
+            self.inline_message_id = None
         self.message = _MessageProxy(
             inline_manager,
             chat_id=call.chat_id,

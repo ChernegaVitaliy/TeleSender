@@ -353,6 +353,14 @@ class Events(InlineUnit):
         if not isinstance(chosen_inline_query, UpdateBotInlineSend):
             return
 
+        logger.debug(
+            "Chosen inline query: id=%s user=%s query=%r msg_id=%r",
+            chosen_inline_query.id,
+            chosen_inline_query.user_id,
+            chosen_inline_query.query,
+            chosen_inline_query.msg_id,
+        )
+
         if pre_edit := self._pre_edits.pop(chosen_inline_query.id, None):
             if chosen_inline_query.msg_id:
                 await asyncio.sleep(0.3)
@@ -391,6 +399,11 @@ class Events(InlineUnit):
                     + self._client.dispatcher.security._owner
                     + unit.get("always_allow", [])
                 ):
+                    logger.debug(
+                        "Matched input button for unit %s: handler=%r",
+                        unit_id,
+                        button.get("handler"),
+                    )
                     query = query.split(maxsplit=1)[1] if len(query.split()) > 1 else ""
 
                     class ChosenInlineCall:
@@ -408,7 +421,7 @@ class Events(InlineUnit):
                             return None
 
                     try:
-                        return await button["handler"](
+                        result = await button["handler"](
                             InlineCall(
                                 ChosenInlineCall(chosen_inline_query), self, unit_id
                             ),
@@ -421,6 +434,73 @@ class Events(InlineUnit):
                             "Exception while running chosen query watcher!"
                         )
                         return
+
+                    unit = self._units.get(unit_id)
+                    chat = unit.get("chat") if isinstance(unit, dict) else None
+                    msg_id = getattr(chosen_inline_query, "msg_id", None)
+
+                    if msg_id and isinstance(unit, dict) and unit.get("message_id"):
+                        # Telegram gave us the inline message ID of the
+                        # "Transferring value..." result, so the handler edited
+                        # that message into the next prompt. Remove the stale
+                        # original form message so both copies don't remain.
+                        logger.debug(
+                            "Deleting stale form message %s in %s for unit %s",
+                            unit.get("message_id"),
+                            chat,
+                            unit_id,
+                        )
+                        try:
+                            await self._client.delete_messages(
+                                chat,
+                                [unit.get("message_id")],
+                            )
+                        except Exception:
+                            logger.warning(
+                                "Failed to delete stale form message for unit %s",
+                                unit_id,
+                                exc_info=True,
+                            )
+                    elif chat:
+                        # For switch_inline_query_current_chat results Telegram
+                        # often sends updateBotInlineSend with msg_id=None; the
+                        # placeholder then stays as a regular chat message while
+                        # the handler edits the original form instead.
+                        await self._delete_input_placeholders(chat)
+
+                    return result
+
+    async def _delete_input_placeholders(self: "InlineManager", chat) -> None:
+        """Delete leftover "Transferring value..." messages in `chat`."""
+
+        try:
+            messages = await self._client.get_messages(chat, limit=10)
+        except Exception:
+            logger.debug(
+                "Failed to fetch recent messages for placeholder cleanup",
+                exc_info=True,
+            )
+            return
+
+        for msg in messages or []:
+            text = getattr(msg, "raw_text", None) or getattr(msg, "message", "") or ""
+            if "Transferring value to userbot" not in text:
+                continue
+
+            logger.debug(
+                "Deleting input placeholder message %s in %s",
+                getattr(msg, "id", None),
+                chat,
+            )
+            try:
+                await self._client.delete_messages(chat, getattr(msg, "id"))
+            except Exception:
+                logger.warning(
+                    "Failed to delete input placeholder message %s in %s",
+                    getattr(msg, "id", None),
+                    chat,
+                    exc_info=True,
+                )
 
     async def _query_help(self: "InlineManager", inline_query: InlineQuery):
         _help = []

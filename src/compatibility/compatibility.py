@@ -422,7 +422,15 @@ class HerokuCompatibility:
         if first in getattr(inline, "_units", {}):
             return True
 
-        return first.lower() in handlers
+        if first.lower() in handlers:
+            return True
+
+        # Input-button switch_query tokens (inline form text inputs).
+        for button in self._iter_unit_buttons(inline):
+            if button.get("_switch_query") == first and "input" in button:
+                return True
+
+        return False
 
     async def _call_ready(self) -> None:
         try:

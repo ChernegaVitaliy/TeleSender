@@ -438,6 +438,7 @@ class TeleSenderWebMod(loader.Module):
         self, call, data, client, phone, user, is_switch: bool = False
     ):
         register_secret(data)
+        data = (data or "").strip().replace(" ", "").replace("-", "")
         _code_markup = {
             "text": self.strings["enter_code"],
             "input": self.strings["login_code"],
@@ -449,19 +450,10 @@ class TeleSenderWebMod(loader.Module):
                 is_switch,
             ),
         }
-        if not data or len(data) != 5:
+        if not data or not data.isdigit() or not (5 <= len(data) <= 6):
             await utils.answer(
                 call,
                 self.strings["invalid_code"],
-                reply_markup=_code_markup,
-                always_allow=[user.id],
-            )
-            return
-
-        if any(c not in string.digits for c in data):
-            await utils.answer(
-                call,
-                self.strings["invalid_code_digits"],
                 reply_markup=_code_markup,
                 always_allow=[user.id],
             )
