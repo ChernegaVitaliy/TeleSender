@@ -18,6 +18,7 @@ from urllib.parse import urlparse
 from core import PluginLoader, PluginRegistry
 from core.localization import CoreLocalization
 from src.config.config import config
+from src.services.plugin_installer import install_from_source
 from src.services.translator import lang
 
 PLUGIN_NAME_RE = re.compile(r"^[A-Za-z0-9_-]+$")
@@ -715,110 +716,20 @@ class PluginService:
                 await self.load_plugin(name)
             return {"status": "error", "error": str(e)}
 
-    def _install_plugin_sync(self, source: str):
-        source = validate_plugin_source(source)
-
+    async def install_plugin(self, source: str, *, overwrite: bool = True) -> Dict[str, Any]:
+        """Installs a plugin from a Git URL or local directory, then loads it."""
         plugins_dir = (
-            getattr(self.loader, "writable_dir", None)
-            if self.loader
-            else config.plugins_external_dir
+            getattr(self.loader, "writable_dir", None) if self.loader else None
         ) or config.plugins_external_dir
-        os.makedirs(plugins_dir, exist_ok=True)
-
-        if source.startswith(("http://", "https://", "git@")):
-            git_bin = shutil.which("git")
-            if not git_bin:
-                raise RuntimeError(lang.get("messages.plugins_git_not_found", "Git is not installed"))
-
-            with tempfile.TemporaryDirectory() as tmpdir:
-                repo_dir = os.path.join(tmpdir, "repo")
-                env = os.environ.copy()
-                env["GIT_TERMINAL_PROMPT"] = "0"
-                env["GIT_ALLOW_PROTOCOL"] = "https:http:ssh"
-                network_args, network_env = self._git_network_args(source)
-                if network_env.get("GIT_SSH_COMMAND"):
-                    env["GIT_SSH_COMMAND"] = str(network_env["GIT_SSH_COMMAND"])
-                cmd = [git_bin, "-c", "http.followRedirects=false", *network_args, "clone", "--depth", "1", "--single-branch", "--", source, repo_dir]
-                result = subprocess.run(
-                    cmd,
-                    capture_output=True,
-                    text=True,
-                    timeout=120,
-                    env=env,
-                )
-                if result.returncode != 0:
-                    error = (result.stderr or result.stdout or "").strip()
-                    raise RuntimeError(error or f"git clone failed ({result.returncode})")
-
-                manifest_found = None
-                for root, _dirs, files in os.walk(repo_dir):
-                    if "manifest.json" in files and "plugin.py" in files:
-                        manifest_found = root
-                        break
-
-                if not manifest_found:
-                    raise ValueError(lang.get(
-                        "messages.plugins_manifest_missing",
-                        "manifest.json or plugin.py not found in repository",
-                    ))
-
-                manifest_path = os.path.join(manifest_found, "manifest.json")
-                with open(manifest_path, "r", encoding="utf-8") as f:
-                    manifest = json.load(f)
-
-                name = str(manifest.get("name") or os.path.basename(source.rstrip("/"))).replace(".git", "")
-                if not PLUGIN_NAME_RE.fullmatch(name):
-                    raise ValueError(lang.get(
-                        "web.errors.invalid_plugin_name",
-                        "Invalid plugin name. Use only letters, digits, _ and -",
-                    ))
-
-                target_dir = os.path.join(plugins_dir, name)
-                # Remove existing plugin directory to allow reinstall/overwrite
-                if os.path.exists(target_dir):
-                    shutil.rmtree(target_dir)
-
-                if os.path.abspath(manifest_found) == os.path.abspath(repo_dir):
-                    shutil.move(repo_dir, target_dir)
-                else:
-                    shutil.copytree(
-                        manifest_found,
-                        target_dir,
-                        ignore=shutil.ignore_patterns(".github", "__pycache__", "*.pyc"),
-                    )
-
-                return name, manifest.get("version", "?")
-
-        if os.path.isdir(source):
-            name = os.path.basename(os.path.abspath(source))
-            if not PLUGIN_NAME_RE.fullmatch(name):
-                raise ValueError(lang.get(
-                    "web.errors.invalid_plugin_name",
-                    "Invalid plugin name. Use only letters, digits, _ and -",
-                ))
-            target_dir = os.path.join(plugins_dir, name)
-            # Remove existing plugin directory to allow reinstall/overwrite
-            if os.path.exists(target_dir):
-                shutil.rmtree(target_dir)
-            shutil.copytree(
-                source,
-                target_dir,
-                ignore=shutil.ignore_patterns(".github", "__pycache__", "*.pyc"),
-            )
-            version = "?"
-            manifest_path = os.path.join(target_dir, "manifest.json")
-            try:
-                with open(manifest_path, "r", encoding="utf-8") as f:
-                    version = json.load(f).get("version", "?")
-            except Exception:
-                pass
-            return name, version
-
-        raise ValueError(lang.get("messages.plugins_invalid_source", "Invalid path or URL"))
-
-    async def install_plugin(self, source: str) -> Dict[str, Any]:
-        """Clones or copies a plugin from a Git URL or local directory, then loads it."""
-        name, version = await asyncio.to_thread(self._install_plugin_sync, source)
-        loaded = await self.load_plugin(name)
+        plugin = await asyncio.to_thread(
+            install_from_source, source, plugins_dir, overwrite=overwrite
+        )
+        loaded = await self.load_plugin(plugin.name)
         self._invalidate_web_caches()
-        return {"status": "installed", "name": name, "version": version, "loaded": loaded}
+        return {
+            "status": "installed",
+            "name": plugin.name,
+            "version": plugin.version,
+            "loaded": loaded,
+            "from_subdirectory": plugin.from_subdirectory,
+        }

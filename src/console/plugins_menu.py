@@ -5,8 +5,6 @@
 import json
 import os
 import shutil
-import subprocess
-import tempfile
 from src.config.config import config
 from src.console.input_helper import InputHelper
 from src.services.database_service import Colors, print_color
@@ -264,68 +262,21 @@ class PluginsMenu:
         if not url:
             return
         print_color(lang.get("messages.plugins_installing", "Installing plugin..."), Colors.CYAN)
-        os.makedirs(config.plugins_external_dir, exist_ok=True)
-        if url.startswith("http://") or url.startswith("https://") or url.startswith("git@"):
-            try:
-                from src.services.plugin_service import PluginService, validate_plugin_source
-                url = validate_plugin_source(url)
-                env = os.environ.copy()
-                env["GIT_TERMINAL_PROMPT"] = "0"
-                env["GIT_ALLOW_PROTOCOL"] = "https:http:ssh"
-                network_args, network_env = PluginService._git_network_args(url)
-                if network_env.get("GIT_SSH_COMMAND"):
-                    env["GIT_SSH_COMMAND"] = str(network_env["GIT_SSH_COMMAND"])
-                with tempfile.TemporaryDirectory() as tmpdir:
-                    repo_dir = os.path.join(tmpdir, "repo")
-                    cmd = ["git", "-c", "http.followRedirects=false", *network_args, "clone", "--depth", "1", "--single-branch", "--", url, repo_dir]
-                    subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=120, env=env)
-                    manifest_found = None
-                    for root, dirs, files in os.walk(repo_dir):
-                        if "manifest.json" in files and "plugin.py" in files:
-                            manifest_found = root
-                            break
-                    if manifest_found:
-                        with open(os.path.join(manifest_found, "manifest.json"), "r", encoding="utf-8") as f:
-                            m_data = json.load(f)
-                        p_name = m_data.get("name") or os.path.basename(url).replace(".git", "")
-                        target_dir = os.path.join(config.plugins_external_dir, p_name)
-                        if os.path.exists(target_dir):
-                            shutil.rmtree(target_dir)
+        if not self.plugin_service:
+            print_color(lang.get("messages.plugin_service_unavailable", "Plugin service unavailable"), Colors.RED)
+            return
 
-                        if os.path.abspath(manifest_found) == os.path.abspath(repo_dir):
-                            shutil.move(repo_dir, target_dir)
-                        else:
-                            shutil.copytree(
-                                manifest_found,
-                                target_dir,
-                                ignore=shutil.ignore_patterns(".github", "__pycache__", "*.pyc"),
-                            )
-                            print_color(lang.get("messages.plugins_subdir_no_updates", "Plugin is located in a subdirectory; git updates are not available"), Colors.YELLOW)
+        try:
+            result = await self.plugin_service.install_plugin(url)
+        except Exception as e:
+            print_color(lang.get("messages.plugins_install_folder_error", "Installation failed: {error}").format(error=e), Colors.RED)
+            return
 
-                        display_path = os.path.relpath(target_dir, config.plugins_root)
-                        print_color(lang.get("messages.plugins_installed_to", "Plugin installed to plugins/{path}").format(path=display_path), Colors.GREEN)
-                        if self.plugin_service:
-                            await self.plugin_service.load_plugin(p_name)
-                    else:
-                        print_color(lang.get("messages.plugins_manifest_missing", "manifest.json or plugin.py not found in repository"), Colors.RED)
-            except Exception as e:
-                print_color(lang.get("messages.plugins_install_folder_error", "Installation failed: {error}").format(error=e), Colors.RED)
-        elif os.path.isdir(url):
-            p_name = os.path.basename(os.path.abspath(url))
-            target_dir = os.path.join(config.plugins_external_dir, p_name)
-            if os.path.exists(target_dir):
-                shutil.rmtree(target_dir)
-            shutil.copytree(
-                url,
-                target_dir,
-                ignore=shutil.ignore_patterns(".github", "__pycache__", "*.pyc"),
-            )
-            display_path = os.path.relpath(target_dir, config.plugins_root)
-            print_color(lang.get("messages.plugins_copied_to", "Plugin copied to plugins/{path}").format(path=display_path), Colors.GREEN)
-            if self.plugin_service:
-                await self.plugin_service.load_plugin(p_name)
-        else:
-            print_color(lang.get("messages.plugins_invalid_source", "Invalid path or URL"), Colors.RED)
+        if result["from_subdirectory"]:
+            print_color(lang.get("messages.plugins_subdir_no_updates", "Plugin is located in a subdirectory; git updates are not available"), Colors.YELLOW)
+        target_dir = self.plugin_service.loader.get_plugin_path(result["name"])
+        display_path = os.path.relpath(str(target_dir), config.plugins_root) if target_dir else result["name"]
+        print_color(lang.get("messages.plugins_installed_to", "Plugin installed to plugins/{path}").format(path=display_path), Colors.GREEN)
 
     async def _update_plugin(self):
         name = (await InputHelper.get_input(lang.get("messages.plugins_update_enter", "Plugin name to update: "))).strip()

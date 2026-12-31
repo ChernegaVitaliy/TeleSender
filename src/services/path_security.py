@@ -29,6 +29,7 @@ def _is_relative_to(path: Path, base: Path) -> bool:
 def _configured_sensitive_paths() -> list[Path]:
     candidates = [
         PROJECT_ROOT / "data",
+        PROJECT_ROOT / config.data_dir,
         PROJECT_ROOT / ".env",
         PROJECT_ROOT / ".git",
     ]

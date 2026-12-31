@@ -2,18 +2,14 @@
 # -*- coding: utf-8 -*-
 """Web API routes for plugin management."""
 
-import asyncio
 import json
 import os
 import re
 import shutil
-import subprocess
-import tempfile
 from aiohttp import web
 
 from src.config.config import config
 from src.services.plugin_scaffold import create_plugin_scaffold
-from src.services.plugin_service import PluginService, validate_plugin_source
 from src.services.translator import lang
 from src.web.plugin_routes import get_pages_for_plugin, invalidate_web_caches
 
@@ -354,102 +350,6 @@ class PluginApiRoutes:
             "loaded": loaded,
         })
 
-    def _install_plugin_sync(self, source: str):
-        source = validate_plugin_source(source)
-        os.makedirs(config.plugins_external_dir, exist_ok=True)
-
-        if source.startswith(("http://", "https://", "git@")):
-            git_bin = shutil.which("git")
-            if not git_bin:
-                raise RuntimeError(lang.get("messages.plugins_git_not_found", "Git is not installed"))
-
-            with tempfile.TemporaryDirectory() as tmpdir:
-                repo_dir = os.path.join(tmpdir, "repo")
-                env = os.environ.copy()
-                env["GIT_TERMINAL_PROMPT"] = "0"
-                env["GIT_ALLOW_PROTOCOL"] = "https:http:ssh"
-                try:
-                    network_args, network_env = PluginService._git_network_args(source)
-                    if network_env.get("GIT_SSH_COMMAND"):
-                        env["GIT_SSH_COMMAND"] = str(network_env["GIT_SSH_COMMAND"])
-                except Exception as e:
-                    raise RuntimeError(f"Unsafe plugin repository URL: {e}")
-                cmd = [git_bin, "-c", "http.followRedirects=false", *network_args, "clone", "--depth", "1", "--single-branch", "--", source, repo_dir]
-                result = subprocess.run(
-                    cmd,
-                    capture_output=True,
-                    text=True,
-                    timeout=120,
-                    env=env,
-                )
-                if result.returncode != 0:
-                    error = (result.stderr or result.stdout or "").strip()
-                    raise RuntimeError(error or f"git clone failed ({result.returncode})")
-
-                manifest_found = None
-                for root, _dirs, files in os.walk(repo_dir):
-                    if "manifest.json" in files and "plugin.py" in files:
-                        manifest_found = root
-                        break
-
-                if not manifest_found:
-                    raise ValueError(lang.get(
-                        "messages.plugins_manifest_missing",
-                        "manifest.json or plugin.py not found in repository",
-                    ))
-
-                manifest_path = os.path.join(manifest_found, "manifest.json")
-                with open(manifest_path, "r", encoding="utf-8") as f:
-                    manifest = json.load(f)
-
-                name = str(manifest.get("name") or os.path.basename(source.rstrip("/"))).replace(".git", "")
-                if not PLUGIN_NAME_RE.fullmatch(name):
-                    raise ValueError(lang.get(
-                        "web.errors.invalid_plugin_name",
-                        "Invalid plugin name. Use only letters, digits, _ and -",
-                    ))
-
-                target_dir = os.path.join(config.plugins_external_dir, name)
-                if os.path.exists(target_dir):
-                    raise FileExistsError(name)
-
-                if os.path.abspath(manifest_found) == os.path.abspath(repo_dir):
-                    shutil.move(repo_dir, target_dir)
-                else:
-                    shutil.copytree(
-                        manifest_found,
-                        target_dir,
-                        ignore=shutil.ignore_patterns(".github", "__pycache__", "*.pyc"),
-                    )
-
-                return name, manifest.get("version", "?")
-
-        if os.path.isdir(source):
-            name = os.path.basename(os.path.abspath(source))
-            if not PLUGIN_NAME_RE.fullmatch(name):
-                raise ValueError(lang.get(
-                    "web.errors.invalid_plugin_name",
-                    "Invalid plugin name. Use only letters, digits, _ and -",
-                ))
-            target_dir = os.path.join(config.plugins_external_dir, name)
-            if os.path.exists(target_dir):
-                raise FileExistsError(name)
-            shutil.copytree(
-                source,
-                target_dir,
-                ignore=shutil.ignore_patterns(".github", "__pycache__", "*.pyc"),
-            )
-            version = "?"
-            manifest_path = os.path.join(target_dir, "manifest.json")
-            try:
-                with open(manifest_path, "r", encoding="utf-8") as f:
-                    version = json.load(f).get("version", "?")
-            except Exception:
-                pass
-            return name, version
-
-        raise ValueError(lang.get("messages.plugins_invalid_source", "Invalid path or URL"))
-
     async def install(self, request):
         service = self._ensure_plugin_service()
 
@@ -468,7 +368,7 @@ class PluginApiRoutes:
             )
 
         try:
-            name, version = await asyncio.to_thread(self._install_plugin_sync, source)
+            result = await service.install_plugin(source, overwrite=False)
         except FileExistsError as e:
             existing = str(e.args[0]) if e.args else source
             return self._plugin_error(
@@ -485,13 +385,12 @@ class PluginApiRoutes:
                 error=e,
             )
 
-        loaded = await service.load_plugin(name)
         invalidate_web_caches(self.bot)
         return web.json_response({
             "success": True,
-            "name": name,
-            "version": version,
-            "loaded": loaded,
+            "name": result["name"],
+            "version": result["version"],
+            "loaded": result["loaded"],
         })
 
     async def delete(self, request):

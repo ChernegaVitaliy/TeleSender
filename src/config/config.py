@@ -81,18 +81,21 @@ class Config:
         self.web_page_cache_size = int(os.getenv('WEB_PAGE_CACHE_SIZE', '128') or 0)
         self.web_page_cache_bytes = int(os.getenv('WEB_PAGE_CACHE_BYTES', str(16 * 1024 * 1024)) or 0)
 
+        # Runtime state. A relative path is resolved against the project root.
+        self.data_dir = os.getenv('DATA_DIR', '').strip() or 'data'
+
         # Database
-        self.db_path = os.getenv('DB_PATH', 'data/tasks.db')
+        self.db_path = os.getenv('DB_PATH', os.path.join(self.data_dir, 'tasks.db'))
 
         # Logging
-        self.log_file = os.getenv('LOG_FILE', 'data/telesender.log')
+        self.log_file = os.getenv('LOG_FILE', os.path.join(self.data_dir, 'telesender.log'))
         self.log_level = os.getenv('LOG_LEVEL', 'DEBUG').upper()
         self.log_console = os.getenv('LOG_CONSOLE', 'false').lower() == 'true'
         self.log_max_bytes = int(os.getenv('LOG_MAX_BYTES', str(10 * 1024 * 1024)))
         self.log_backup_count = int(os.getenv('LOG_BACKUP_COUNT', '5'))
 
         # Session
-        self.session_path = os.getenv('SESSION_PATH', 'data/session')
+        self.session_path = os.getenv('SESSION_PATH', os.path.join(self.data_dir, 'session'))
 
         # Directories
         self.plugins_root = os.getenv('PLUGINS_DIR', 'plugins')

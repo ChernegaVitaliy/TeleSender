@@ -45,13 +45,13 @@ class TunnelService:
     _RECONNECT_DELAY = 5.0
     _WATCH_INTERVAL = 5.0
 
-    _STATE_PATH = Path(__file__).resolve().parents[2] / "data" / "tunnel_state.json"
+    _STATE_PATH = Path(__file__).resolve().parents[2] / config.data_dir / "tunnel_state.json"
 
     # cloudflared must not write to a pipe owned by the bot: when the bot
     # exits the pipe is closed and the next write kills the tunnel with
     # SIGPIPE, which would rotate the hostname and log browsers out. A plain
     # log file keeps the process completely independent of its parent.
-    _LOG_PATH = Path(__file__).resolve().parents[2] / "data" / "cloudflared.log"
+    _LOG_PATH = Path(__file__).resolve().parents[2] / config.data_dir / "cloudflared.log"
 
     def __init__(
         self,

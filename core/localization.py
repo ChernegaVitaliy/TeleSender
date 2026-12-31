@@ -211,7 +211,8 @@ class CoreLocalization:
         return cls._instance
 
     def _initialize(self):
-        self.langs_dir = 'languages'
+        from src.config.config import config
+        self.langs_dir = config.languages_dir
         self.current_lang = 'uk'
         self._strings: Dict[str, Dict[str, str]] = {}
         self._loaded_langs = set()

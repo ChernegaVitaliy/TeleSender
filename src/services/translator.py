@@ -68,11 +68,11 @@ class Translator:
         else:
             self._current_lang = config.language or "en"
 
-        lang_file = os.path.join("languages", f"{self._current_lang}.json")
+        lang_file = os.path.join(config.languages_dir, f"{self._current_lang}.json")
 
         if not os.path.exists(lang_file):
             print(f"Language '{self._current_lang}' not found, falling back to 'en'")
-            lang_file = os.path.join("languages", "en.json")
+            lang_file = os.path.join(config.languages_dir, "en.json")
             self._current_lang = "en"
 
         try:
@@ -83,7 +83,7 @@ class Translator:
                 self._strings = {}
             # English is the safety net for keys missing from a translation.
             if self._current_lang != "en":
-                en_file = os.path.join("languages", "en.json")
+                en_file = os.path.join(config.languages_dir, "en.json")
                 if os.path.exists(en_file):
                     with open(en_file, "r", encoding="utf-8") as f:
                         self._fallback = json.load(f)

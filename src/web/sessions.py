@@ -19,13 +19,15 @@ import time
 from pathlib import Path
 from typing import Dict, Optional, Tuple
 
+from src.config.config import config
+
 
 logger = logging.getLogger(__name__)
 
 _SESSION_TTL_SECONDS = 30 * 24 * 3600
 _BOT_CODE_TTL_SECONDS = 120
 
-_STORE_PATH = Path(__file__).resolve().parents[2] / "data" / "web_sessions.json"
+_STORE_PATH = Path(__file__).resolve().parents[2] / config.data_dir / "web_sessions.json"
 
 _sessions: Dict[str, Tuple[float, dict]] = {}
 _bot_login_codes: Dict[str, Tuple[float, int]] = {}
