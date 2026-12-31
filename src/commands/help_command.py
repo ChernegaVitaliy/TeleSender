@@ -9,25 +9,15 @@ from src.services.translator import lang
 class HelpCommand(BaseCommand):
     """Replies with available bot commands guide."""
 
-    async def execute(self, event) -> None:
-        help_text = lang.get(
-            "commands.help",
-            "**AVAILABLE COMMANDS:**\n\n"
-            ".id - Chat ID\n"
-            ".id @username - User ID\n"
-            ".id (as a reply) - User info\n"
-            ".apibid - API ID\n"
-            ".tasks - Task list\n"
-            ".stats - Statistics\n"
-            ".start_task <ID> - Start task\n"
-            ".stop_task <ID> - Stop task\n"
-            ".stop - Stop all tasks\n"
-            ".plugins - Loaded plugins\n"
-            ".clone <url> - Clone plugin\n"
-            ".update [name] - Update plugin(s)\n"
-            ".add - Add task\n"
-            ".edit <ID> - Edit task\n"
-            ".help - Help manual",
-        )
+    names = ("help",)
 
+    async def execute(self, event) -> None:
+        help_text = lang.get("commands.help", self._command_list())
         await self._respond(event, help_text)
+
+    @staticmethod
+    def _command_list() -> str:
+        """Bare list of commands, used only if the translation is missing."""
+        from src.commands import COMMAND_CLASSES
+
+        return "\n".join(f".{cls.names[0]}" for cls in COMMAND_CLASSES)

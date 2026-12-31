@@ -264,7 +264,7 @@
     "language_error": "Erreur d'enregistrement de la langue : {error}",
     "import_error": "Erreur d'importation",
     "export_error": "Erreur d'exportation",
-    "time_once": "temps",
+    "time_once": "fois",
     "time_few": "fois",
     "time_many": "fois",
     "debug_received": "Message reçu : {text}",

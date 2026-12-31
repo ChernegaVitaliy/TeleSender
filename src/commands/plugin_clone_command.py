@@ -15,6 +15,8 @@ class PluginCloneCommand(BaseCommand):
     If the plugin already exists it will be removed and reinstalled (overwrite).
     """
 
+    names = ("clone", "pclone", "install", "pinstall")
+
     async def execute(self, event) -> None:
         plugin_service = getattr(self.bot, "plugin_service", None)
         if not plugin_service:

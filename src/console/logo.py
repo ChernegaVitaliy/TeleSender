@@ -5,6 +5,7 @@ Logo.py - TeleSender ASCII logo
 """
 
 import re
+from pathlib import Path
 
 
 LOGO_ART = """
@@ -27,7 +28,7 @@ LOGO_ART = """
 def get_version() -> str:
     """Get version from pyproject.toml."""
     try:
-        with open('pyproject.toml', 'r', encoding='utf-8') as f:
+        with open(Path(__file__).resolve().parents[2] / 'pyproject.toml', 'r', encoding='utf-8') as f:
             content = f.read()
 
         match = re.search(r'version\s*=\s*["\']([^"\']+)["\']', content)
@@ -36,7 +37,7 @@ def get_version() -> str:
     except Exception:
         pass
 
-    return '1.1.0'
+    return 'unknown'
 
 
 def get_logo(show_version: bool = True) -> str:

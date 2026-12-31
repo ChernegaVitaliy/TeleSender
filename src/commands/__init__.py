@@ -17,7 +17,25 @@ from src.commands.edit_task_command import EditTaskCommand
 from src.commands.plugin_clone_command import PluginCloneCommand
 from src.commands.plugin_update_command import PluginUpdateCommand
 
+#: Every built-in command. A new command only has to be added here.
+COMMAND_CLASSES = (
+    IdCommand,
+    ApiIdCommand,
+    TasksCommand,
+    StatsCommand,
+    StopCommand,
+    StartTaskCommand,
+    StopTaskCommand,
+    PluginsCommand,
+    PluginCloneCommand,
+    PluginUpdateCommand,
+    AddTaskCommand,
+    EditTaskCommand,
+    HelpCommand,
+)
+
 __all__ = [
+    "COMMAND_CLASSES",
     "BaseCommand",
     "IdCommand",
     "ApiIdCommand",

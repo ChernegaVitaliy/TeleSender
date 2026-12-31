@@ -9,6 +9,8 @@ from src.services.translator import lang
 class IdCommand(BaseCommand):
     """Replies with user or chat ID information."""
 
+    names = ("id",)
+
     async def execute(self, event) -> None:
         parts = event.raw_text.strip().split()
 

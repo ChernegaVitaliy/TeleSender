@@ -9,6 +9,8 @@ from src.services.translator import lang
 class StartTaskCommand(BaseCommand):
     """Starts a specific background task by ID."""
 
+    names = ("start_task",)
+
     async def execute(self, event) -> None:
         parts = event.raw_text.split()
         if len(parts) != 2:

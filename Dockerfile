@@ -32,6 +32,7 @@ RUN set -eux; \
 # Application code.
 COPY main.py ./
 COPY CHANGELOG.md ./
+COPY pyproject.toml ./
 COPY src ./src
 COPY core ./core
 COPY languages ./languages

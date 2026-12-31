@@ -9,6 +9,8 @@ from src.services.translator import lang
 class ApiIdCommand(BaseCommand):
     """Replies with resolved Telegram API ID of the chat."""
 
+    names = ("apibid",)
+
     async def execute(self, event) -> None:
         chat_id = event.chat_id
         api_id = str(chat_id)[4:] if str(chat_id).startswith("-100") else str(chat_id)

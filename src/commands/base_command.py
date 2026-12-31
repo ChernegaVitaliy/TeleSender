@@ -8,6 +8,9 @@ from src.interfaces.command_interface import CommandInterface
 class BaseCommand(CommandInterface):
     """Base command providing common access to bot services."""
 
+    #: Command words without the dot; the first one is the main name.
+    names: tuple = ()
+
     def __init__(self, bot):
         self.bot = bot
         self.client = bot.client

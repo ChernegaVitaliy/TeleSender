@@ -9,6 +9,8 @@ from src.services.translator import lang
 class PluginsCommand(BaseCommand):
     """Displays loaded plugins and their versions."""
 
+    names = ("plugins",)
+
     async def execute(self, event) -> None:
         plugin_service = getattr(self.bot, "plugin_service", None)
         if not plugin_service:

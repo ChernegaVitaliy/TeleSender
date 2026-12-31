@@ -3,22 +3,7 @@
 """Command routing handler."""
 
 from typing import Dict
-from src.commands import (
-    ApiIdCommand,
-    BaseCommand,
-    AddTaskCommand,
-    EditTaskCommand,
-    HelpCommand,
-    IdCommand,
-    PluginsCommand,
-    StartTaskCommand,
-    StatsCommand,
-    StopCommand,
-    StopTaskCommand,
-    TasksCommand,
-    PluginCloneCommand,
-    PluginUpdateCommand,
-)
+from src.commands import COMMAND_CLASSES, BaseCommand
 from src.config.config import config
 from src.services.database_service import Colors, print_color
 from src.services.logger import log
@@ -30,26 +15,11 @@ class CommandHandler:
 
     def __init__(self, bot):
         self.bot = bot
-        self.commands: Dict[str, BaseCommand] = {
-            "id": IdCommand(bot),
-            "apibid": ApiIdCommand(bot),
-            "tasks": TasksCommand(bot),
-            "stats": StatsCommand(bot),
-            "stop": StopCommand(bot),
-            "start_task": StartTaskCommand(bot),
-            "stop_task": StopTaskCommand(bot),
-            "plugins": PluginsCommand(bot),
-            "clone": PluginCloneCommand(bot),
-            "pclone": PluginCloneCommand(bot),
-            "install": PluginCloneCommand(bot),
-            "pinstall": PluginCloneCommand(bot),
-            "update_plugin": PluginUpdateCommand(bot),
-            "pupdate": PluginUpdateCommand(bot),
-            "update": PluginUpdateCommand(bot),
-            "add": AddTaskCommand(bot),
-    "edit": EditTaskCommand(bot),
-    "help": HelpCommand(bot),
-        }
+        self.commands: Dict[str, BaseCommand] = {}
+        for command_class in COMMAND_CLASSES:
+            command = command_class(bot)
+            for name in command.names:
+                self.commands[name] = command
 
     async def _respond(self, event, text: str):
         """Edit the message if outgoing, otherwise reply.

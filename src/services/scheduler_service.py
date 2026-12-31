@@ -14,13 +14,21 @@ class SchedulerService:
 
     @staticmethod
     def pluralize(number: int, one: str, few: str, many: str) -> str:
-        """Inflects word based on integer value."""
-        if number % 10 == 1 and number % 100 != 11:
-            return one
-        elif 2 <= number % 10 <= 4 and (number % 100 < 10 or number % 100 >= 20):
-            return few
-        else:
-            return many
+        """Picks the word form for ``number`` by the current language's rule."""
+        code = lang.get_lang()
+        n = abs(number)
+        few_range = 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14
+        if code in ("uk", "ru"):
+            if n % 10 == 1 and n % 100 != 11:
+                return one
+            return few if few_range else many
+        if code == "pl":
+            if n == 1:
+                return one
+            return few if few_range else many
+        if code in ("fr", "pt"):
+            return one if n <= 1 else many
+        return one if n == 1 else many
 
     @staticmethod
     def format_seconds(seconds: int) -> str:

@@ -9,6 +9,8 @@ from src.services.translator import lang
 class StopCommand(BaseCommand):
     """Halts all active task workers."""
 
+    names = ("stop",)
+
     async def execute(self, event) -> None:
         if self.task_service:
             await self.task_service.stop_all()

@@ -9,6 +9,8 @@ from src.services.translator import lang
 
 
 class EditTaskCommand(BaseCommand):
+    names = ("edit",)
+
     async def execute(self, event) -> None:
         parts = event.raw_text.split()
         task_id = None

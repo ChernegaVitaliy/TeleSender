@@ -9,6 +9,8 @@ from src.services.translator import lang
 class StatsCommand(BaseCommand):
     """Replies with summary statistics about tasks and delivery counts."""
 
+    names = ("stats",)
+
     async def execute(self, event) -> None:
         tasks = self.db.get_all()
         if not tasks:

@@ -9,6 +9,8 @@ from src.services.translator import lang
 class StopTaskCommand(BaseCommand):
     """Stops a specific background task by ID."""
 
+    names = ("stop_task",)
+
     async def execute(self, event) -> None:
         parts = event.raw_text.split()
         if len(parts) != 2:

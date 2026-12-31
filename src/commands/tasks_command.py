@@ -9,6 +9,8 @@ from src.services.translator import lang
 class TasksCommand(BaseCommand):
     """Lists current scheduled tasks and their execution states."""
 
+    names = ("tasks",)
+
     async def execute(self, event) -> None:
         tasks = self.db.get_all()
         if not tasks:

@@ -20,6 +20,8 @@ class PluginUpdateCommand(BaseCommand):
     to confirm whether to force downgrade to the remote version.
     """
 
+    names = ("update", "update_plugin", "pupdate")
+
     async def execute(self, event) -> None:
         plugin_service = getattr(self.bot, "plugin_service", None)
         if not plugin_service:

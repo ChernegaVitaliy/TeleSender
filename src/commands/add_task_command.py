@@ -9,6 +9,8 @@ from src.services.translator import lang
 
 
 class AddTaskCommand(BaseCommand):
+    names = ("add",)
+
     async def execute(self, event):
         dialog = TelegramDialog(self.bot, event, mode="add")
         await dialog.start()
