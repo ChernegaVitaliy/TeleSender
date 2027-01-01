@@ -291,22 +291,25 @@ def _read_proc_cpu_total() -> tuple[int, int] | None:
     return None
 
 
+_last_cpu_sample = _read_proc_cpu_total()
+_last_cpu_sample_ts = time.monotonic()
+
+
 def get_cpu_usage():
     """
-    Get CPU usage percentage using /proc/stat.
+    Get CPU usage percentage using /proc/stat deltas.
     """
-    first = _read_proc_cpu_total()
-    if first is None:
+    global _last_cpu_sample, _last_cpu_sample_ts
+    cur = _read_proc_cpu_total()
+    if cur is None:
         return "N/A"
-    try:
-        time.sleep(0.1)
-    except Exception:
-        return "N/A"
-    second = _read_proc_cpu_total()
-    if second is None:
-        return "N/A"
-    total_delta = second[0] - first[0]
-    idle_delta = second[1] - first[1]
+    prev = _last_cpu_sample
+    _last_cpu_sample = cur
+    _last_cpu_sample_ts = time.monotonic()
+    if prev is None:
+        return "0.00"
+    total_delta = cur[0] - prev[0]
+    idle_delta = cur[1] - prev[1]
     if total_delta <= 0:
         return "0.00"
     usage = (total_delta - idle_delta) * 100.0 / total_delta

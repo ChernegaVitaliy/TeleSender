@@ -64,8 +64,17 @@ class TeleSenderInfoMod(loader.Module):
             return f"{ram:.2f} MB"
         return "N/A"
 
-    def _get_cpu_usage(self) -> str:
+    def _get_cpu_usage_value(self):
+        cache = getattr(self, "_cpu_cache", None)
+        now = time.monotonic()
+        if cache and now - cache[0] < 2.0:
+            return cache[1]
         value = utils.get_cpu_usage()
+        self._cpu_cache = (now, value)
+        return value
+
+    def _get_cpu_usage(self) -> str:
+        value = self._get_cpu_usage_value()
         if value is None or value == "":
             return "N/A"
         return str(value)
@@ -74,7 +83,7 @@ class TeleSenderInfoMod(loader.Module):
         cores = os.cpu_count()
         if not cores:
             return "N/A"
-        return f"{cores} core(-s); {utils.get_cpu_usage()}% total"
+        return f"{cores} core(-s); {self._get_cpu_usage_value()}% total"
 
     def _get_update_status(self):
         try:
