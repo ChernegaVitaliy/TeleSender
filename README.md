@@ -231,7 +231,7 @@ Contributions are welcome and appreciated! Here's how you can contribute:
 4. Push to the branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
-Please keep the existing code style and document any behaviour changes.
+Please make sure to update tests as appropriate and adhere to the existing coding style.
 
 ## License
 
