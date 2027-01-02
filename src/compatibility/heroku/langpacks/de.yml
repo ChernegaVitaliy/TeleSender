@@ -561,6 +561,7 @@ loader:
   bad_unicode: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Ungültige Modulkodierung</b>"
   load_failed: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Der Download war nicht erfolgreich. Siehe Logs.</b>"
   loaded: "<tg-emoji emoji-id=5134452506935427991>🪐</tg-emoji> <b>Modul</b> <code>{}</code>{} <b>wurde geladen {}</b>{}{}{}{}{}{}{}{}"
+  batch_commands: "Befehle"
   no_class: "<b>Was soll entladen werden?</b>"
   unloaded: "{} <b>Modul {} wurde entladen.</b>"
   unload_suggestions: "<tg-emoji emoji-id=5253780051471642059>❌</tg-emoji> <b>Modul</b> <code>{}</code> <b>wurde nicht gefunden.</b>\n\n<b>Meintest du vielleicht:</b>"

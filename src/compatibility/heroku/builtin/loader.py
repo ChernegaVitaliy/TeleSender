@@ -139,6 +139,220 @@ class LoaderMod(loader.Module):
         loaded[class_name] = url
         self.set("loaded_modules", loaded)
 
+    def _loaded_command_name(self, name: str, handler) -> str:
+        prefix = utils.escape_html(self.get_prefix())
+        result = f"<code>{prefix}{utils.escape_html(name)}</code>"
+        aliases = getattr(handler, "aliases", None) or []
+        if not aliases and (alias := getattr(handler, "alias", None)):
+            aliases = [alias]
+        if aliases:
+            result += " ({})".format(
+                ", ".join(
+                    f"<code>{prefix}{utils.escape_html(alias)}</code>"
+                    for alias in aliases
+                )
+            )
+        return result
+
+    @staticmethod
+    def _module_display_name(instance) -> str:
+        strings = getattr(instance, "strings", {})
+        try:
+            name = strings("name")
+        except (TypeError, KeyError, AttributeError):
+            name = strings.get("name") if isinstance(strings, dict) else None
+        if not name or name == "Unknown strings: name":
+            base = getattr(strings, "_base_strings", {})
+            name = base.get("name") if isinstance(base, dict) else None
+        if not name:
+            class_strings = getattr(type(instance), "strings", {})
+            name = (
+                class_strings.get("name")
+                if isinstance(class_strings, dict)
+                else None
+            )
+        return (name or instance.__class__.__name__).strip()
+
+    def _loaded_message(
+        self,
+        instance,
+        source: str,
+        origin: str,
+        blob_link: bool = False,
+        rich: bool | None = None,
+    ) -> str:
+        """Render the Heroku-style module load message."""
+
+        if rich is None:
+            rich = bool(self.config["rich_mode"])
+
+        modname = self._module_display_name(instance)
+        version_raw = getattr(instance, "__version__", None)
+        if isinstance(version_raw, (tuple, list)):
+            version = ".".join(map(str, version_raw))
+        elif version_raw is not None:
+            version = str(version_raw).strip()
+        else:
+            version = ""
+
+        doc = inspect.getdoc(instance) or ""
+        mod_doc = (
+            "<i>\n<tg-emoji emoji-id=5879813604068298387>ℹ️</tg-emoji>"
+            f" {utils.escape_html(doc)}</i>\n\n"
+            if doc
+            else ""
+        )
+
+        depends_from = []
+        for key in dir(instance):
+            value = getattr(instance, key, None)
+            if isinstance(value, loader.Library):
+                depends_from.append(
+                    "<tg-emoji emoji-id=5197195523794157505>▫️</tg-emoji>"
+                    " <code>{}</code> <b>{}</b> <code>{}</code>".format(
+                        value.__class__.__name__,
+                        self.strings["by"],
+                        (
+                            value.developer
+                            if isinstance(getattr(value, "developer", None), str)
+                            else "Unknown"
+                        ),
+                    )
+                )
+        depends_from = (
+            self.strings["depends_from"].format("\n".join(depends_from))
+            if depends_from
+            else ""
+        )
+
+        try:
+            placeholders = utils.help_placeholders(instance.__class__.__name__, self)
+        except Exception:
+            placeholders = []
+
+        developer_match = re.search(r"# ?meta developer: ?(.+)", source)
+        developer = (
+            self.strings["developer"].format(
+                utils.escape_html(developer_match.group(1).strip())
+            )
+            if developer_match
+            else ""
+        )
+
+        link = (
+            self.strings["modlink"].format(utils.escape_html(origin))
+            if origin != "<string>" and self.config["share_link"]
+            else ""
+        )
+        blob_warning = self.strings["blob_link"] if blob_link else ""
+
+        modhelp = []
+        for _name, fun in sorted(instance.commands.items(), key=lambda x: x[0]):
+            modhelp.append(
+                (
+                    "{} {} - {}"
+                    if rich
+                    else "{} {} {}"
+                ).format(
+                    self.config["command_emoji"],
+                    self._loaded_command_name(_name, fun),
+                    (
+                        utils.escape_html(inspect.getdoc(fun))
+                        if fun.__doc__
+                        else self.strings["undoc"]
+                    ),
+                )
+            )
+
+        inline = getattr(self, "inline", None)
+        if inline and getattr(inline, "init_complete", False):
+            for _name, fun in sorted(
+                instance.inline_handlers.items(), key=lambda x: x[0]
+            ):
+                modhelp.append(
+                    self.strings["ihandler"].format(
+                        f"@{inline.bot_username} {_name}",
+                        (
+                            utils.escape_html(inspect.getdoc(fun))
+                            if fun.__doc__
+                            else self.strings["undoc"]
+                        ),
+                    )
+                )
+
+        if not rich:
+            return self.strings["loaded"].format(
+                modname,
+                f"<b><i> (v{utils.escape_html(version)})</i></b>" if version else "",
+                utils.ascii_face(),
+                mod_doc,
+                "<blockquote expandable>{}</blockquote>".format("\n".join(modhelp))
+                if modhelp
+                else "",
+                "\n<blockquote expandable>{}</blockquote>".format(
+                    "\n".join(placeholders)
+                )
+                if placeholders
+                else "",
+                developer,
+                depends_from,
+                link,
+                blob_warning,
+                "",
+            )
+
+        title = (
+            '<tg-emoji emoji-id="5134452506935427991">🪐</tg-emoji>'
+            f" <b>{utils.escape_html(modname)}</b>"
+            + (f" <code>({utils.escape_html(version)})</code>" if version else "")
+        )
+        parts = [f"<p>{title}</p>"]
+        if doc:
+            parts.append(
+                "<p><i><tg-emoji emoji-id=5879813604068298387>ℹ️</tg-emoji> "
+                + utils.escape_html(doc).replace("\n", "<br/>")
+                + "</i></p>"
+            )
+        if modhelp:
+            parts.append(
+                "<details><summary>"
+                + self.strings["batch_commands"]
+                + "</summary>"
+                + "".join(
+                    f"<p>{line.replace(chr(10), '<br/>')}</p>" for line in modhelp
+                )
+                + "</details>"
+            )
+        if placeholders:
+            parts.append(
+                "<details><summary>"
+                + self.strings["loaded_placeholders"]
+                + "</summary>"
+                + "".join(
+                    f"<p>{line.replace(chr(10), '<br/>')}</p>"
+                    for line in placeholders
+                )
+                + "</details>"
+            )
+        for extra in (developer, depends_from, link, blob_warning):
+            if extra:
+                parts.append("<p>" + extra.replace("\n", "<br/>") + "</p>")
+        return "".join(parts)
+
+    async def _send_loaded_message(
+        self,
+        message,
+        instance,
+        source: str,
+        origin: str,
+        blob_link: bool = False,
+    ) -> None:
+        text = self._loaded_message(instance, source, origin, blob_link=blob_link)
+        if self.config["rich_mode"]:
+            await utils.answer_with_media_fallback(message, rich_message=text)
+        else:
+            await utils.answer(message, text)
+
     def _modules_dir(self) -> Path:
         return Path(getattr(loader, "LOADED_MODULES_DIR", "modules/heroku"))
 
@@ -696,10 +910,21 @@ class LoaderMod(loader.Module):
                     for item in match.group(1).split()
                     if not item.startswith(("-", "_", "."))
                 ]
-            if requested and not await self.install_requirements(requested):
-                raise RuntimeError(
-                    f"Failed to install requirements: {requested}"
-                )
+            if requested:
+                if message is not None:
+                    await utils.answer(
+                        message,
+                        self.strings["requirements_installing"].format(
+                            "\n".join(
+                                f"{self.config['command_emoji']} {req}"
+                                for req in requested
+                            )
+                        ),
+                    )
+                if not await self.install_requirements(requested):
+                    raise RuntimeError(
+                        f"Failed to install requirements: {requested}"
+                    )
 
             packages = []
             match = loader.VALID_APT_PACKAGES.search(source)
@@ -709,10 +934,21 @@ class LoaderMod(loader.Module):
                     for item in match.group(1).split()
                     if not item.startswith(("-", "_", "."))
                 ]
-            if packages and not await self.install_packages(packages):
-                raise RuntimeError(
-                    f"Failed to install system packages: {packages}"
-                )
+            if packages:
+                if message is not None:
+                    await utils.answer(
+                        message,
+                        self.strings["requirements_installing"].format(
+                            "\n".join(
+                                f"{self.config['command_emoji']} {pkg}"
+                                for pkg in packages
+                            )
+                        ),
+                    )
+                if not await self.install_packages(packages):
+                    raise RuntimeError(
+                        f"Failed to install system packages: {packages}"
+                    )
 
         module_name = f"heroku.modules.{self._clean_name(name)}"
 
@@ -779,6 +1015,20 @@ class LoaderMod(loader.Module):
         if match:
             name_hint = match.group(1)
             raw = raw[: match.start()].strip()
+
+        is_url = raw.startswith(("http://", "https://"))
+        blob_link = bool(
+            is_url
+            and re.match(
+                r"^(https:\/\/github\.com\/.*?\/.*?\/blob\/.*\.py)|"
+                r"(https:\/\/gitlab\.com\/.*?\/.*?\/-\/blob\/.*\.py)$",
+                raw,
+            )
+        )
+        await utils.answer(
+            message,
+            self.strings["installing"].format(name_hint or raw or "module"),
+        )
         try:
             source, suggested = await self._read_source(message, raw)
             instance = await self._load_source(
@@ -788,11 +1038,10 @@ class LoaderMod(loader.Module):
                 "<string>",
                 install_deps=True,
             )
-            if raw.startswith(("http://", "https://")):
+            if is_url:
                 self._remember_origin(instance.__class__.__name__, raw)
-            await utils.answer(
-                message,
-                f"✅ Loaded <b>{utils.escape_html(instance.__class__.__name__)}</b>",
+            await self._send_loaded_message(
+                message, instance, source, raw if is_url else "<string>", blob_link
             )
         except Exception as exc:
             await utils.answer(
@@ -818,23 +1067,31 @@ class LoaderMod(loader.Module):
 
         try:
             raw = utils.get_args_raw(message).strip()
+            is_url = raw.startswith(("http://", "https://"))
+            blob_link = bool(
+                is_url
+                and re.match(
+                    r"^(https:\/\/github\.com\/.*?\/.*?\/blob\/.*\.py)|"
+                    r"(https:\/\/gitlab\.com\/.*?\/.*?\/-\/blob\/.*\.py)$",
+                    raw,
+                )
+            )
+            await utils.answer(
+                message,
+                self.strings["installing"].format(raw or "module"),
+            )
             source, suggested = await self._read_source(message, raw)
             # A reply (or URL) is source text, so it must be persisted into the
             # Heroku modules directory.  Only an explicit local path already
             # lives on disk and must not be copied.
-            origin = (
-                "<string>"
-                if not raw or raw.startswith(("http://", "https://"))
-                else "<file>"
-            )
+            origin = "<string>" if not raw or is_url else "<file>"
             instance = await self._load_source(
                 message, source, suggested, origin, install_deps=True
             )
-            if raw.startswith(("http://", "https://")):
+            if is_url:
                 self._remember_origin(instance.__class__.__name__, raw)
-            await utils.answer(
-                message,
-                f"✅ Loaded <b>{utils.escape_html(instance.__class__.__name__)}</b>",
+            await self._send_loaded_message(
+                message, instance, source, raw if is_url else origin, blob_link
             )
         except Exception as exc:
             await utils.answer(

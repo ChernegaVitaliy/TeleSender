@@ -556,6 +556,7 @@ loader:
   bad_unicode: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Invawid Unyicode fowmatting in moduwe</b>"
   load_failed: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Woading faiwed. See wogs fow detaiws >.<</b>"
   loaded: "<tg-emoji emoji-id=5134452506935427991>🪐</tg-emoji> <b>Moduwe</b> <code>{}</code>{} <b>woaded {}</b>{}{}{}{}{}{}"
+  batch_commands: "Commandes"
   no_class: "<b>What cwass nyeeds to be unwoaded?</b>"
   unloaded: "{} <b>Moduwe {} unwoaded.</b>"
   unload_suggestions: "<tg-emoji emoji-id=5253780051471642059>❌</tg-emoji> <b>Moduwe</b> <code>{}</code> <b>nyot found.</b>\n\n<b>Maybe you meant:</b>"

@@ -595,6 +595,7 @@ loader:
   bad_unicode: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Invalid Unicode formatting in module</b>"
   load_failed: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Loading failed. See logs for details</b>"
   loaded: "<tg-emoji emoji-id=5134452506935427991>🪐</tg-emoji> <b>Module</b> <code>{}</code>{} <b>loaded {}</b>{}{}{}{}{}{}{}{}"
+  batch_commands: "Commands"
   no_class: "<b>What class needs to be unloaded?</b>"
   unloaded: "{} <b>Module {} unloaded.</b>"
   unload_suggestions: "<tg-emoji emoji-id=5253780051471642059>❌</tg-emoji> <b>Module</b> <code>{}</code> <b>not found.</b>\n\n<b>Maybe you meant:</b>"

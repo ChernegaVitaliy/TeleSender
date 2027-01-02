@@ -1312,7 +1312,52 @@ class TestRuntime(CompatTestCase):
 
         self.assertIn("DispatchedMod", compat.list_modules())
         self.assertIn("dispatched", compat.modules.commands)
-        self.assertTrue(any("Loaded" in edit for edit in message.message.edits))
+        self.assertTrue(any("🪐" in edit and "Dispatched" in edit for edit in message.message.edits))
+
+    async def test_dlmod_uses_heroku_loaded_message(self):
+        compat = await self.start()
+        loader_mod = next(
+            m for m in compat.modules.modules if m.__class__.__name__ == "LoaderMod"
+        )
+        source = textwrap.dedent(
+            '''
+            # meta developer: @TeleSender_Community
+            from heroku import loader, utils
+
+            class HerokuStyleMod(loader.Module):
+                """Module description for the load card."""
+                strings = {"name": "HerokuStyle"}
+                __version__ = (1, 2, 3)
+
+                @loader.command()
+                async def herokustylecmd(self, message):
+                    """Command documentation."""
+                    await utils.answer(message, "ok")
+            '''
+        )
+        message = FakeMessage(".dlmod", client=compat.client)
+        message._reply = FakeReply(text=source)
+        await loader_mod.dlmodcmd(message)
+
+        final = message.edits[-1]
+        self.assertIn("🪐", final)
+        self.assertIn("HerokuStyle", final)
+        self.assertIn("(v1.2.3)", final)
+        self.assertIn("Module description for the load card.", final)
+        self.assertIn(".herokustyle", final)
+        self.assertIn("Command documentation.", final)
+        self.assertIn("@TeleSender_Community", final)
+        self.assertIn("Installing module", message.edits[0])
+
+        instance = next(
+            m
+            for m in compat.modules.modules
+            if m.__class__.__name__ == "HerokuStyleMod"
+        )
+        rich = loader_mod._loaded_message(instance, source, "<string>", rich=True)
+        self.assertIn("<details><summary>Commands</summary>", rich)
+        self.assertIn(".herokustyle", rich)
+        self.assertIn("<code>(1.2.3)</code>", rich)
 
     async def test_repo_management(self):
         compat = await self.start()
