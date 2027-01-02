@@ -690,7 +690,7 @@ class TerminalMod(loader.Module):
         cmd = self._inline_pending.pop(uid, None)
 
         if not cmd:
-            await call.answer("Command not found or already executed", show_alert=True)
+            await call.answer(self.strings["command_not_found"], show_alert=True)
             return
 
         if self._is_dangerous(cmd):

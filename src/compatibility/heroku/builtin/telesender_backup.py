@@ -70,7 +70,7 @@ class TeleSenderBackupMod(loader.Module):
                     + [
                         [
                             {
-                                "text": "🚫 Never",
+                                "text": self.strings["btn_never"],
                                 "callback": self._set_backup_period,
                                 "args": (0,),
                             }
@@ -196,7 +196,7 @@ class TeleSenderBackupMod(loader.Module):
                     [
                         [
                             {
-                                "text": "↪️ Restore this",
+                                "text": self.strings["btn_restore"],
                                 "data": "heroku/backupall/restore/confirm",
                             }
                         ]
@@ -220,9 +220,9 @@ class TeleSenderBackupMod(loader.Module):
         if call.data == "heroku/backupall/restore/confirm":
             await utils.answer(
                 call,
-                "❓ <b>Are you sure?</b>",
+                self.strings["backup_confirm"],
                 reply_markup={
-                    "text": "✅ Yes",
+                    "text": self.strings["btn_yes"],
                     "data": "heroku/backupall/restore",
                 },
             )
@@ -303,7 +303,7 @@ class TeleSenderBackupMod(loader.Module):
                 await utils.answer(
                     call,
                     self.strings["advice_converting"],
-                    reply_markup=[[{"text": "🔻 Close", "action": "close"}]],
+                    reply_markup=[[{"text": self.strings["btn_close"], "action": "close"}]],
                 )
 
     @loader.command()
@@ -552,7 +552,7 @@ class TeleSenderBackupMod(loader.Module):
             logger.error("Backups topic not found in database")
             await utils.answer(
                 message,
-                "<b>Backups topic not found in database. Please run quickstart to create it.</b>",
+                self.strings["backup_topic_not_found"],
             )
             return
 
@@ -567,7 +567,7 @@ class TeleSenderBackupMod(loader.Module):
                 [
                     [
                         {
-                            "text": "↪️ Restore this",
+                            "text": self.strings["btn_restore"],
                             "data": "heroku/backupall/restore/confirm",
                         },
                     ],

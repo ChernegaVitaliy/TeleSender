@@ -299,7 +299,7 @@ class UpdaterMod(loader.Module):
         if call.data not in {"heroku/update", "heroku/ignore_upd"}:
             return
         if NO_GIT:
-            await call.answer("Git disabled via --no-git.", show_alert=True)
+            await call.answer(self.strings["git_disabled"], show_alert=True)
             return
 
         if call.data == "heroku/ignore_upd":
@@ -326,7 +326,7 @@ class UpdaterMod(loader.Module):
         if not changelog_path.exists():
             changelog = self.get_changelog()
             if not changelog:
-                await utils.answer(message, "📄 <b>CHANGELOG.md not found in this TeleSender install.</b>")
+                await utils.answer(message, self.strings["changelog_not_found"])
                 return
             await utils.answer(message, self.strings["changelog"].format(changelog))
             return
@@ -543,7 +543,7 @@ class UpdaterMod(loader.Module):
         if NO_GIT:
             await utils.answer(
                 message,
-                "<b>Git disabled via --no-git.</b>",
+                self.strings["git_disabled"],
             )
             return
         try:
@@ -676,7 +676,7 @@ class UpdaterMod(loader.Module):
                     [
                         [
                             {
-                                "text": "✅ Turn on",
+                                "text": self.strings["btn_turn_on"],
                                 "callback": self._set_autoupdate_state,
                                 "args": (True,),
                                 "style": "success",
@@ -684,7 +684,7 @@ class UpdaterMod(loader.Module):
                         ],
                         [
                             {
-                                "text": "🚫 Turn off",
+                                "text": self.strings["btn_turn_off"],
                                 "callback": self._set_autoupdate_state,
                                 "args": (False,),
                                 "style": "danger",
@@ -873,7 +873,7 @@ class UpdaterMod(loader.Module):
     @loader.command()
     async def rollback(self, message: Message):
         if NO_GIT:
-            await utils.answer(message, "<b>Git disabled via --no-git.</b>")
+            await utils.answer(message, self.strings["git_disabled"])
             return
         if not (args := utils.get_args_raw(message)).isdigit():
             await utils.answer(message, self.strings["invalid_args"])
@@ -917,8 +917,9 @@ class UpdaterMod(loader.Module):
             logger.error("Rollback failed: %s", error)
             await utils.answer(
                 call,
-                "❌ <b>Rollback failed:</b> "
-                f"<code>{utils.escape_html(error[-500:] or f'exit {proc.returncode}')}</code>",
+                self.strings["rollback_failed"].format(
+                    utils.escape_html(error[-500:] or f"exit {proc.returncode}")
+                ),
             )
             return
         await asyncio.sleep(1)

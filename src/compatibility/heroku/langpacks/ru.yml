@@ -100,6 +100,10 @@ telesender_security:
   confirm_btn: 👑 Подтвердить
   li: <tg-emoji emoji-id=4974307891025543730>▫️</tg-emoji> <b><a href="{}">{}</a></b>
   everyone: "🌍 Все (Inline)"
+  security_value_set: "Значение безопасности установлено!"
+  security_value_not_applied: "Значение безопасности установлено, но не применено. Включи его в .{}"
+  inline_permission_set: "Разрешение на inline-запросы установлено!"
+  bounding_mask_set: "Значение маски установлено!"
 telesender_settings:
   watchers: "<tg-emoji emoji-id=5424885441100782420>👀</tg-emoji> <b>Смотрители:</b>\n\n<blockquote expandable><b>{}</b></blockquote>"
   mod404: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Смотритель {} не найден</b>"
@@ -163,6 +167,10 @@ telesender_settings:
   invoke: "<tg-emoji emoji-id=5215519585150706301>👍</tg-emoji> <b>Внутренний метод отладки вызван</b> <code>{}</code>\n\n<tg-emoji emoji-id=5784891605601225888>🔵</tg-emoji> <b>Результат:\n{}</b>"
   invoking: "<tg-emoji emoji-id=5213452215527677338>⏳</tg-emoji> <b>Вызываю внутренний метод отладки</b> <code>{}</code> <b>модуля</b> <code>{}</code><b>...</b>"
   _cmd_doc_invoke: "<модуль или `core` для встроенных методов> <метод> - Только для отладки. НЕ ИСПОЛЬЗУЙ, ЕСЛИ ТЫ НЕ РАЗРАБОТЧИК"
+  config_value_saved: "Значение конфигурации сохранено!"
+  updating: "TeleSender обновляется..."
+  restarting: "TeleSender перезапускается..."
+  btn_cancel: "🚫 Отмена"
 terminal:
   fw_protect: "Задержка между редактированиями"
   command_protect: "Блокировать явно разрушительные команды терминала перед выполнением"
@@ -201,6 +209,7 @@ terminal:
   name: Terminal
   _cls_doc: Запуск shell-команд
   exec_error: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Ошибка выполнения:</b>\n<code>{}</code>"
+  command_not_found: "Команда не найдена или уже выполнена"
 telesender_web:
   host_denied: "<tg-emoji emoji-id=6037254263187443802>💬</tg-emoji> Команды добавления сессий не доступны на вашем хостинге, свяжитесь с администрацией вашего хостинга."
   btn_yes: "🚸 Все равно подтвердить"
@@ -271,6 +280,12 @@ telesender_backup:
   _cmd_doc_restoreall: "Восстанавливает общую резервную копию (база + модули)"
 
   name: TeleSenderBackup
+  backup_confirm: "❓ <b>Вы уверены?</b>"
+  backup_topic_not_found: "<b>Тема для бэкапов не найдена в базе. Запусти quickstart, чтобы создать её.</b>"
+  btn_yes: "✅ Да"
+  btn_never: "🚫 Никогда"
+  btn_restore: "↪️ Восстановить это"
+  btn_close: "🔻 Закрыть"
 settings:
   too_many_args: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Слишком много аргументов</b>"
   blacklisted: "<tg-emoji emoji-id=5197474765387864959>👍</tg-emoji> <b>Чат {} добавлен в черный список юзербота</b>"
@@ -471,6 +486,11 @@ updater:
   _cmd_doc_autoupdate: Переключить автообновления
   _cmd_doc_changelog: Показать changelog последнего крупного обновления
   _cmd_doc_ubstop: Остановить юзербота
+  git_disabled: "<b>Git отключён через --no-git.</b>"
+  changelog_not_found: "📄 <b>CHANGELOG.md не найден в этой установке TeleSender.</b>"
+  rollback_failed: "❌ <b>Не удалось откатить:</b> <code>{}</code>"
+  btn_turn_on: "✅ Включить"
+  btn_turn_off: "🚫 Выключить"
 telesender_plugin_security:
   name: "TeleSenderPluginSecurity"
   no_hash: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Нужно указать название модуля</b>"
@@ -667,6 +687,14 @@ loader:
   result: "<tg-emoji emoji-id=5337183664630709422>🔎</tg-emoji> <b>Результат поиска по</b> <code>{query}</code>\n\n<tg-emoji emoji-id=5258270535710317499>📦</tg-emoji> <b>{name}</b> от <b>{dev}</b>\n<tg-emoji emoji-id=5879813604068298387>ℹ️</tg-emoji> <i>{cls_doc}</i>\n<tg-emoji emoji-id=5372981976804366741>🤖</tg-emoji> <b>Команды:</b>\n{commands}\n\n<tg-emoji emoji-id=5188377234380954537>🪐</tg-emoji> <code>{prefix}dlmod {mhash}</code>"
   not_subscribed: <tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Сначала нужно подписаться на канал модуля</b>
   verify_required: '<tg-emoji emoji-id=5188463524568926712>⚠️</tg-emoji> <b>Для разблокировки возможности устанавливать модули сторонних разработчиков пройдите тест в <a href="https://t.me/{}?start=lm_verify">вашем боте</a></b>'
+  404: "❌ <b>Модуль не найден</b>"
+  unload_usage: "❌ <b>Использование:</b> .unloadmod &lt;name&gt; [-f]"
+  unload_failed: "❌ <b>Не удалось выгрузить</b> <code>{}</code>"
+  unloaded_modules: "✅ <b>Выгружено:</b> <code>{}</code>"
+  module_not_found: "❌ <b>Модуль</b> <code>{}</code> <b>не найден</b>"
+  invalid_repo_url: "❌ <b>Некорректный URL репозитория</b>"
+  packages_failed: "❌ <b>Не удалось установить системные пакеты</b>"
+  inline_scope_required: "❌ <b>Этот модуль требует inline-режим, который недоступен</b>"
 loader_restrictor:
   q1: "На что способен любой модуль, который вы устанавливаете?"
   q1_ans1: "Ровно то, что написано в его описании - не больше и не меньше"
@@ -824,6 +852,17 @@ $inline:
   keep_id: "⚠️ Не удаляйте ID! {}"
   no_query_results: "<tg-emoji emoji-id=5440660757194744323>‼️</tg-emoji> <b>Не удалось создать форму</b>\n\nВозможные способы исправления ошибки:\n\n1. Перезагрузите TeleSender: <code>{prefix}restart</code>\n\n2. Включите inline-режим для бота: перейдите в @BotFather, отправьте /mybots, нажмите Bot Settings -> Inline Mode -> On\n\n3. Создайте нового бота: отправьте команду <code>{prefix}ch_TeleSender_bot</code> <@имя_бота>"
 
+  error_occurred: "Произошла ошибка при обработке запроса. Подробнее в логах"
+  error_short: "Произошла ошибка"
+  slideshow_on: "✅ Слайдшоу включено"
+  slideshow_off: "🚫 Слайдшоу выключено"
+  no_way_back: "Назад больше нельзя"
+  no_way_forward: "Вперёд больше нельзя"
+  cant_load_next_photo: "Не удалось загрузить следующее фото"
+  cant_go_to_page: "Не удалось перейти на эту страницу"
+  flood_wait: "Получен FloodWait. Подожди {} секунд"
+  message_deleted: "Должен был отредактировать сообщение, но оно удалено :("
+  msg_not_found: "Сообщение не найдено"
 command_conflicts:
   choose: "<tg-emoji emoji-id=5870982283724328568>⚙</tg-emoji> Выбери модуль для <code>{}</code>:"
   denied: "Выбирать может только автор команды."

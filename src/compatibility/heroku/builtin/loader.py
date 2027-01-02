@@ -339,6 +339,18 @@ class LoaderMod(loader.Module):
                 parts.append("<p>" + extra.replace("\n", "<br/>") + "</p>")
         return "".join(parts)
 
+    def _load_error_text(self, exc: Exception) -> str:
+        """Map an internal load error to a localised user-facing message."""
+
+        if isinstance(exc, FileNotFoundError):
+            return self.strings["no_file"]
+        if isinstance(exc, ValueError) and "Pass a URL" in str(exc):
+            return self.strings["provide_module"]
+        if isinstance(exc, UnicodeError):
+            return self.strings["bad_unicode"]
+        logger.debug("External module load failed: %s", exc)
+        return self.strings["load_failed"]
+
     async def _send_loaded_message(
         self,
         message,
@@ -691,8 +703,10 @@ class LoaderMod(loader.Module):
                     if message is not None:
                         await utils.answer(
                             message,
-                            f"❌ <b>Module not found:</b> "
-                            f"{utils.escape_html(module_name)}",
+                            self.strings["no_module"].format(
+                                utils.escape_html(module_name),
+                                prefix=utils.escape_html(self.get_prefix()),
+                            ),
                         )
                     return MODULE_LOADING_FAILED
 
@@ -743,7 +757,7 @@ class LoaderMod(loader.Module):
             if message is not None:
                 await utils.answer(
                     message,
-                    "❌ <b>This module requires ffmpeg, but it is not installed</b>",
+                    self.strings["ffmpeg_required"],
                 )
             return False
 
@@ -751,7 +765,7 @@ class LoaderMod(loader.Module):
             if message is not None:
                 await utils.answer(
                     message,
-                    "❌ <b>This module requires inline mode, which is unavailable</b>",
+                    self.strings["inline_scope_required"],
                 )
             return False
 
@@ -776,7 +790,7 @@ class LoaderMod(loader.Module):
                     if message is not None:
                         await utils.answer(
                             message,
-                            "❌ <b>Failed to install module requirements</b>",
+                            self.strings["requirements_failed"],
                         )
                     if _raise_install_errors:
                         raise RuntimeError(
@@ -822,7 +836,7 @@ class LoaderMod(loader.Module):
                     if message is not None:
                         await utils.answer(
                             message,
-                            "❌ <b>Failed to install system packages</b>",
+                            self.strings["packages_failed"],
                         )
                     if _raise_install_errors:
                         raise RuntimeError(
@@ -854,7 +868,7 @@ class LoaderMod(loader.Module):
         except Exception:
             logger.exception("Loading external module %s failed", module_label)
             if message is not None:
-                await utils.answer(message, "❌ <b>Failed to load module</b>")
+                await utils.answer(message, self.strings["load_failed"])
             if _raise_install_errors:
                 raise
             return False
@@ -1046,7 +1060,7 @@ class LoaderMod(loader.Module):
         except Exception as exc:
             await utils.answer(
                 message,
-                f"❌ <b>Failed to load module:</b> {utils.escape_html(str(exc))}",
+                self._load_error_text(exc),
             )
 
     @loader.command()
@@ -1096,7 +1110,7 @@ class LoaderMod(loader.Module):
         except Exception as exc:
             await utils.answer(
                 message,
-                f"❌ <b>Failed to load module:</b> {utils.escape_html(str(exc))}",
+                self._load_error_text(exc),
             )
 
     @loader.command()
@@ -1210,7 +1224,7 @@ class LoaderMod(loader.Module):
         force = any(arg in {"-f", "--force"} for arg in arguments)
         names = [arg for arg in arguments if arg not in {"-f", "--force"}]
         if not names:
-            await utils.answer(message, "❌ <b>Usage:</b> .unloadmod &lt;name&gt; [-f]")
+            await utils.answer(message, self.strings["unload_usage"])
             return
 
         previous = self._db.get(OWNER_NS, "remove_core_protection", False)
@@ -1224,19 +1238,24 @@ class LoaderMod(loader.Module):
                 except Exception as exc:
                     await utils.answer(
                         message,
-                        f"❌ <b>Failed to unload {utils.escape_html(name)}:</b> "
-                        f"{utils.escape_html(str(exc))}",
+                        self.strings["unload_failed"].format(
+                            utils.escape_html(name)
+                        ),
                     )
                     continue
                 if removed:
                     await utils.answer(
                         message,
-                        f"✅ Unloaded <b>{utils.escape_html(', '.join(removed))}</b>",
+                        self.strings["unloaded_modules"].format(
+                            utils.escape_html(", ".join(removed))
+                        ),
                     )
                 else:
                     await utils.answer(
                         message,
-                        f"❌ Module <b>{utils.escape_html(name)}</b> not found",
+                        self.strings["module_not_found"].format(
+                            utils.escape_html(name)
+                        ),
                     )
         finally:
             if force:
@@ -1252,13 +1271,15 @@ class LoaderMod(loader.Module):
         except Exception as exc:
             await utils.answer(
                 message,
-                f"❌ <b>Invalid repository URL:</b> {utils.escape_html(str(exc))}",
+                self.strings["invalid_repo_url"],
             )
             return
 
         repos = self._db.get(OWNER_NS, "repos", [])
         if url in repos:
-            await utils.answer(message, "ℹ️ Repository is already registered")
+            await utils.answer(
+                message, self.strings["repo_exists"].format(utils.escape_html(url))
+            )
             return
         repos.append(url)
         self._db.set(OWNER_NS, "repos", repos)
@@ -1269,7 +1290,7 @@ class LoaderMod(loader.Module):
             self.config["ADDITIONAL_REPOS"] = additional
 
         await utils.answer(
-            message, f"✅ Added repository <code>{utils.escape_html(url)}</code>"
+            message, self.strings["repo_added"].format(utils.escape_html(url))
         )
 
     @loader.command()
@@ -1279,7 +1300,9 @@ class LoaderMod(loader.Module):
         url = utils.get_args_raw(message).strip()
         repos = self._db.get(OWNER_NS, "repos", [])
         if url not in repos:
-            await utils.answer(message, "❌ Repository is not registered")
+            await utils.answer(
+                message, self.strings["repo_not_exists"].format(utils.escape_html(url))
+            )
             return
         repos.remove(url)
         self._db.set(OWNER_NS, "repos", repos)
@@ -1290,5 +1313,5 @@ class LoaderMod(loader.Module):
             self.config["ADDITIONAL_REPOS"] = additional
 
         await utils.answer(
-            message, f"✅ Removed repository <code>{utils.escape_html(url)}</code>"
+            message, self.strings["repo_deleted"].format(utils.escape_html(url))
         )

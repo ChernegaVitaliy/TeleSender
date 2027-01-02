@@ -999,9 +999,47 @@ class TestRuntime(CompatTestCase):
 
         self.assertTrue(message.edits)
         error = message.edits[-1]
-        self.assertIn("Failed to load module", error)
-        self.assertIn("not a Module", error)
+        self.assertIn("Loading failed", error)
         self.assertNotIn("'bool' object has no attribute", error)
+
+    async def test_loader_errors_are_localised(self):
+        compat = await self.start()
+        loader_mod = next(
+            m for m in compat.modules.modules if m.__class__.__name__ == "LoaderMod"
+        )
+
+        empty = FakeMessage(".dlmod", client=compat.client)
+        await loader_mod.dlmodcmd(empty)
+        self.assertIn("Provide a module to load", empty.edits[-1])
+        self.assertNotIn("Pass a URL", empty.edits[-1])
+
+        # Restart with Ukrainian langpack and ensure the same error is translated.
+        self.compat.db.set("heroku.translations", "lang", "ua")
+        await compat.stop()
+        compat = self.HerokuCompatibility(
+            self.client,
+            base_path=self.base_path,
+            modules_dir=self.modules_dir,
+            allowed_users=[123],
+            owner_id=123,
+        )
+        await compat.start()
+        try:
+            loader_mod = next(
+                m
+                for m in compat.modules.modules
+                if m.__class__.__name__ == "LoaderMod"
+            )
+            empty = FakeMessage(".dlmod", client=compat.client)
+            await loader_mod.dlmodcmd(empty)
+            self.assertIn("Вкажи модуль для завантаження", empty.edits[-1])
+            self.assertNotIn("Pass a URL", empty.edits[-1])
+
+            unknown = FakeMessage(".unloadmod NoSuchMod", client=compat.client)
+            await loader_mod.unloadmodcmd(unknown)
+            self.assertIn("не знайдено", unknown.edits[-1])
+        finally:
+            await compat.stop()
 
     async def test_html_parse_mode_is_forwarded_and_restored(self):
         from heroku import utils

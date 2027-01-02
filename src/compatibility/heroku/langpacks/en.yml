@@ -100,6 +100,10 @@ telesender_security:
   _cmd_doc_sgroupadd: "<name> [user or reply] - Add user to security group"
   _cmd_doc_sgroupdel: "<name> [user or reply] - Remove user from security group"
 
+  security_value_set: "Security value set!"
+  security_value_not_applied: "Security value set but not applied. Consider enabling this value in .{}"
+  inline_permission_set: "Inline query permission set!"
+  bounding_mask_set: "Bounding mask value set!"
 telesender_plugin_security:
   name: "TeleSenderPluginSecurity"
   no_hash: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>You must specify a module name</b>"
@@ -197,6 +201,10 @@ telesender_settings:
   core_protection_removed: "🔓 <b>Core protection removed successfully</b>"
   core_protection_enabled: "🔓 <b>Core protection enabled successfully</b>"
 
+  config_value_saved: "Configuration value saved!"
+  updating: "TeleSender is being updated..."
+  restarting: "TeleSender is being restarted..."
+  btn_cancel: "🚫 Cancel"
 terminal:
   name: "Terminal"
   fw_protect: "How long to wait in seconds between edits in commands"
@@ -234,6 +242,7 @@ terminal:
   inline_hint_desc: "Start typing a command"
 
   exec_error: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Execution error:</b>\n<code>{}</code>"
+  command_not_found: "Command not found or already executed"
 telesender_web:
   host_denied: "<tg-emoji emoji-id=6037254263187443802>💬</tg-emoji> Session addition commands are not available on your hosting, please contact your hosting administration."
   btn_yes: "🚸 Confirm anyway"
@@ -304,6 +313,12 @@ telesender_backup:
   _cmd_doc_restoreall: "Restores a common backup (base + modules)"
 
   name: TeleSenderBackup
+  backup_confirm: "❓ <b>Are you sure?</b>"
+  backup_topic_not_found: "<b>Backups topic not found in database. Please run quickstart to create it.</b>"
+  btn_yes: "✅ Yes"
+  btn_never: "🚫 Never"
+  btn_restore: "↪️ Restore this"
+  btn_close: "🔻 Close"
 settings:
   name: "Settings"
   too_many_args: "<tg-emoji emoji-id=5121063440311386962>❌</tg-emoji> <b>Too many args</b>"
@@ -505,6 +520,11 @@ updater:
   _cmd_doc_autoupdate: Toggle automatic updates
   _cmd_doc_changelog: Show changelog of the last major update
   _cmd_doc_ubstop: Stop your userbot
+  git_disabled: "<b>Git disabled via --no-git.</b>"
+  changelog_not_found: "📄 <b>CHANGELOG.md not found in this TeleSender install.</b>"
+  rollback_failed: "❌ <b>Rollback failed:</b> <code>{}</code>"
+  btn_turn_on: "✅ Turn on"
+  btn_turn_off: "🚫 Turn off"
 help:
   name: "Help"
   undoc: "🦥 No docs"
@@ -666,6 +686,14 @@ loader:
   _cmd_doc_ml: <module> - Send module as a file
   result: "<tg-emoji emoji-id=5337183664630709422>🔎</tg-emoji> <b>Search result for</b> <code>{query}</code>\n\n<tg-emoji emoji-id=5258270535710317499>📦</tg-emoji> <b>{name}</b> by <b>{dev}</b>\n<tg-emoji emoji-id=5879813604068298387>ℹ️</tg-emoji> <i>{cls_doc}</i>\n<tg-emoji emoji-id=5372981976804366741>🤖</tg-emoji> <b>Commands:</b>\n{commands}\n\n<tg-emoji emoji-id=5188377234380954537>🪐</tg-emoji> <code>{prefix}dlmod {mhash}</code>"
   verify_required: '<tg-emoji emoji-id=5188463524568926712>⚠️</tg-emoji> <b>To unlock the ability to install third-party modules, complete the test in <a href="https://t.me/{}?start=lm_verify">your bot</a></b>'
+  404: "❌ <b>Module not found</b>"
+  unload_usage: "❌ <b>Usage:</b> .unloadmod &lt;name&gt; [-f]"
+  unload_failed: "❌ <b>Failed to unload</b> <code>{}</code>"
+  unloaded_modules: "✅ <b>Unloaded:</b> <code>{}</code>"
+  module_not_found: "❌ <b>Module</b> <code>{}</code> <b>not found</b>"
+  invalid_repo_url: "❌ <b>Invalid repository URL</b>"
+  packages_failed: "❌ <b>Failed to install system packages</b>"
+  inline_scope_required: "❌ <b>This module requires inline mode, which is unavailable</b>"
 loader_restrictor:
   name: "LoaderRestrictor"
   q1: "What can any module you install actually do?"
@@ -825,6 +853,17 @@ $inline:
   keep_id: "⚠️ Do not remove ID! {}"
   no_query_results: "<tg-emoji emoji-id=5440660757194744323>‼️</tg-emoji> <b>Failed to create form</b>\n\nPossible ways to fix the error:\n\n1. Restart TeleSender: <code>{prefix}restart</code>\n\n2. Enable inline mode for the bot: go to @BotFather, send /mybots, click Bot Settings -> Inline Mode -> On\n\n3. Create a new bot: send the command <code>{prefix}ch_TeleSender_bot</code> <@botname>"
 
+  error_occurred: "Error occurred while processing request. More info in logs"
+  error_short: "Error occurred"
+  slideshow_on: "✅ Slideshow on"
+  slideshow_off: "🚫 Slideshow off"
+  no_way_back: "No way back"
+  no_way_forward: "No way forward"
+  cant_load_next_photo: "Can't load next photo"
+  cant_go_to_page: "Can't go to this page"
+  flood_wait: "Got FloodWait. Wait for {} seconds"
+  message_deleted: "I should have edited some message, but it is deleted :("
+  msg_not_found: "Message not found"
 command_conflicts:
   choose: "<tg-emoji emoji-id=5870982283724328568>⚙</tg-emoji> Choose a module for <code>{}</code>:"
   denied: "Only the command author can choose."

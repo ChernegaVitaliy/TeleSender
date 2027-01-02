@@ -282,7 +282,7 @@ class List(InlineUnit):
             case _ if self._units[unit_id]["current_index"] < 0 or page >= len(
                 self._units[unit_id]["strings"]
             ):
-                await call.answer("Can't go to this page", show_alert=True)
+                await call.answer(self.translator.getkey("inline.cant_go_to_page"), show_alert=True)
                 return
 
         self._units[unit_id]["current_index"] = page
@@ -301,12 +301,12 @@ class List(InlineUnit):
             await call.answer()
         except FloodWaitError as e:
             await call.answer(
-                f"Got FloodWait. Wait for {e.seconds} seconds",
+                self.translator.getkey("inline.flood_wait").format(e.seconds),
                 show_alert=True,
             )
         except Exception:
             logger.exception("Exception while trying to edit list")
-            await call.answer("Error occurred", show_alert=True)
+            await call.answer(self.translator.getkey("inline.error_short"), show_alert=True)
             return
 
     def _list_markup(self: "InlineManager", unit_id: str):

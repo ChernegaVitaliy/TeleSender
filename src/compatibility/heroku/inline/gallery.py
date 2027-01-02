@@ -437,7 +437,7 @@ class Gallery(InlineUnit):
                 parse_mode="HTML",
                 buttons=self._gallery_markup(unit_id),
             )
-            await call.answer("✅ Slideshow on")
+            await call.answer(self.translator.getkey("inline.slideshow_on"))
         else:
             del self._units[unit_id]["slideshow"]
             await self._bot_client.edit_message(
@@ -446,7 +446,7 @@ class Gallery(InlineUnit):
                 parse_mode="HTML",
                 buttons=self._gallery_markup(unit_id),
             )
-            await call.answer("🚫 Slideshow off")
+            await call.answer(self.translator.getkey("inline.slideshow_off"))
             return
 
         asyncio.ensure_future(
@@ -464,14 +464,14 @@ class Gallery(InlineUnit):
         queue = self._units[unit_id]["photos"]
 
         if not queue:
-            await call.answer("No way back", show_alert=True)
+            await call.answer(self.translator.getkey("inline.no_way_back"), show_alert=True)
             return
 
         self._units[unit_id]["current_index"] -= 1
 
         if self._units[unit_id]["current_index"] < 0:
             self._units[unit_id]["current_index"] = 0
-            await call.answer("No way back")
+            await call.answer(self.translator.getkey("inline.no_way_back"))
             return
 
         try:
@@ -486,12 +486,12 @@ class Gallery(InlineUnit):
             )
         except FloodWaitError as e:
             await call.answer(
-                f"Got FloodWait. Wait for {e.seconds} seconds",
+                self.translator.getkey("inline.flood_wait").format(e.seconds),
                 show_alert=True,
             )
         except Exception:
             logger.exception("Exception while trying to edit media")
-            await call.answer("Error occurred", show_alert=True)
+            await call.answer(self.translator.getkey("inline.error_short"), show_alert=True)
             return
 
     def _get_current_media(
@@ -542,18 +542,18 @@ class Gallery(InlineUnit):
                     await self._unload_unit(unit_id)
                 try:
                     await call.answer(
-                        "" if deleted else "Error occurred", show_alert=not deleted
+                        "" if deleted else self.translator.getkey("inline.error_short"), show_alert=not deleted
                     )
                 except Exception:
                     pass
                 return
             case _ if page < 0:
-                await call.answer("No way back")
+                await call.answer(self.translator.getkey("inline.no_way_back"))
                 return
             case _ if page > len(self._units[unit_id]["photos"]) - 1 and isinstance(
                 self._units[unit_id]["next_handler"], ListGalleryHelper
             ):
-                await call.answer("No way forward")
+                await call.answer(self.translator.getkey("inline.no_way_forward"))
                 return
 
         self._units[unit_id]["current_index"] = page
@@ -566,7 +566,7 @@ class Gallery(InlineUnit):
             if self._units[unit_id]["current_index"] >= len(
                 self._units[unit_id]["photos"]
             ):
-                await call.answer("Can't load next photo")
+                await call.answer(self.translator.getkey("inline.cant_load_next_photo"))
                 return
 
             if (
@@ -594,7 +594,7 @@ class Gallery(InlineUnit):
             return await self._gallery_page(call, page, unit_id)
         except FloodWaitError as e:
             await call.answer(
-                f"Got FloodWait. Wait for {e.seconds} seconds",
+                self.translator.getkey("inline.flood_wait").format(e.seconds),
                 show_alert=True,
             )
             return
@@ -604,7 +604,7 @@ class Gallery(InlineUnit):
             return
         except Exception:
             logger.exception("Exception while trying to edit media")
-            await call.answer("Error occurred", show_alert=True)
+            await call.answer(self.translator.getkey("inline.error_short"), show_alert=True)
             return
 
     def _get_next_photo(self: "InlineManager", unit_id: str) -> str:

@@ -61,7 +61,10 @@ class InlineMessage:
         entity = self._units.get(self.unit_id)
         if not entity:
             if hasattr(self, "original_call"):
-                return await self.original_call.answer("msg not found", alert=True)
+                return await self.original_call.answer(
+                    self.inline_manager.translator.getkey("inline.msg_not_found"),
+                    alert=True,
+                )
             return False
 
         await self.inline_manager._client.delete_messages(

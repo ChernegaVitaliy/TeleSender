@@ -91,14 +91,13 @@ class TeleSenderSecurityMod(loader.Module):
             and level
         ):
             await call.answer(
-                (
-                    "Security value set but not applied. Consider enabling this value"
-                    f" in .{'inlinesec' if is_inline else 'security'}"
+                self.strings["security_value_not_applied"].format(
+                    "inlinesec" if is_inline else "security"
                 ),
                 show_alert=True,
             )
         else:
-            await call.answer("Security value set!")
+            await call.answer(self.strings["security_value_set"])
 
         await call.edit(
             self.strings["permissions"].format(
@@ -127,7 +126,7 @@ class TeleSenderSecurityMod(loader.Module):
 
         self._db.set(security.__name__, "bounding_mask", mask)
 
-        await call.answer("Bounding mask value set!")
+        await call.answer(self.strings["bounding_mask_set"])
         await call.edit(
             self.strings["global"],
             reply_markup=self._build_markup_global(is_inline),
@@ -137,7 +136,7 @@ class TeleSenderSecurityMod(loader.Module):
         query = self._db.get(security.__name__, "allow_inline_query", False)
         self._db.set(security.__name__, "allow_inline_query", not query)
 
-        await call.answer("Inline query permission set!")
+        await call.answer(self.strings["inline_permission_set"])
         await call.edit(
             self.strings["querysec_info"],
             reply_markup={

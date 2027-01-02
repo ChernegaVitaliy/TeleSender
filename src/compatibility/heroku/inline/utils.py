@@ -540,7 +540,7 @@ class Utils(InlineUnit):
         except (RPCError, MediaPrevInvalidError):
             with contextlib.suppress(Exception):
                 await query.answer(
-                    "I should have edited some message, but it is deleted :("
+                    self.translator.getkey("inline.message_deleted")
                 )
             return False
         else:

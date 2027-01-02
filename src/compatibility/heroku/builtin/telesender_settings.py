@@ -346,7 +346,7 @@ class TeleSenderSettingsMod(loader.Module):
                 show_alert=True,
             )
         else:
-            await call.answer("Configuration value saved!")
+            await call.answer(self.strings["config_value_saved"])
 
         await call.edit(
             self.strings["inline_settings"],
@@ -368,7 +368,7 @@ class TeleSenderSettingsMod(loader.Module):
                         "style": "primary",
                     },
                     {
-                        "text": "🚫 Cancel",
+                        "text": self.strings["btn_cancel"],
                         "action": "close",
                         "style": "danger",
                     },
@@ -376,7 +376,7 @@ class TeleSenderSettingsMod(loader.Module):
             )
             return
 
-        await call.answer("TeleSender is being updated...", show_alert=True)
+        await call.answer(self.strings["updating"], show_alert=True)
         await call.delete()
         await self.invoke("hupdate", "-f", peer="me")
 
@@ -394,12 +394,12 @@ class TeleSenderSettingsMod(loader.Module):
                         "callback": self.inline__restart,
                         "style": "primary",
                     },
-                    {"text": "🚫 Cancel", "action": "close", "style": "danger"},
+                    {"text": self.strings["btn_cancel"], "action": "close", "style": "danger"},
                 ],
             )
             return
 
-        await call.answer("TeleSender is being restarted...", show_alert=True)
+        await call.answer(self.strings["restarting"], show_alert=True)
         await call.delete()
         await self.invoke("restart", "-f", peer="me")
 

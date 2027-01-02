@@ -242,7 +242,7 @@ class Events(InlineUnit):
                 except Exception:
                     logger.exception("Error on running callback watcher!")
                     await call.answer(
-                        "Error occured while processing request. More info in logs",
+                        self.translator.getkey("inline.error_occurred"),
                         alert=True,
                     )
                     continue
@@ -297,10 +297,7 @@ class Events(InlineUnit):
                     except Exception:
                         logger.exception("Error on running callback watcher!")
                         await call.answer(
-                            (
-                                "Error occurred while processing request. More info in"
-                                " logs"
-                            ),
+                            self.translator.getkey("inline.error_occurred"),
                             alert=True,
                         )
                         return
